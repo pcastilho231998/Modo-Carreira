@@ -1,0 +1,18 @@
+# Modo Carreira FC 27
+
+Aplicativo para acompanhar o Modo Carreira (treinador) no EA FC 27 com o patch de clubes brasileiros.
+
+## Como abrir
+
+- **GitHub Pages:** em *Settings → Pages*, escolha a branch `main` e a pasta `/ (root)`. O app fica em `https://pcastilho231998.github.io/Modo-Carreira/`.
+- **No computador:** sirva a pasta com um servidor local (por exemplo `python -m http.server`) e abra `http://localhost:8000`. Abrir o `index.html` direto do disco não carrega a base, porque o navegador bloqueia `fetch` em `file://`.
+
+Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincronização com a conta só funciona dentro do Artifact no Claude.
+
+## Arquivos
+
+- `index.html`: o aplicativo inteiro.
+- `base.json`: ligas, clubes e jogadores do patch.
+- `img/`: escudos, fotos dos jogadores e bandeiras (data URIs em JSON).
+- `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
+- `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
