@@ -902,7 +902,7 @@ function pickFromDB(onPick,title,extra){let q='';
   $('#pkL').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{close();onPick({...l[b.dataset.pk]})});
   $('#pkL').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{close();onPick({...exL[b.dataset.ex],fromEx:true})})};
  modal(title||'Adicionar da base',`<div class="f"><input id="pkQ" placeholder="Buscar por nome ou clube" autofocus></div><div class="list" id="pkL"></div>`,()=>{$('#pkQ').oninput=e=>{q=e.target.value;draw()};draw()})}
-function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!m;if(m&&m._new){m={...m};delete m._new}const sc=seasonComps(s);m=m||{id:uid(),season:s.id,date:today(),phase:'Regular',comp:sc[0]||'',opp:'',venue:'casa',gf:0,ga:0,period:'reg',pf:'',pa:'',goals:[]};
+function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!m;if(m&&m._new){m={...m};delete m._new}const sc=seasonComps(s);m=m||{id:uid(),season:s.id,date:gameDate(s.id),phase:'Regular',comp:sc[0]||'',opp:'',venue:'casa',gf:0,ga:0,period:'reg',pf:'',pa:'',goals:[]};
  const nextR=(comp,ph)=>{const l=lastOf(s.id,comp,m.id);return l&&l.phase===ph&&/^\d+$/.test(String(l.round||''))?String(+l.round+1):''};
  if(fresh&&m.comp){const l=lastOf(s.id,m.comp);if(l&&l.phase){m.phase=l.phase}m.round=nextR(m.comp,m.phase)}
  const cl=[...new Set([...(sc.length?sc:compGroups().flatMap(([,l])=>l)),'Amistoso'])];if(m.comp&&!cl.includes(m.comp))cl.unshift(m.comp);
@@ -961,7 +961,7 @@ function transferForm(){const s=curSeason();let pl=null;
 <div class="f"><label>Jogador</label><div class="row" id="tfPl"><span class="mut sp" id="tfPn">Nenhum jogador escolhido</span><button class="btn s" id="tfPick">Escolher</button></div></div>
 <div class="g2"><div class="f"><label for="tfO">Overall</label><input id="tfO" type="number" min="1" max="99"></div><div class="f"><label for="tfA">Idade</label><input id="tfA" type="number"></div></div>
 <p class="small mut" style="margin:-4px 0 10px">O overall da base pode estar desatualizado: ajuste para o valor atual do seu save.</p>
-<div class="g2"><div class="f"><label for="tfC" id="tfCl">Transferido de</label><div class="cpk"><input id="tfC" autocomplete="off" placeholder="Toque para escolher o clube"><div class="cpl" id="tfCL" hidden></div></div></div><div class="f"><label for="tfD">Quando</label><input id="tfD" type="date" value="${today()}"></div>
+<div class="g2"><div class="f"><label for="tfC" id="tfCl">Transferido de</label><div class="cpk"><input id="tfC" autocomplete="off" placeholder="Toque para escolher o clube"><div class="cpl" id="tfCL" hidden></div></div></div><div class="f"><label for="tfD">Quando</label><input id="tfD" type="date" value="${gameDate(curSeason().id)}"></div>
 <div class="f"><label for="tfF">Valor da transferência (US$)</label><input id="tfF" data-nostep type="number" min="0" placeholder="Ex.: 12000000"></div><div class="f"><label for="tfW">Salário semanal (US$)</label><input id="tfW" data-nostep type="number" min="0"></div>
 <div class="f"><label for="tfI">Pagamento</label><select id="tfI">${opts([['vista','Pago à vista'],['parcelas','Pago em parcelas']],'vista')}</select></div></div>
 <div class="card" style="margin:0 0 12px;padding:10px 12px"><b>🔁 Troca (opcional)</b><p class="small mut" style="margin:2px 0 8px">Jogador do seu elenco envolvido na negociação. Pode deixar em branco.</p><div class="g2" style="margin:0"><div class="f" style="margin:0"><label for="tfX">Jogador na troca</label><select id="tfX">${swapOpts('')}</select></div><div class="f" style="margin:0"><label for="tfXV">Valor dele na troca (US$)</label><input id="tfXV" data-nostep type="number" min="0"></div></div></div>
@@ -1024,7 +1024,7 @@ app.addEventListener('change',e=>{const t=e.target;
  if(t.id==='form'){cur.lineup.form=t.value;cur.lineup.slots={};cur.lineup.pos={};save();render()}
  if(t.dataset.st){const s=curSeason();const rows=cur.stats[s.id];const r=rows.find(x=>x.pid===t.dataset.st);const au=autoStats(s.id);const k=t.dataset.k;
   if(['j','cs','yc','rc'].includes(k))r[k]=num(t.value);if(k==='G')r.ga=num(t.value)-(au.g[r.pid]||0);if(k==='A')r.aa=num(t.value)-(au.a[r.pid]||0);save();render()}
- if(t.dataset.tupd!==undefined){const s=curSeason();const T=ensureT(s.id,t.dataset.tupd);T.upd=t.value?+t.value:'';T.updAt=t.value?new Date().toISOString().slice(0,10):'';save();render();toast(t.value?'Atualização registrada':'Marcação removida');return}
+ if(t.dataset.tupd!==undefined){const s=curSeason();const T=ensureT(s.id,t.dataset.tupd);T.upd=t.value?+t.value:'';T.updAt=t.value?gameDate(s.id):'';save();render();toast(t.value?'Atualização registrada':'Marcação removida');return}
  if(t.dataset.tt){const s=curSeason();const comp=$('.tabs [data-tcomp].on')?.dataset.tcomp;const T=ensureT(s.id,comp);const team=t.dataset.tt;const k=t.dataset.k;
   T.adj[team]=T.adj[team]||{};const cur0=tableRows(s.id,comp).find(r=>r.team===team);T.adj[team][k]=num(T.adj[team][k])+num(t.value)-cur0[k];save();render()}
  if(t.id==='simPos'){view.simPos=t.value;render()}
@@ -1142,7 +1142,11 @@ const SAM=SANAT.concat(['Bolivia','Ecuador']).filter(n=>n!=='Brasil');
 const origin=n=>{n=String(n||'').trim();return n==='Brasil'?'br':SAM.includes(n)?'sa':'ex'};
 const ORIGL={br:'Brasil',sa:'América do Sul',ex:'Fora da América do Sul'};
 const ORIGW={br:4,sa:2,ex:0};
-function gameDate(){let d='';for(const m of cur.matches)if(m.date>d)d=m.date;for(const t of cur.transfers)if(t.date>d)d=t.date;return d||today()}
+/* Data da carreira: parte do último registro (resultado, transferência, proposta) para não precisar digitar tudo de novo */
+function seasonStart(sid){const i=cur.seasons.findIndex(x=>x.id===sid);if(i<0||!cur.start)return'';const y=+cur.start+i;return cur.fmt==='ano'?y+'-01-01':y+'-07-01'}
+function gameDate(sid){const recs=[...cur.matches,...cur.transfers,...((cur.mkt&&cur.mkt.offers)||[])];const mx=L=>{let d='';for(const r of L)if(r.date&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date>d)d=r.date;return d};
+ const last=cur.seasons[cur.seasons.length-1];sid=sid||(last&&last.id);const inS=mx(recs.filter(r=>r.season===sid));if(inS)return inS;
+ const st=seasonStart(sid);if(last&&sid!==last.id)return st||mx(recs)||today();const all=mx(recs);return(all&&all>st?all:st)||all||today()}
 const addY=(d,y)=>{if(!d)return'';const[a,b,c]=d.split('-');return(+a+y)+'-'+b+'-'+c};
 const arrOf=p=>p.arr||(cur.transfers.filter(t=>IN.includes(t.type)&&t.pid===p.id).map(t=>t.date).sort()[0])||'';
 const citDate=p=>{const a=arrOf(p);return a?addY(a,LUSO.includes(p.nat)?1:4):''};
