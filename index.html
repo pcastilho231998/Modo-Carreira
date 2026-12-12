@@ -438,6 +438,20 @@ function clubPicker(inp,box){const nr=x=>String(x).normalize('NFD').replace(/[̀
  inp.addEventListener('focus',draw);inp.addEventListener('input',draw);
  box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-cn]');if(b){inp.value=b.dataset.cn;box.hidden=true;inp.blur()}});
  inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150))}
+/* Adversário do resultado: campo de busca com escudos. Série A/B vêm da classificação da temporada; digitando, aparecem também os outros clubes do FC 27 */
+function oppPicker(inp,box,crest,getComp,sid){const nr=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let showAll=false;
+ const btn=t=>`<button type="button" data-cn="${esc(t)}"><span data-crn="${esc(t)}">${crestOf(t,'cr sm')}</span>${esc(t)}</button>`;
+ const draw=()=>{const raw=inp.value.trim();const q=showAll?'':nr(raw);let html='';const seen=new Set();
+  for(const[g,ts]of oppGroups(getComp(),sid)){const f=ts.filter(t=>!q||nr(t).includes(q));f.forEach(t=>seen.add(t));if(f.length)html+=`<div class="gh">${esc(g)}</div>`+f.map(btn).join('')}
+  if(q){let n=0,o='';for(const l of LEAGUES){const ts=l.t.filter(t=>t!==cur.club&&!seen.has(t)&&nr(t).includes(q)).sort((a,b)=>a.localeCompare(b,'pt'));for(const t of ts){if(n>=40)break;seen.add(t);o+=btn(t);n++}}
+   if(o)html+=`<div class="gh">Outros clubes do FC 27</div>`+o;
+   if(!seen.has(raw))html+=`<button type="button" data-cn="${esc(raw)}"><span class="cr sm cri">+</span>Usar “${esc(raw)}”</button>`}
+  else html+='<p class="mut small" style="padding:8px 10px 10px">Outro clube: digite o nome para buscar em todo o FC 27.</p>';
+  box.innerHTML=html||'<p class="mut small" style="padding:10px">Nenhum clube.</p>';box.hidden=false};
+ const setCrest=()=>{const v=inp.value.trim();crest.dataset.crn=v;crest.innerHTML=v?crestOf(v,'cr sm'):'<span class="cr sm cri">?</span>'};
+ inp.addEventListener('focus',()=>{showAll=true;draw();setTimeout(()=>inp.select(),0)});inp.addEventListener('input',()=>{showAll=false;draw();setCrest()});
+ box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-cn]');if(b){inp.value=b.dataset.cn;box.hidden=true;setCrest();inp.blur()}});
+ inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));setCrest()}
 function listSearch(b){const L=b.querySelector('.list');if(!L||b.querySelector('.lsq'))return;const w=document.createElement('div');w.className='f';w.innerHTML='<input class="lsq" type="search" placeholder="Buscar jogador" aria-label="Buscar jogador">';L.before(w);const nr=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  w.firstChild.oninput=e=>{const q=nr(e.target.value.trim());L.querySelectorAll('.li').forEach(li=>{li.style.display=!q||nr(li.textContent).includes(q)?'':'none'})}}
 const close=()=>{$('#modal').hidden=true;$('#mBody').innerHTML=''};
@@ -452,7 +466,8 @@ function compsModal(s,after){const all=compGroups();const cur0=seasonComps(s);
   b.querySelectorAll('.cchip input').forEach(i=>i.onchange=()=>i.parentNode.classList.toggle('on',i.checked));
   b.querySelector('#cmOk').onclick=()=>{cur.seasons.forEach(x=>{if(!Array.isArray(x.comps))x.comps=seasonComps(x)});s.comps=[...b.querySelectorAll('.cchip input')].filter(i=>i.checked).map(i=>i.value);const lg=s.comps.find(isLeagueComp);if(lg){const l=leagueByName(lg);seedA(s.id,lg);const T=ensureT(s.id,lg);if(l&&!T.teams.length&&!T.seeded)T.teams=l.t.slice()}if(s===cur.seasons[cur.seasons.length-1]&&lg)cur.league=lg;cur.sim.comps=null;save();close();render();after&&after()}})}
 const SAL=['Brasileirão Série A','Brasileirão Série B','Liga Profesional (Argentina)','Outros sul-americanos (Libertadores)','Outros sul-americanos (Sul-Americana)'];
-function oppGroups(comp){const L0=n=>LEAGUES.find(l=>l.liga===n);const BRL=['Brasileirão Série A','Brasileirão Série B'];let names;
+function oppGroups(comp,sid){const L0=n=>LEAGUES.find(l=>l.liga===n);const BRL=['Brasileirão Série A','Brasileirão Série B'];let names;
+ if(BRL.includes(comp)&&sid){const tt=tableRows(sid,comp).map(r=>r.team).filter(t=>t&&t!==cur.club);if(tt.length)return[[comp+' · classificação da temporada',tt.sort((a,b)=>a.localeCompare(b,'pt'))]]}
  if(BRL.includes(comp))names=[comp,...BRL.filter(x=>x!==comp)];
  else if(LEAGUECOMPS.includes(comp)||leagueByName(comp)){const l=leagueByName(comp);names=l?[l.liga]:[]}
  else if(/Copa do Brasil|Supercopa do Brasil|Campeonato|Copa do Nordeste|Copa Verde/.test(comp))names=BRL;
@@ -907,13 +922,12 @@ function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!
  const nextR=(comp,ph)=>{const l=lastOf(s.id,comp,m.id);return l&&l.phase===ph&&/^\d+$/.test(String(l.round||''))?String(+l.round+1):''};
  if(fresh&&m.comp){const l=lastOf(s.id,m.comp);if(l&&l.phase){m.phase=l.phase}m.round=nextR(m.comp,m.phase)}
  const cl=[...new Set([...(sc.length?sc:compGroups().flatMap(([,l])=>l)),'Amistoso'])];if(m.comp&&!cl.includes(m.comp))cl.unshift(m.comp);
- const oppSel=(comp,sel)=>{const gs=oppGroups(comp);const inL=gs.some(([,t])=>t.includes(sel));return`<option value="">Escolha o adversário</option>${gs.map(([g,t])=>`<optgroup label="${esc(g)}">${opts(t,sel)}</optgroup>`).join('')}<optgroup label="Outro"><option value="__outro"${sel&&!inL?' selected':''}>Outro clube (buscar no FC 27)</option></optgroup>`};
  m.goals=m.goals||[];const sq=[...cur.squad.filter(p=>p.loan!=='out'),...cur.squad.filter(p=>p.loan==='out'&&m.goals.some(g=>g.who===p.id||g.ast===p.id)),...cur.ex.filter(p=>m.motm===p.id||m.goals.some(g=>g.who===p.id||g.ast===p.id))];
  const so=sel=>`<option value="">Escolha</option><option value="og"${sel==='og'?' selected':''}>Gol contra (do adversário)</option>`+sq.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('');
  const ao=sel=>`<option value="">Sem assistência</option>`+sq.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('');
  modal(isNew?'Adicionar resultado':'Editar resultado',`<div class="g2"><div class="f"><label for="mfC">Competição <button type="button" class="btn s" id="mfCE" style="min-height:28px;padding:0 10px;margin-left:6px;font-size:12px">Mudar competições</button></label><select id="mfC">${opts(cl,m.comp)}</select></div>
 <div class="f"><label for="mfF">Fase</label><div class="row" style="flex-wrap:nowrap"><select id="mfF">${opts(PHASES.includes(m.phase)?PHASES:[m.phase,...PHASES],m.phase)}</select><input id="mfR" data-nostep type="number" placeholder="Rodada" value="${esc(m.round||'')}" style="width:96px"></div></div>
-<div class="f"><label for="mfOs">Adversário</label><select id="mfOs">${oppSel(m.comp,m.opp)}</select><div class="cpk" id="mfOW" style="margin-top:8px"${oppGroups(m.comp).some(([,t])=>t.includes(m.opp))||!m.opp?' hidden':''}><input id="mfO" autocomplete="off" value="${esc(m.opp)}" placeholder="Toque para escolher o clube"><div class="cpl" id="mfOL" hidden></div></div></div><div class="f"><label for="mfD">Data</label><input id="mfD" type="date" value="${esc(m.date)}"></div></div>
+<div class="f"><label for="mfO">Adversário</label><div class="row" style="flex-wrap:nowrap;gap:8px"><span id="mfOC" style="display:inline-flex"></span><div class="cpk sp"><input id="mfO" type="search" autocomplete="off" value="${esc(m.opp)}" placeholder="Buscar adversário"><div class="cpl" id="mfOL" hidden></div></div></div></div><div class="f"><label for="mfD">Data</label><input id="mfD" type="date" value="${esc(m.date)}"></div></div>
 <div class="f"><label>Local</label><div class="tabs" id="mfV" style="margin:0">${[['casa','Casa'],['fora','Fora'],['neutro','Neutro']].map(([k,t])=>`<button type="button" data-v="${k}" class="${m.venue===k?'on':''}">${t}</button>`).join('')}</div></div>
 <div class="g3"><div class="f"><label for="mfGF">Gols ${esc(cur.club)}</label><input id="mfGF" type="number" min="0" value="${m.gf}"></div><div class="f"><label for="mfGA">Gols adversário</label><input id="mfGA" type="number" min="0" value="${m.ga}"></div>
 <div class="f"><label for="mfP">Tempo jogado</label><select id="mfP">${opts([['reg','Tempo Regular'],['pro','Prorrogação'],['pen','Penalidades']],m.period)}</select></div></div>
@@ -924,11 +938,9 @@ function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!
   let venue=m.venue;let goals=m.goals.map(g=>({...g}));
   b.querySelectorAll('#mfV button').forEach(x=>x.onclick=()=>{venue=x.dataset.v;b.querySelectorAll('#mfV button').forEach(y=>y.classList.toggle('on',y===x))});
   const readG=()=>b.querySelectorAll('.goalrow').forEach((r,i)=>{goals[i]={...goals[i],who:r.querySelector('.gw').value}});
-  const syncO=()=>{const v=$('#mfOs').value;$('#mfOW').hidden=v!=='__outro';if(v&&v!=='__outro')$('#mfO').value=v;else if(v==='__outro'&&oppGroups($('#mfC').value).some(([,t])=>t.includes($('#mfO').value)))$('#mfO').value=''};
-  clubPicker($('#mfO'),$('#mfOL'));$('#mfOs').onchange=()=>{syncO();if($('#mfOs').value==='__outro')$('#mfO').focus()};let rTouched=!fresh;$('#mfR').addEventListener('input',()=>rTouched=true);
+  oppPicker($('#mfO'),$('#mfOL'),$('#mfOC'),()=>$('#mfC').value,m.season||s.id);let rTouched=!fresh;$('#mfR').addEventListener('input',()=>rTouched=true);
   const autoR=(byComp)=>{if(rTouched)return;const c=$('#mfC').value;if(byComp){const l=lastOf(s.id,c,m.id);const ph=l&&l.phase||'Regular';const F=$('#mfF');if(![...F.options].some(o=>o.value===ph))F.insertAdjacentHTML('afterbegin',`<option>${esc(ph)}</option>`);F.value=ph}$('#mfR').value=nextR(c,$('#mfF').value)};
   $('#mfF').addEventListener('change',()=>autoR(false));$('#mfC').addEventListener('change',()=>autoR(true));
-  $('#mfC').onchange=()=>{const o=$('#mfO').value;$('#mfOs').innerHTML=oppSel($('#mfC').value,o);syncO()};
   b.querySelector('#mfCE').onclick=()=>{readG();const keep={...m,comp:$('#mfC').value,opp:$('#mfO').value,venue,gf:num($('#mfGF').value),ga:num($('#mfGA').value),goals};compsModal(s,()=>matchForm(isNew&&!cur.matches.some(x=>x.id===m.id)?{...keep,_new:1}:keep))};
   const GORD=['PD','ATA','SA','PE','MD','MEI','MC','ME','VOL','LD','ADD','ZAG','ADE','LE','GOL'];const gR=p=>{const i=GORD.indexOf(p);return i<0?99:i};
   const gsq=sq.slice().sort((a,b)=>gR(a.pos)-gR(b.pos)||b.ovr-a.ovr);
@@ -941,7 +953,7 @@ function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!
    const it=e.target.closest('[data-gp]');if(it){r.querySelector('.gw').value=it.dataset.gp;r.querySelector('.gwb').innerHTML=gLab(it.dataset.gp);L.hidden=true;L.innerHTML='';readG()}});
   drawG();$('#mfGF').oninput=()=>{readG();drawG()};
   $('#mfP').onchange=e=>{$('#mfPen').hidden=e.target.value!=='pen'};
-  b.querySelector('#mfS').onclick=()=>{readG();const o={...m,comp:$('#mfC').value,phase:$('#mfF').value.trim(),round:$('#mfR').value,opp:($('#mfOs').value&&$('#mfOs').value!=='__outro'?$('#mfOs').value:$('#mfO').value).trim(),date:$('#mfD').value,venue,gf:num($('#mfGF').value),ga:num($('#mfGA').value),motm:$('#mfM').value,period:$('#mfP').value,pf:$('#mfPF').value,pa:$('#mfPA').value,goals};
+  b.querySelector('#mfS').onclick=()=>{readG();const o={...m,comp:$('#mfC').value,phase:$('#mfF').value.trim(),round:$('#mfR').value,opp:$('#mfO').value.trim(),date:$('#mfD').value,venue,gf:num($('#mfGF').value),ga:num($('#mfGA').value),motm:$('#mfM').value,period:$('#mfP').value,pf:$('#mfPF').value,pa:$('#mfPA').value,goals};
    if(!o.comp||!o.opp)return toast('Escolha a competição e o adversário');
    if(isNew)cur.matches.push(o);else cur.matches[cur.matches.findIndex(x=>x.id===m.id)]=o;save();close();render();toast('Resultado salvo')};
   const d=b.querySelector('#mfDel');if(d)d.onclick=()=>{close();ask('Excluir este jogo?',()=>{cur.matches=cur.matches.filter(x=>x.id!==m.id);save();render()})}})}
