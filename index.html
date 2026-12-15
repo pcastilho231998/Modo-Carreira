@@ -264,6 +264,7 @@ const CBG={
  'Brasileirão Série A':['#031a0c','#07361a',band(115,'rgba(140,230,60,.38)',[[12,12],[36,20],[68,14]])+','+band(115,'rgba(255,220,0,.25)',[[52,8],[86,8]]),'rgba(160,255,90,.2)'],
  'Brasileirão Série B':['#04112a','#0a2552',band(115,'rgba(70,150,255,.38)',[[14,14],[42,18],[74,12]]),'rgba(120,180,255,.2)'],
  'Brasileirão Série C':['#150622','#2c0e46',band(115,'rgba(190,110,255,.35)',[[16,14],[46,16],[76,12]]),'rgba(210,150,255,.18)'],
+ 'Brasileirão Série D':['#1f0d05','#3d1a08',band(115,'rgba(255,150,60,.35)',[[16,14],[46,16],[76,12]]),'rgba(255,180,110,.18)'],
  'Copa do Brasil':['#03141a','#06303a',band(75,'rgba(0,200,170,.35)',[[10,14],[38,20],[70,12]])+','+band(75,'rgba(255,205,60,.3)',[[56,8]]),'rgba(80,240,210,.18)'],
  'Supercopa do Brasil':['#1a0505','#3a0b0b',band(125,'rgba(255,70,60,.38)',[[10,12],[36,22],[70,14]])+','+band(125,'rgba(255,200,80,.25)',[[58,6]]),'rgba(255,120,100,.2)'],
  'Copa do Nordeste':['#1c0c02','#3d1d05',band(105,'rgba(255,150,30,.45)',[[12,16],[42,14],[70,20]]),'rgba(255,190,90,.22)'],
@@ -502,19 +503,22 @@ function autoStats(seasonId){const g={},a={},m0={};for(const m of cur.matches.fi
 function careerTotals(){const t={};for(const s of cur.seasons){const rows=cur.stats[s.id]||[];const au=autoStats(s.id);for(const r of rows){const k=r.name.toLowerCase();const o=t[k]||(t[k]={name:r.name,j:0,g:0,a:0});o.j+=num(r.j);o.g+=(au.g[r.pid]||0)+num(r.ga);o.a+=(au.a[r.pid]||0)+num(r.aa)}}
  for(const h of cur.history){const k=h.name.toLowerCase();const o=t[k]||(t[k]={name:h.name,j:0,g:0,a:0});o.j+=num(h.j);o.g+=num(h.g);o.a+=num(h.a);if(h.tm)o.tm=h.tm}
  return Object.values(t)}
-const ZONES={'Brasileirão Série A':[[1,1,'Campeão','#f5c518'],[2,4,'Libertadores','#2f6fed'],[5,6,'Pré-Libertadores','#5ec8f2'],[7,13,'Sul-Americana','#34c759'],[17,20,'Rebaixado','#ff3b30']]};
+const ZONES={'Brasileirão Série A':[[1,1,'Campeão','#f5c518'],[2,4,'Libertadores','#2f6fed'],[5,6,'Pré-Libertadores','#5ec8f2'],[7,13,'Sul-Americana','#34c759'],[17,20,'Rebaixado','#ff3b30']],'Brasileirão Série B':[[1,4,'Acesso','#34c759'],[17,20,'Rebaixado','#ff3b30']],'Brasileirão Série C':[[1,4,'Acesso','#34c759'],[21,24,'Rebaixado','#ff3b30']],'Brasileirão Série D':[[1,4,'Acesso','#34c759']]};
 const zonesOf=comp=>(cur.zones&&cur.zones[comp])||ZONES[comp]||[];
 const zoneOf=(comp,pos)=>{const z=zonesOf(comp).find(([a,b])=>pos>=a&&pos<=b);return z?[z[2],z[3]]:null};
-function seedA(sid,comp){if(comp!=='Brasileirão Série A')return false;const i=cur.seasons.findIndex(x=>x.id===sid);if(i<1)return false;const prev=cur.seasons[i-1];
+const BRDIV=['Brasileirão Série A','Brasileirão Série B','Brasileirão Série C','Brasileirão Série D'];
+function seedA(sid,comp){if(!['Brasileirão Série A','Brasileirão Série B','Brasileirão Série C'].includes(comp))return false;const i=cur.seasons.findIndex(x=>x.id===sid);if(i<1)return false;const prev=cur.seasons[i-1];
  const pT=(cur.tables[prev.id]||{})[comp];if(!pT||!seasonComps(prev).includes(comp))return false;const T=ensureT(sid,comp);if(T.teams.length||T.seeded)return false;
- const rows=tableRows(prev.id,comp);if(rows.length<8)return false;const rz=zonesOf(comp).filter(z=>/rebaix/i.test(z[2]));
+ const rows=tableRows(prev.id,comp);if(rows.length<8)return false;const rz=zonesOf(comp).filter(z=>comp==='Brasileirão Série A'?/rebaix/i.test(z[2]):/rebaix|acesso|promov|sobe/i.test(z[2]));
  const out=rz.length?rows.filter((r,k)=>rz.some(z=>k+1>=z[0]&&k+1<=z[1])).map(r=>r.team):rows.slice(-4).map(r=>r.team);if(out.includes(cur.club))return false;
  T.teams=rows.map(r=>r.team).filter(t=>!out.includes(t));T.need=out.length;T.down=out;T.seeded=1;return true}
 function promoBox(sid,comp){const T=(cur.tables[sid]||{})[comp];if(!T||!T.need)return'';const have=new Set(tableRows(sid,comp).map(r=>r.team));
  const srt=L=>L.sort((a,b)=>a.localeCompare(b,'pt'));const seen=new Set(have);const grp=(lab,L)=>{const x=srt([...new Set(L)].filter(t=>t&&!seen.has(t)));x.forEach(t=>seen.add(t));return x.length?[lab,x]:null};
  const downs=[];for(const ss of cur.seasons){if(ss.id===sid)continue;const TT=(cur.tables[ss.id]||{})[comp];if(TT&&TT.down)downs.push(...TT.down)}
- const G=[grp('Série B (patch)',leagueByName('Brasileirão Série B')?.t||[]),grp('Rebaixados em temporadas anteriores',downs),grp('Série A (patch) fora da tabela, inclui quem acabou de cair',leagueByName('Brasileirão Série A')?.t||[]),grp('Série C (patch)',leagueByName('Brasileirão Série C')?.t||[])].filter(Boolean);
- return`<div class="card" style="margin:0 0 12px"><b>Promovidos da Série B</b><p class="small mut" style="margin:4px 0 10px">Saíram os rebaixados${T.down?.length?' ('+T.down.map(esc).join(', ')+')':''}. Escolha os ${T.need} times que subiram.</p><div class="g2">${Array.from({length:T.need},(_,k)=>`<div class="f" style="margin:0"><select class="prSel"><option value="">Time ${k+1}</option>${G.map(([l,L])=>`<optgroup label="${esc(l)}">${L.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></div>`).join('')}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn s" data-act="tPromoSkip">Depois</button><button class="btn p s" data-act="tPromo">Adicionar à tabela</button></div></div>`}
+ const di=BRDIV.indexOf(comp),ab=BRDIV[di-1],be=BRDIV[di+1],sl=x=>x.replace('Brasileirão ','');const lt=n=>n?leagueByName(n)?.t||[]:[];
+ const G=di<1?[grp('Série B (patch)',lt('Brasileirão Série B')),grp('Rebaixados em temporadas anteriores',downs),grp('Série A (patch) fora da tabela, inclui quem acabou de cair',lt('Brasileirão Série A')),grp('Série C (patch)',lt('Brasileirão Série C'))].filter(Boolean)
+  :[grp(sl(ab)+' (patch), quem caiu',lt(ab)),be?grp(sl(be)+' (patch), quem subiu',lt(be)):null,grp('Saíram em temporadas anteriores',downs),grp(sl(comp)+' (patch) fora da tabela',lt(comp)),grp('Outros clubes brasileiros',BRDIV.filter(x=>x!==ab&&x!==be&&x!==comp).flatMap(lt))].filter(Boolean);
+ return`<div class="card" style="margin:0 0 12px"><b>${di<1?'Promovidos da Série B':'Quem entrou na '+esc(sl(comp))}</b><p class="small mut" style="margin:4px 0 10px">${di<1?'Saíram os rebaixados':'Saíram os que subiram e os que caíram'}${T.down?.length?' ('+T.down.map(esc).join(', ')+')':''}. Escolha os ${T.need} times que ${di<1?'subiram':'entraram (rebaixados da '+esc(sl(ab))+(be?' e promovidos da '+esc(sl(be)):'')+')'}.</p><div class="g2">${Array.from({length:T.need},(_,k)=>`<div class="f" style="margin:0"><select class="prSel"><option value="">Time ${k+1}</option>${G.map(([l,L])=>`<optgroup label="${esc(l)}">${L.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></div>`).join('')}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn s" data-act="tPromoSkip">Depois</button><button class="btn p s" data-act="tPromo">Adicionar à tabela</button></div></div>`}
 const GPH=['Fase de Grupos','Fase de Liga'];
 const KORD=['1/128 Final','1/64 Final','1/32 Final','1/16 Final','Playoffs','Oitavas de Final','Quartas de Final','Semi-Final','Final'];
 function koView(sid,comp){const ms=cur.matches.filter(m=>m.season===sid&&m.comp===comp&&!GPH.includes(m.phase));if(!ms.length)return'';
@@ -771,14 +775,19 @@ const BRTIERS={
  rebaixamento:['Briga contra o rebaixamento / recém-promovido',69,1,2,'sulam',true,'Mercado de oportunidade: livres, empréstimos e titulares de clubes menores.'],
  forteB:['Forte da Série B (candidato ao acesso)',67,2,2,'brasil',true,'Reservas da Série A, destaques da Série B e empréstimos.'],
  medioB:['Médio da Série B',65,1,1,'brasil',true,'Jogadores da Série B, livres e empréstimos de jovens.'],
- pequeno:['Pequeno / Série C',62,0,1,'brasil',true,'Livres, empréstimos e jogadores de clubes menores.'],
+ pequeno:['Pequeno da Série B',64,1,1,'brasil',true,'Livres, empréstimos e destaques das Séries C e D.'],
+ forteC:['Forte da Série C (briga pelo acesso)',64,1,1,'brasil',true,'Reservas da Série B, destaques da Série C e empréstimos de jovens.'],
+ medioC:['Médio / pequeno da Série C',62,0,1,'brasil',true,'Jogadores da Série C, livres e destaques da Série D.'],
+ forteD:['Forte da Série D (briga pelo acesso)',62,0,1,'brasil',true,'Reservas da Série C, livres e destaques da Série D.'],
+ pequenoD:['Pequeno da Série D / regional',59,0,1,'brasil',true,'Livres, jogadores da Série D e jovens emprestados.'],
 };
 const WTIERS={elite:['Elite mundial',85,99,5,'mundo',false,''],grande:['Grande europeu',80,6,4,'mundo',false,''],gigante:['Gigante sul-americano',77,5,3,'repatria',false,''],medio:['Médio',72,3,2,'sulam',true,''],pequeno:['Pequeno / acesso',67,2,2,'sulam',true,'']};
 const TIERSF=()=>isBR()?BRTIERS:WTIERS;
 const BRBIG=L('Flamengo|Palmeiras');const BRSAF=L('Bahia|RB Bragantino|Fortaleza|Botafogo|Cruzeiro|Vasco da Gama|Atlético-MG|Mirassol');
 function defaultTier(){const T=TEAMN[cur.club]||normTeam(cur.club);const o=T?.ovr||70;
  if(isBR()){const lg=T?.liga||cur.league||'';const xa=xiAvg();const lvl=Math.max(o,Math.round(xa)||0);
-  if(lg.includes('Série B')||lg.includes('Série C')){if(lvl>=67)return'forteB';if(lvl>=64)return'medioB';return'pequeno'}
+  if(lg.includes('Série D'))return lvl>=62?'forteD':'pequenoD';if(lg.includes('Série C'))return lvl>=64.5?'forteC':'medioC';
+  if(lg.includes('Série B')){if(lvl>=68)return'forteB';if(lvl>=65)return'medioB';return'pequeno'}
   if(BRBIG.includes(T?.name)||lvl>=77)return'gigante';if(GIANTSA.includes(T?.name)&&lvl>=73)return'grande';if(BRSAF.includes(T?.name)&&lvl>=72)return'saf';if(lvl>=74)return'grande';if(lvl>=71)return'medioA';return'rebaixamento'}
  const sa=['Brasil','Argentina'].includes(LEAGUES.find(l=>l.t.includes(T?.name))?.pais);if(o>=83)return'elite';if(o>=79&&!sa)return'grande';if(GIANTSA.includes(cur.club)||(sa&&o>=74))return'gigante';if(o>=70)return'medio';return'pequeno'}
 const LINE=p=>{p=fpos(p);return p==='GOL'?'G':['LE','ZAG','LD'].includes(p)?'D':['VOL','MC','MEI','ME','MD'].includes(p)?'M':'A'};
@@ -789,15 +798,15 @@ function splitXI(ps){const L={G:1,D:4,M:3,A:3};const pool=ps.filter(p=>num(p.ovr
 const STR={};function teamSplit(name){if(name in STR)return STR[name];const T=TEAMN[name]||normTeam(name);let v={xi:0,rest:0};if(T&&BP){const o=BP.filter(p=>p.cid===T.id&&p.ovr);if(o.length>=14)v=splitXI(o)}return STR[name]=v}
 function teamStr(name){return teamSplit(name).xi}
 function leagueVals(n,k='xi'){const l=leagueByName(n);return l?l.t.map(t=>teamSplit(t)[k]).filter(Boolean).sort((a,b)=>b-a):[]}
-function leagueRef(){const s=cur.seasons[cur.seasons.length-1];const sl=seasonLeague(s)||cur.league||'';const lg=sl.includes('Série B')?'Brasileirão Série B':sl.includes('Série C')?'Brasileirão Série C':'Brasileirão Série A';
+function leagueRef(){const s=cur.seasons[cur.seasons.length-1];const sl=seasonLeague(s)||cur.league||'';const lg=sl.includes('Série B')?'Brasileirão Série B':sl.includes('Série C')?'Brasileirão Série C':sl.includes('Série D')?'Brasileirão Série D':'Brasileirão Série A';
  const mn=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;const top=Math.max(teamStr('Palmeiras'),teamStr('Flamengo'))||0;const topR=Math.max(teamSplit('Palmeiras').rest,teamSplit('Flamengo').rest)||0;return{lg,L:mn(leagueVals(lg)),LR:mn(leagueVals(lg,'rest')),top,topR}}
-const TQ={gigante:['A',1],grande:['A',.6],saf:['A',.35],medioA:['A',0],rebaixamento:['A',-.5],forteB:['B',.5],medioB:['B',0],pequeno:['B',-.5]};
+const TQ={gigante:['A',1],grande:['A',.6],saf:['A',.35],medioA:['A',0],rebaixamento:['A',-.5],forteB:['B',.5],medioB:['B',0],pequeno:['B',-.5],forteC:['C',.5],medioC:['C',-.3],forteD:['D',.5],pequenoD:['D',-.3]};
 const SIZE={gigante:['Flamengo','Palmeiras'],grande:['Corinthians','São Paulo','Santos','Fluminense','Botafogo','Vasco da Gama','Atlético-MG','Cruzeiro','Grêmio','Internacional'],saf:['Bahia','RB Bragantino','Fortaleza','Athletico-PR','Coritiba'],medioA:['Vitória','Ceará','Sport','Juventude','Mirassol','Goiás','América-MG','Atlético-GO','Cuiabá','Chapecoense','Remo']};
-const TBAND={rebaixamento:['A',-6],forteB:['B',1,6],medioB:['B',7,14],pequeno:['B',13,20]};
-function realTarget(tier){const r=leagueRef();const none={...r,t:0,tr:0,peers:[]};if(!r.L)return none;const B=TBAND[tier];const lg=B&&B[0]==='B'?'Brasileirão Série B':'Brasileirão Série A';const l=leagueByName(lg);if(!l)return none;
+const TBAND={rebaixamento:['A',-6],forteB:['B',1,6],medioB:['B',7,14],pequeno:['B',13,20],forteC:['C',1,8],medioC:['C',9,24],forteD:['D',1,24],pequenoD:['D',25,96]};
+function realTarget(tier){const r=leagueRef();const none={...r,t:0,tr:0,peers:[]};if(!r.L)return none;const B=TBAND[tier];const lg=B&&B[0]!=='A'?'Brasileirão Série '+B[0]:'Brasileirão Série A';const l=leagueByName(lg);if(!l)return none;
  const rows=l.t.filter(n=>n!==cur.club).map(n=>({n,...teamSplit(n)})).filter(x=>x.xi).sort((a,b)=>b.xi-a.xi);let peers,how;
  if(SIZE[tier]){const L=SIZE[tier];peers=rows.filter(x=>L.includes(x.n));how=TIERSF()[tier][0].split(' (')[0];if(peers.length<3){const nb={saf:['grande','medioA'],medioA:['saf'],grande:['gigante','saf'],gigante:['grande']}[tier]||[];peers=peers.concat(rows.filter(x=>nb.some(k=>SIZE[k].includes(x.n)))).slice(0,Math.max(3,peers.length))}}
- else if(B[1]<0){peers=rows.slice(B[1]);how='os 6 mais fracos da Série A'}else{peers=rows.slice(B[1]-1,B[2]);how=`${B[1]}º a ${B[2]}º da Série B`}
+ else if(B[1]<0){peers=rows.slice(B[1]);how='os 6 mais fracos da Série A'}else{peers=rows.slice(B[1]-1,B[2]);how=`${B[1]}º a ${B[2]}º mais fortes da Série ${B[0]}`}
  const mn=k=>peers.length?peers.reduce((a,x)=>a+x[k],0)/peers.length:0;return{...r,t:mn('xi'),tr:mn('rest'),peers:peers.map(x=>x.n),how}}
 const tierOf=()=>{const t=cur.sim.tier;return t&&TIERSF()[t]?t:defaultTier()};
 function market(tier){const TT0=TIERSF()[tier]||TIERSF()[defaultTier()];const[,,mg,irMax,scope,loans]=TT0;const me=TEAMN[cur.club]||normTeam(cur.club);
@@ -810,8 +819,8 @@ function market(tier){const TT0=TIERSF()[tier]||TIERSF()[defaultTier()];const[,,
   if(ok&&num(p.ir)>irMax)ok=false;
   const og=origin(p.nat);let fit=ORIGW[og]+(og!=='br'&&FULLQ?-3:0)+(brL?3:saL?2:0)+(free?1:0)+(loan?.5:0)-(cOvr>my?1:0);if(tier==='saf'&&p.age<=24)fit+=2;if(tier==='rebaixamento'&&p.age>=27)fit+=.5;
   return ok?{...p,fit,loan,og}:null}).filter(Boolean)}
-const BOOST={'Brasileirão Série C':-6,'UEFA Champions League':3,'UEFA Europa League':1,'UEFA Conference League':0,'CONMEBOL Libertadores':2,'CONMEBOL Sul-Americana':1,'Copa do Mundo de Clubes':2,'Brasileirão Série A':0,'Brasileirão Série B':-3,'Copa do Brasil':0};
-const GOALS=[['','Sem meta definida',0],['titulo','Título',2],['g6','G6 / Libertadores',1],['sula','Vaga na Sul-Americana',0],['meio','Meio de tabela',-1],['naocair','Não cair',-2]];
+const BOOST={'Brasileirão Série C':-6,'Brasileirão Série D':-8,'UEFA Champions League':3,'UEFA Europa League':1,'UEFA Conference League':0,'CONMEBOL Libertadores':2,'CONMEBOL Sul-Americana':1,'Copa do Mundo de Clubes':2,'Brasileirão Série A':0,'Brasileirão Série B':-3,'Copa do Brasil':0};
+const GOALS=[['','Sem meta definida',0],['titulo','Título',2],['g6','G6 / Libertadores',1],['sula','Vaga na Sul-Americana',0],['acesso','Acesso à divisão de cima',1],['meio','Meio de tabela',-1],['naocair','Não cair',-2]];
 function seasonCtx(){const s=cur.seasons[cur.seasons.length-1];const o={shift:0,tShift:0,notes:[],prio:{},phase:'',ratio:0};const add=(P,r)=>{(o.prio[P]=o.prio[P]||[]).push(r)};
  const g=GOALS.find(x=>x[0]===(cur.sim.goal||''))||GOALS[0];if(g[2]){o.shift+=g[2]}if(g[0])o.notes.push(['Objetivo da diretoria',g[1],g[2]?(g[2]>0?'+':'')+g[2]+' em todas as faixas':'sem mudança']);
  const tr=cur.transfers.filter(t=>t.season===s.id);const spent=tr.filter(t=>IN.includes(t.type)).reduce((a,t)=>a+num(t.fee),0),got=tr.filter(t=>OUT.includes(t.type)).reduce((a,t)=>a+num(t.fee),0);
@@ -843,7 +852,7 @@ function genSim(P0,tit,rot,ele){const tier=tierOf();const k=P0+'|'+tit+'|'+rot+'
 const SIMOPEN=new Set();
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('spos'))return;const g=d.querySelector('.sgen');if(d.open){SIMOPEN.add(g.dataset.p);g.innerHTML=genSim(g.dataset.p,+g.dataset.tit,+g.dataset.rot,+g.dataset.ele)}else SIMOPEN.delete(g.dataset.p)},true);
 V.sim=()=>{const sm=cur.sim;const tier=tierOf();
- const SIMC=isBR()?['Brasileirão Série A','Brasileirão Série B','Brasileirão Série C','Copa do Brasil','CONMEBOL Libertadores','CONMEBOL Sul-Americana','Copa do Mundo de Clubes']:Object.keys(BOOST);const comps=(sm.comps||seasonComps(cur.seasons[cur.seasons.length-1])).filter(c=>SIMC.includes(c));
+ const SIMC=isBR()?['Brasileirão Série A','Brasileirão Série B','Brasileirão Série C','Brasileirão Série D','Copa do Brasil','CONMEBOL Libertadores','CONMEBOL Sul-Americana','Copa do Mundo de Clubes']:Object.keys(BOOST);const comps=(sm.comps||seasonComps(cur.seasons[cur.seasons.length-1])).filter(c=>SIMC.includes(c));
  const boost=Math.max(0,...comps.map(c=>BOOST[c]||0))+Math.min(0,...comps.map(c=>BOOST[c]||0));
  const X=xi();const avg=xiAvg();const B=benchPlayers();const bAuto=!benchIds().length;const bAvg=benchAvg();const base=TIERSF()[tier][1]+boost;
  const RT=isBR()?realTarget(tier):{t:0};const CX=seasonCtx();const xb=(Math.round(RT.t)||Math.round(avg)||base)+CX.shift;const xr=RT.tr?Math.round(RT.tr)+CX.shift:xb-6;const tTit=xb-2+CX.tShift;const sRot=Math.min(xr-3,tTit-2),sEle=Math.min(xr-8,sRot-3);const tRot=sRot,tEle=sEle;const used=new Set([...X,...B].map(p=>p.id));const RS=cur.squad.filter(p=>p.loan!=='out'&&!used.has(p.id)&&p.ovr);const xIds=new Set(X.map(p=>p.id));const NX=cur.squad.filter(p=>p.loan!=='out'&&!xIds.has(p.id)&&p.ovr);const eAvg=NX.length?NX.reduce((a,p)=>a+p.ovr,0)/NX.length:0;
