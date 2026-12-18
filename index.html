@@ -325,7 +325,7 @@ let BASE=null,BP=null,TEAM={},TEAMN={};
 const PLAYERS=()=>BP?(PDB.length?BP.concat(PDB.map(normP).filter(p=>p.name)):BP):PDB.map(normP).filter(p=>p.name);
 const LALIAS={'Brasileirão':'Brasileirão Série A','LALIGA EA SPORTS':'LaLiga','LALIGA HYPERMOTION':'LaLiga Hypermotion','Serie A Enilive':'Serie A (Itália)','Serie BKT':'Serie B (Itália)',"Ligue 1 McDonald's":'Ligue 1','Ligue 2 BKT':'Ligue 2','Bundesliga 2':'2. Bundesliga','LPF':'Liga Profesional (Argentina)','ROSHN Saudi League':'Saudi Pro League','Trendyol Süper Lig':'Süper Lig','Scottish Prem':'Scottish Premiership','RDM masculina':'Resto do Mundo','Libertadores':'Outros sul-americanos (Libertadores)','Sudamericana':'Outros sul-americanos (Sul-Americana)','Liga BBVA MX':'Liga MX','1A Pro League':'Pro League (Bélgica)','Ö. Bundesliga':'Bundesliga (Áustria)','Brack Super League':'Super League (Suíça)','SUPERLIGA':'Superliga (Romênia)','3F Superliga':'Superliga (Dinamarca)'};
 const LORDER=['Brasileirão Série A','Brasileirão Série B','Brasileirão Série C','Brasileirão Série D','Premier League','LaLiga','Serie A (Itália)','Bundesliga','Ligue 1','Liga Portugal','Liga Profesional (Argentina)','Outros sul-americanos (Libertadores)','Outros sul-americanos (Sul-Americana)','Saudi Pro League','MLS','Liga MX','Eredivisie','Süper Lig'];
-async function loadBase(){sync('Carregando base do patch…');let b=null;try{const r=await fetch('base.json');if(r.ok)b=await r.json()}catch(e){}
+async function loadBase(){sync('Carregando base do patch…');let b=null;try{const r=await fetch('base.json',{cache:'no-cache'});if(r.ok)b=await r.json()}catch(e){}
  if(!b)try{b=JSON.parse(localStorage.getItem('fc27_base')||'null')}catch(e){}
  if(b)applyBase(b);else sync('Base do patch não carregada')}
 function applyBase(b){try{BASE=b;
@@ -340,7 +340,7 @@ function applyBase(b){try{BASE=b;
  sync(BP.length.toLocaleString('pt-BR')+' jogadores do patch');autoFill();backfillFotos();render()}catch(e){BASE=null;BP=null;sync('Base do patch inválida')}}
 function backfillFotos(){if(!BP)return;const byN={};for(const p of BP)if(p.foto)(byN[p.name]=byN[p.name]||[]).push(p);let ch=0;for(const c of S.careers)for(const x of[...c.squad,...c.ex]){if(x.foto)continue;const m=byN[x.name];if(!m)continue;const T=TEAMN[c.club];const b=m.find(q=>T&&q.cid===T.id)||m.find(q=>q.ovr===x.ovr)||(m.length===1?m[0]:null);if(b){x.foto=b.foto;x.pcid=b.fc||b.cid;ch++}}const byF={};for(const p of BP)if(p.foto)byF[p.foto]=p.fc||p.cid;for(const c of S.careers){for(const x of[...c.squad,...c.ex,...c.transfers]){if(x.foto&&byF[x.foto]&&String(x.pcid)!==String(byF[x.foto])){x.pcid=byF[x.foto];ch++}}for(const t of c.transfers){if(t.foto)continue;const m=byN[t.name];if(!m)continue;const q=t.pid&&[...c.squad,...c.ex].find(y=>y.id===t.pid&&y.foto);const T=TEAMN[t.club];const b=q?{foto:q.foto,fc:q.pcid}:(m.find(z=>T&&z.cid===T.id)||m.find(z=>z.ovr===t.ovr)||(m.length===1?m[0]:null));if(b){t.foto=b.foto;t.pcid=b.fc||b.cid;ch++}}}if(ch)save()}
 const IMG={lg:{},ph:{},tm:{},fl:{}},LB={};let HIST=null;
-function loadHist(){if(HIST||LB.hist)return;LB.hist=fetch('hist/clubes.json').then(r=>r.ok?r.json():null).then(o=>{if(!o)return;HIST=o;applyHist();reRender()}).catch(()=>{})}
+function loadHist(){if(HIST||LB.hist)return;LB.hist=fetch('hist/clubes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>{if(!o)return;HIST=o;applyHist();reRender()}).catch(()=>{})}
 const histOf=club=>{if(!HIST)return null;if(HIST[club])return HIST[club];const T=normTeam(club);return T&&HIST[T.name]||null};
 function applyHist(){if(!HIST)return;let ch=0;for(const c of S.careers){if(c.histV)continue;const H=histOf(c.club);if(!H)continue;fix(c);
  for(const[comp,ys]of H.titles)for(const y of ys)if(!c.trophies.some(t=>t.comp===comp&&String(t.year)===String(y)))c.trophies.push({id:uid(),comp,year:String(y),src:'historico'});
@@ -348,7 +348,7 @@ function applyHist(){if(!HIST)return;let ch=0;for(const c of S.careers){if(c.his
  c.histV=1;ch++}if(ch)save()}
 function tmAv(r,cls){const f=r.tm&&IMG.tm[r.tm];if(f)return`<img class="${cls}" src="${esc(f)}" alt="">`;if(r.tm)needB('hist/fotos.json','tm');const p=cur&&([...cur.squad,...cur.ex].find(x=>x.name===r.name&&(x.foto||x.img))||cur.transfers.find(x=>x.name===r.name&&x.foto));return p?av(p,cls):`<span class="${cls} avi">${esc(initials(r.name))}</span>`}
 let rrT=null;const reRender=()=>{clearTimeout(rrT);rrT=setTimeout(()=>{if($('#modal').hidden)render();else{render();refreshModalImgs()}},80)};
-const LBF={};function needB(path,kind){if(LB[path])return;LB[path]=fetch(path).then(r=>{if(!r.ok)throw 0;return r.json()}).then(o=>{let n=0;for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('data:image/')){IMG[kind][k]=o[k];n++}}if(n)reRender()}).catch(()=>{LBF[path]=(LBF[path]||0)+1;if(LBF[path]<4)setTimeout(()=>{delete LB[path];reRender()},3000*LBF[path])})}
+const LBF={};function needB(path,kind){if(LB[path])return;LB[path]=fetch(path,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(o=>{let n=0;for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('data:image/')){IMG[kind][k]=o[k];n++}}if(n)reRender()}).catch(()=>{LBF[path]=(LBF[path]||0)+1;if(LBF[path]<4)setTimeout(()=>{delete LB[path];reRender()},3000*LBF[path])})}
 function refreshModalImgs(){document.querySelectorAll('#mBody [data-crn]').forEach(el=>{if(!el.querySelector('img'))el.innerHTML=crestOf(el.dataset.crn,'cr sm')});document.querySelectorAll('#mBody [data-ph]').forEach(el=>{const u=IMG.ph[el.dataset.ph];if(u&&el.tagName!=='IMG'){const i=document.createElement('img');i.className=el.className;i.src=u;i.alt='';el.replaceWith(i)}})}
 function av(p,cls='av'){const im=p&&(p.img||(cur&&(p.pid||p.id)&&(P(p.pid||p.id)||{}).img));if(im)return`<img class="${cls}" src="${esc(im)}" alt="">`;const f=p&&p.foto;if(f&&IMG.ph[f])return`<img class="${cls}" src="${esc(IMG.ph[f])}" alt="">`;const pc=p&&(p.pcid||p.cid);if(f&&pc){needB('img/fotos_'+(Number(pc)%40)+'.json','ph');needB('img/fotosn_'+(Number(pc)%40)+'.json','ph')}return`<span class="${cls} avi" data-ph="${esc(f||'')}">${esc(initials(p?p.name:'?'))}</span>`}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|ec|sc|ac|esporte clube|futebol clube)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -423,7 +423,7 @@ async function boot(){
   const localOnly=S.careers.filter(c=>!remote.some(r=>r.id===c.id));
   S.careers=remote.concat(localOnly);
   if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;
-  saveLocal();sync('Salvo na sua conta');if(localOnly.length)pushRemote();render();loadBaseRemote();
+  saveLocal();sync('Salvo na sua conta');if(localOnly.length)pushRemote();applyHist();render();loadBaseRemote();
  }catch(e){sync('Salvo neste navegador')}
 }
 
