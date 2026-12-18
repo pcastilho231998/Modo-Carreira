@@ -423,7 +423,7 @@ async function boot(){
   const localOnly=S.careers.filter(c=>!remote.some(r=>r.id===c.id));
   S.careers=remote.concat(localOnly);
   if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;
-  saveLocal();sync('Salvo na sua conta');if(localOnly.length)pushRemote();render();loadBaseRemote();
+  saveLocal();sync('Salvo na sua conta');if(localOnly.length)pushRemote();applyHist();render();loadBaseRemote();
  }catch(e){sync('Salvo neste navegador')}
 }
 
