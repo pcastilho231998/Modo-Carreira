@@ -807,10 +807,17 @@ ${tr.length?`<div class="pgrid" style="grid-template-columns:repeat(auto-fill,mi
 <p class="note">Chegadas entram na Equipe, vendas, fim de contrato e aposentadoria tiram o jogador (ele vai para a lista de ex-jogadores, que você pode recontratar), e Saída Empréstimo mantém no elenco com a etiqueta. Excluir uma transferência desfaz o efeito no elenco.</p>`};
 
 /* Contratos em lote (Hub) */
-HUB.contracts=()=>{const sq=[...cur.squad].sort((a,b)=>posRank(a.pos)-posRank(b.pos)||b.ovr-a.ovr);const y0=ctEndY();
- return`<div class="card" style="margin:0 0 10px;padding:12px 14px"><b>Contratos do elenco · ${esc(ctCur())}</b><div class="small mut">Confira no jogo e ajuste os anos que faltam e o salário de cada um. Só quem você mudar entra no histórico de renovações. A cada nova temporada o contrato perde 1 ano sozinho.</div></div>
+const ctAllMode=()=>!!view.ctAll||cur.seasons.length<=1&&!cur.ctInit;
+const ctRenewals=()=>{const L=[];for(const p of cur.squad.concat(cur.ex||[]))for(const [i,h] of (p.cth||[]).entries())if(!h.ini)L.push({p,h,i});const si=x=>cur.seasons.findIndex(s=>s.id===x.h.sid||s.label===x.h.season);return L.sort((a,b)=>num(b.h.at)-num(a.h.at)||si(b)-si(a)||b.i-a.i)};
+HUB.contracts=()=>ctAllMode()?ctAllView():ctRenView();
+const ctRenView=()=>{const L=ctRenewals();
+ return`<div class="card" style="margin:0 0 10px;padding:12px 14px"><b>Renovações · ${esc(ctCur())}</b><div class="small mut">Toque em Renovar contrato e escolha o jogador que você renovou no jogo para lançar os novos anos e o salário. A última renovação fica no topo.</div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn s" data-act="ctAll">Ajustar o elenco todo</button></div></div>
+<button class="btn p cta" data-act="ctAdd">Renovar contrato</button>
+${L.length?`<div class="list" style="max-height:none">${L.map(({p,h})=>`<div class="li" style="cursor:default">${avf(p,'av sm')}<span class="sp"><b>${esc(p.name)}</b> ${posTag(p.pos)}${cur.squad.includes(p)?'':' <span class="chip">saiu</span>'}<div class="small mut">${esc(h.season||'')} · ${h.yrs} ano${h.yrs===1?'':'s'} (até ${h.end})${num(h.wage)?' · '+money(num(h.wage))+'/sem':''}</div><div class="small mut">Antes: ${h.oldEnd?'até '+h.oldEnd:'sem contrato'}${num(h.oldWage)?' · '+money(num(h.oldWage))+'/sem':''}${h.note?' · '+esc(h.note):''}</div></span></div>`).join('')}</div>`:'<div class="empty">Nenhuma renovação lançada ainda.</div>'}`};
+const ctAllView=()=>{const sq=[...cur.squad].sort((a,b)=>posRank(a.pos)-posRank(b.pos)||b.ovr-a.ovr);const y0=ctEndY();
+ return`<div class="card" style="margin:0 0 10px;padding:12px 14px"><b>Contratos do elenco · ${esc(ctCur())}</b><div class="small mut">${view.ctAll?'':'Começo da carreira: '}Confira no jogo e ajuste os anos que faltam e o salário de cada um. Só quem você mudar entra no histórico de renovações. A cada nova temporada o contrato perde 1 ano sozinho.</div></div>
 ${sq.length?`<div class="list" style="max-height:none">${sq.map(p=>{const n=ctLeft(p);return`<div class="li ctb" style="cursor:default;flex-wrap:wrap;gap:8px" data-ctp="${p.id}">${avf(p,'av sm')}<span class="sp" style="min-width:140px"><b>${esc(p.name)}</b><div class="small mut">${posTag(p.pos)} ${p.ovr||''}${p.loan==='out'?' · emprestado':''} · <span data-cts>${esc(ctTxt(n))}${n!=null&&n>0?' (até '+num(p.contract)+')':''}</span></div></span><label class="small mut" style="margin:0;text-align:center">Anos<br><input type="number" data-nostep data-cty data-o="${n==null?'':Math.max(0,n)}" min="0" max="10" inputmode="numeric" value="${n==null?'':Math.max(0,n)}" placeholder="—" style="width:64px;min-height:36px;text-align:center;padding:4px"></label><label class="small mut" style="margin:0;text-align:center">US$/sem<br><input type="number" data-nostep data-ctw data-o="${num(p.wage)||''}" min="0" inputmode="numeric" value="${num(p.wage)||''}" placeholder="—" style="width:96px;min-height:36px;text-align:right;padding:4px 6px"></label></div>`}).join('')}</div>
-<button class="btn p cta" data-act="ctBulk" style="margin-top:12px">Salvar todos os contratos</button>`:'<div class="empty">Elenco vazio.</div>'}
+<button class="btn p cta" data-act="ctBulk" style="margin-top:12px">Salvar todos os contratos</button>${view.ctAll?'<div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn s" data-act="ctBack">Voltar às renovações</button></div>':''}`:'<div class="empty">Elenco vazio.</div>'}
 <p class="note">Anos = quantos anos faltam contando a temporada atual (${esc(ctCur())}). Ex.: 1 = último ano, termina em ${y0}. Deixe em branco quem não tem contrato lançado.</p>`};
 document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('.ctb');if(!r||!e.target.matches('[data-cty]'))return;const v=e.target.value;const n=v===''?null:num(v);const t=r.querySelector('[data-cts]');if(t)t.textContent=ctTxt(n)+(n>0?' (até '+(ctEndY()+n-1)+')':'')});
 
@@ -1030,7 +1037,7 @@ ${p.id?f('pfL','Situação',`<select id="pfL">${opts([['','No elenco'],['out','S
   const bindCth=()=>b.querySelectorAll('[data-cth]').forEach(x=>x.onclick=()=>{p.cth=(p.cth||[]).filter(h=>h.id!==x.dataset.cth);save();$('#pfCtL').innerHTML=ctHistHtml(p);bindCth();toast('Renovação apagada do histórico')});bindCth();
   const rn=b.querySelector('#pfRn');if(rn){rn.onclick=()=>{$('#pfRnF').hidden=false;rn.hidden=true};$('#pfRnX').onclick=()=>{$('#pfRnF').hidden=true;rn.hidden=false};
    $('#pfRnOk').onclick=()=>{const yrs=Math.round(num($('#pfRy').value)),w=num($('#pfRw').value);if(!(yrs>0))return toast('Digite os anos do novo contrato');const end=ctEndY()+yrs-1;
-    p.cth=(p.cth||[]).concat({id:uid(),sid:cur.seasons?.length?cur.seasons[cur.seasons.length-1].id:'',season:ctCur(),yrs,end,wage:w,oldEnd:num(p.contract)||0,oldWage:num(p.wage)||0,note:$('#pfRo').value.trim()});
+    p.cth=(p.cth||[]).concat({id:uid(),sid:cur.seasons?.length?cur.seasons[cur.seasons.length-1].id:'',season:ctCur(),yrs,end,wage:w,oldEnd:num(p.contract)||0,oldWage:num(p.wage)||0,note:$('#pfRo').value.trim(),at:Date.now()});
     p.contract=end;p.wage=w;save();$('#pfCy').value=yrs;$('#pfSal').value=w;ctUp();$('#pfCtL').innerHTML=ctHistHtml(p);bindCth();$('#pfRnF').hidden=true;rn.hidden=false;$('#pfRo').value='';toast('Renovação registrada')}}
   b.querySelector('#pfS').onclick=()=>{const nm=$('#pfN').value.trim();if(!nm)return toast('Digite o nome');const v=id=>num($(id).value);
    onSave({...p,img,name:nm,pos:$('#pfP').value,ovr:v('#pfO'),pot:v('#pfT'),age:v('#pfA'),nat:$('#pfX').value.trim(),num:$('#pfNum').value,foot:$('#pfFt').value,h:v('#pfH'),w:v('#pfW'),role:$('#pfR').value,wage:v('#pfSal'),value:v('#pfV'),captain:$('#pfC').checked,alt:$('#pfAlt').value.trim().toUpperCase(),contract:$('#pfCy').value===''?'':ctEndY()+Math.max(0,num($('#pfCy').value))-1,ir:v('#pfIr'),loan:$('#pfL')?$('#pfL').value:p.loan||''});close()};
@@ -1228,12 +1235,28 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,tr.click,[data
 });
 const ensureT=(sid,comp)=>{cur.tables[sid]=cur.tables[sid]||{};return cur.tables[sid][comp]=cur.tables[sid][comp]||{teams:[],adj:{}}};
 const ACT={
- ctBulk:()=>{let n=0;const sid=cur.seasons?.length?cur.seasons[cur.seasons.length-1].id:'';
+ ctBulk:()=>{let n=0;const ini=!view.ctAll;const sid=cur.seasons?.length?cur.seasons[cur.seasons.length-1].id:'';
   document.querySelectorAll('#app .ctb').forEach(r=>{const p=cur.squad.find(x=>x.id===r.dataset.ctp);if(!p)return;const yi=r.querySelector('[data-cty]'),wi=r.querySelector('[data-ctw]');const yv=yi.value.trim(),w=num(wi.value);
    const chY=yv!==yi.dataset.o,chW=wi.value.trim()!==wi.dataset.o;if(!chY&&!chW)return;const end=yv===''?'':ctEndY()+Math.max(0,Math.round(num(yv)))-1;const oldEnd=num(p.contract)||0,oldWage=num(p.wage)||0;
-   if(chY&&end!=='')p.cth=(p.cth||[]).concat({id:uid(),sid,season:ctCur(),yrs:Math.max(0,Math.round(num(yv))),end,wage:w,oldEnd,oldWage,note:'Atualização em lote'});
+   if(chY&&end!=='')p.cth=(p.cth||[]).concat({id:uid(),sid,season:ctCur(),yrs:Math.max(0,Math.round(num(yv))),end,wage:w,oldEnd,oldWage,note:ini?'Ajuste inicial':'Atualização em lote',ini:ini||undefined,at:Date.now()});
    if(chY)p.contract=end;p.wage=w;n++});
-  if(!n)return toast('Nada mudou');save();render();toast(n===1?'1 contrato atualizado':n+' contratos atualizados')},
+  if(!n&&!view.ctAll&&!cur.ctInit){cur.ctInit=true;view.ctAll=false;save();render();return toast('Contratos conferidos')}
+  if(!n)return toast('Nada mudou');cur.ctInit=true;view.ctAll=false;save();render();toast(n===1?'1 contrato atualizado':n+' contratos atualizados')},
+ ctAll:()=>{view.ctAll=true;render();window.scrollTo(0,0)},
+ ctBack:()=>{view.ctAll=false;render();window.scrollTo(0,0)},
+ ctAdd:()=>{const sq=[...cur.squad].sort((a,b)=>posRank(a.pos)-posRank(b.pos)||b.ovr-a.ovr);
+  const list=()=>`<div class="list">${sq.map(p=>`<button class="li" data-p="${p.id}">${av(p,'av sm')}${posTag(p.pos)}<span class="sp"><b>${esc(p.name)}</b><div class="small mut">${esc(ctTxt(ctLeft(p)))}${num(p.wage)?' · '+money(num(p.wage))+'/sem':''}</div></span><span class="ovr">${p.ovr||''}</span></button>`).join('')}</div>`;
+  const pick=b=>{listSearch(b);b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>form(P(x.dataset.p)))};
+  const form=p=>{const n=ctLeft(p);$('#mBody').innerHTML=`<div class="li" style="cursor:default;border:1px solid var(--line);border-radius:10px;margin-bottom:12px">${av(p,'av sm')}${posTag(p.pos)}<span class="sp"><b>${esc(p.name)}</b><div class="small mut">Agora: ${esc(ctTxt(n))}${n>0?' (até '+num(p.contract)+')':''}${num(p.wage)?' · '+money(num(p.wage))+'/sem':''}</div></span></div>
+<div class="g2"><div class="f"><label for="crY">Anos do novo contrato</label><input id="crY" type="number" min="1" max="10" inputmode="numeric" value="${n>0?n:3}"></div><div class="f"><label for="crW">Salário (US$/sem)</label><input id="crW" type="number" min="0" inputmode="numeric" value="${num(p.wage)||''}"></div></div>
+<div class="f"><label for="crO">Observação (opcional)</label><input id="crO" type="text" placeholder="Ex.: renovou com aumento"></div><p class="small mut" id="crH" style="margin:0 0 10px"></p>
+<div class="row stick"><button class="btn" id="crBk">Voltar</button><span class="sp"></span><button class="btn p" id="crOk">Salvar renovação</button></div>`;
+   steppers($('#mBody'));const hint=()=>{const y=Math.round(num($('#crY').value));$('#crH').textContent=y>0?`Termina em ${ctEndY()+y-1}, contando a temporada atual (${ctCur()}).`:''};$('#crY').addEventListener('input',hint);hint();
+   $('#crBk').onclick=()=>{$('#mBody').innerHTML=list();pick($('#mBody'))};
+   $('#crOk').onclick=()=>{const yrs=Math.round(num($('#crY').value)),w=num($('#crW').value);if(!(yrs>0))return toast('Digite os anos do novo contrato');const end=ctEndY()+yrs-1;
+    p.cth=(p.cth||[]).concat({id:uid(),sid:cur.seasons?.length?cur.seasons[cur.seasons.length-1].id:'',season:ctCur(),yrs,end,wage:w,oldEnd:num(p.contract)||0,oldWage:num(p.wage)||0,note:$('#crO').value.trim(),at:Date.now()});
+    p.contract=end;p.wage=w;save();close();render();toast('Renovação de '+p.name+' registrada')}};
+  modal('Renovar contrato',list(),pick)},
  backup:backupView,
  customClub:()=>{const v=$('#nCustom').value.trim();if(v){draft.club=v;draft.league='';render()}},
  create:()=>{if(!draft.club)return;const c=blankCareer({name:draft.name.trim()||'Carreira '+draft.club,coach:draft.coach.trim()||COACH,club:draft.club,league:draft.league,start:num(draft.start)||2026,fmt:draft.fmt});
