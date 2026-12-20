@@ -373,24 +373,31 @@ const clubList=()=>[...new Set(ALLCLUBS.concat(PLAYERS().map(p=>p.club).filter(B
 /* ---------- Estado e armazenamento ---------- */
 let S={careers:[]},cur=null,view={v:'home'},db=null,uidV=null;
 const LS='fc27_careers_v1';
-const parts=c=>{const core={...c,matches:undefined};const out={['c_'+c.id]:core};for(const s of c.seasons)out['m_'+c.id+'_'+s.id]={matches:c.matches.filter(m=>m.season===s.id)};return out};
+const parts=c=>{const core={...c,matches:undefined,upd:undefined};const out={['c_'+c.id]:core};for(const s of c.seasons)out['m_'+c.id+'_'+s.id]={matches:c.matches.filter(m=>m.season===s.id)};return out};
 const lastSaved={},writing={},queued={};
+/* A conta devolve os campos em ordem alfabética: compara sempre na forma canônica (chaves ordenadas). */
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
+let rev=0,retryT=null;
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S.careers))}catch(e){}}
 let tmr=null;
-function save(){saveLocal();clearTimeout(tmr);pendingPush=true;tmr=setTimeout(()=>{pendingPush=false;pushRemote()},700)}
+function save(){rev++;if(cur)cur.upd=Date.now();saveLocal();clearTimeout(tmr);pendingPush=true;tmr=setTimeout(()=>{pendingPush=false;pushRemote()},700)}
+function flushPush(){if(pendingPush){clearTimeout(tmr);pendingPush=false;pushRemote()}}
 async function writeDoc(k,body){
  if(writing[k]){queued[k]=body;return}
  writing[k]=true;
- try{await db.collection('data/users/'+uidV).doc(k).set(body);lastSaved[k]=JSON.stringify(body);sync('Salvo na sua conta')}
- catch(e){sync(e&&e.code==='quota_exceeded'?'Espaço cheio na conta: use Backup':'Salvo neste navegador')}
+ try{await db.collection('data/users/'+uidV).doc(k).set(body);lastSaved[k]=canon(body);if(!Object.keys(failed).length)sync('Salvo na sua conta');delete failed[k]}
+ catch(e){failed[k]=1;sync(e&&e.code==='quota_exceeded'?'Espaço cheio na conta: use Backup':'Não salvou na conta, tentando de novo…');clearTimeout(retryT);retryT=setTimeout(pushRemote,8000)}
  writing[k]=false;
  if(queued[k]){const b=queued[k];queued[k]=null;writeDoc(k,b)}
 }
+const failed={};
+/* Há mudança local que a conta ainda não confirmou? */
+const unsynced=c=>Object.entries(parts(c)).some(([k,v])=>lastSaved[k]!==canon(JSON.parse(JSON.stringify(v))));
 function pushRemote(){
  if(!db||!uidV)return;
- const idx={ids:S.careers.map(c=>c.id),parts:{}};
- for(const c of S.careers){const p=parts(c);idx.parts[c.id]=Object.keys(p);for(const[k,v]of Object.entries(p)){const j=JSON.stringify(v);if(lastSaved[k]!==j)writeDoc(k,JSON.parse(j))}}
- const j=JSON.stringify(idx);if(lastSaved.index!==j)writeDoc('index',idx);
+ const idx={ids:S.careers.map(c=>c.id),parts:{},upd:{}};
+ for(const c of S.careers){const p=parts(c);idx.parts[c.id]=Object.keys(p);idx.upd[c.id]=c.upd||0;for(const[k,v]of Object.entries(p)){const o=JSON.parse(JSON.stringify(v));if(lastSaved[k]!==canon(o))writeDoc(k,o)}}
+ if(lastSaved.index!==canon(idx))writeDoc('index',idx);
 }
 const sync=t=>{$('#sync').textContent=t};
 function blankCareer(o){return{id:uid(),name:o.name,coach:o.coach||COACH,club:o.club,league:o.league||'',start:o.start,fmt:o.fmt,created:Date.now(),
@@ -398,13 +405,25 @@ function blankCareer(o){return{id:uid(),name:o.name,coach:o.coach||COACH,club:o.
 const seasonLabel=(y,f,i)=>f==='ano'?String(+y+i):(+y+i)+'/'+String(+y+i+1).slice(-2);
 function fix(c){for(const k of['squad','ex','seasons','matches','transfers','history','trophies'])c[k]=c[k]||[];c.lineup=c.lineup||{form:'4-3-3',slots:{}};c.stats=c.stats||{};c.tables=c.tables||{};c.sim=c.sim||{};c.coach=c.coach||COACH;return c}
 
-async function pullRemote(){if(!db||!uidV||Object.values(writing).some(Boolean)||tmr&&pendingPush)return;try{const col=db.collection('data/users/'+uidV);const ix=await col.doc('index').get();if(!ix.exists)return;const I=ix.data();
- const keys=[...new Set(Object.values(I.parts||{}).flat().concat((I.ids||[]).map(id=>'c_'+id)))];const snaps=await Promise.all(keys.map(k=>col.doc(k).get()));let changed=JSON.stringify(I)!==lastSaved.index;
- const got={};snaps.forEach((sn,i)=>{if(!sn.exists)return;const d=sn.data();const j=JSON.stringify(d);if(lastSaved[keys[i]]!==j)changed=true;got[keys[i]]=d});if(!changed)return;
- const remote=[];for(const cid of I.ids||[]){const ks=(I.parts||{})[cid]||['c_'+cid];let core=null,ms=[];for(const k of ks){const d=got[k];if(!d)continue;lastSaved[k]=JSON.stringify(d);if(k.startsWith('c_'))core=JSON.parse(JSON.stringify(d));else ms=ms.concat(d.matches||[])}if(core){core.matches=ms;remote.push(fix(core))}}
- lastSaved.index=JSON.stringify(I);S.careers=remote;if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;if(!cur&&view.v!=='home'&&view.v!=='new')view={v:'home'};saveLocal();applyHist();if($('#modal').hidden)render();sync('Atualizado da sua conta')}catch(e){}}
+/* Busca na conta mudanças feitas em outro aparelho. Nunca troca dados com janela aberta, com edição em curso ou com mudança local ainda não salva na conta. */
+const busy=()=>!$('#modal').hidden||Object.values(writing).some(Boolean)||pendingPush||Object.keys(failed).length>0;
+let pulling=false;
+async function pullRemote(){if(!db||!uidV||pulling||busy())return;pulling=true;const r0=rev;try{const col=db.collection('data/users/'+uidV);const ix=await col.doc('index').get();if(!ix.exists)return;const I=ix.data();
+ const keys=[...new Set(Object.values(I.parts||{}).flat().concat((I.ids||[]).map(id=>'c_'+id)))];const snaps=await Promise.all(keys.map(k=>col.doc(k).get()));
+ if(rev!==r0||busy())return;
+ const got={};snaps.forEach((sn,i)=>{if(sn.exists)got[keys[i]]=sn.data()});
+ const changedIds=new Set();for(const cid of I.ids||[])for(const k of (I.parts||{})[cid]||['c_'+cid])if(got[k]&&lastSaved[k]!==canon(got[k]))changedIds.add(cid);
+ const sameIds=canon(I.ids||[])===canon(S.careers.map(c=>c.id));if(!changedIds.size&&sameIds){lastSaved.index=canon(I);return}
+ const next=[];for(const cid of I.ids||[]){const local=S.careers.find(c=>c.id===cid);
+  const rU=(I.upd||{})[cid]||0;
+  if(local&&(!changedIds.has(cid)||unsynced(local)&&(local.upd||0)>=rU)){next.push(local);continue}
+  const ks=(I.parts||{})[cid]||['c_'+cid];let core=null,ms=[];for(const k of ks){const d=got[k];if(!d)continue;lastSaved[k]=canon(d);if(k.startsWith('c_'))core=JSON.parse(JSON.stringify(d));else ms=ms.concat(d.matches||[])}
+  if(core){core.matches=ms;core.upd=rU;next.push(fix(core))}else if(local)next.push(local)}
+ const localOnly=S.careers.filter(c=>!(I.ids||[]).includes(c.id)&&unsynced(c));
+ lastSaved.index=canon(I);S.careers=next.concat(localOnly);if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;if(!cur&&view.v!=='home'&&view.v!=='new')view={v:'home'};saveLocal();applyHist();render();sync('Atualizado da sua conta');
+ if(S.careers.some(unsynced))pushRemote()}catch(e){}finally{pulling=false}}
 let pendingPush=false;
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRemote()});window.addEventListener('focus',()=>pullRemote());setInterval(()=>{if(document.visibilityState==='visible'&&$('#modal').hidden)pullRemote()},45000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRemote();else flushPush()});window.addEventListener('pagehide',flushPush);window.addEventListener('focus',()=>pullRemote());setInterval(()=>{if(document.visibilityState==='visible'&&$('#modal').hidden)pullRemote()},45000);
 async function boot(){
  try{S.careers=(JSON.parse(localStorage.getItem(LS)||'[]')||[]).map(fix)}catch(e){S.careers=[]}
  render();
@@ -420,14 +439,16 @@ async function boot(){
   for(const cid of I.ids||[]){
    const ks=(I.parts||{})[cid]||['c_'+cid];let core=null,ms=[];
    const snaps=await Promise.all(ks.map(k=>col.doc(k).get()));
-   snaps.forEach((s,i)=>{if(!s.exists)return;const d=s.data();lastSaved[ks[i]]=JSON.stringify(d);if(ks[i].startsWith('c_'))core=JSON.parse(JSON.stringify(d));else ms=ms.concat(d.matches||[])});
-   if(core){core.matches=ms;remote.push(fix(core))}
+   snaps.forEach((s,i)=>{if(!s.exists)return;const d=s.data();lastSaved[ks[i]]=canon(d);if(ks[i].startsWith('c_'))core=JSON.parse(JSON.stringify(d));else ms=ms.concat(d.matches||[])});
+   if(core){core.matches=ms;core.upd=(I.upd||{})[cid]||0;remote.push(fix(core))}
   }
-  lastSaved.index=JSON.stringify(I);
+  lastSaved.index=canon(I);
+  /* Mudança feita neste aparelho que não chegou à conta (aba fechada logo após salvar, falha de rede, ou edição durante o carregamento) vale mais que a cópia da conta. */
+  const merged=remote.map(r=>{const l=S.careers.find(c=>c.id===r.id);return l&&(!unsynced(l)||(l.upd||0)>(r.upd||0))?l:r});
   const localOnly=S.careers.filter(c=>!remote.some(r=>r.id===c.id));
-  S.careers=remote.concat(localOnly);
+  S.careers=merged.concat(localOnly);
   if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;
-  saveLocal();sync('Salvo na sua conta');if(localOnly.length)pushRemote();applyHist();render();loadBaseRemote();
+  saveLocal();sync('Salvo na sua conta');if(S.careers.some(unsynced))pushRemote();applyHist();if($('#modal').hidden)render();loadBaseRemote();
  }catch(e){sync('Salvo neste navegador')}
 }
 
