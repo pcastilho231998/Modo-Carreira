@@ -644,7 +644,9 @@ function divAll(){const out={};let P=null;
    else L=(leagueByName(DVN(k))?.t||[]).slice();
    o[k]=L}
   if(mk){for(const k of DVK)if(k!==mk)o[k]=o[k].filter(t=>t!==cur.club);o[mk].unshift(cur.club)}
-  for(const k of DVK)o[k]=[...new Set(o[k].filter(Boolean))];
+  /* um clube só fica em uma divisão: vale a do seu clube (tabela), depois as editadas à mão, depois as calculadas */
+  const pr=[...(mk?[mk]:[]),...DVK.filter(k=>k!==mk&&D[k]&&Array.isArray(D[k].teams)),...DVK.filter(k=>k!==mk&&!(D[k]&&Array.isArray(D[k].teams)))];const taken=new Set();
+  for(const k of pr){o[k]=[...new Set(o[k].filter(t=>t&&!taken.has(t)))];o[k].forEach(t=>taken.add(t))}
   o.moved=divHasMoves(s.id);out[s.id]=o;P=o}
  return out}
 /* leva a composição calculada para a tabela da liga do Pedro nas temporadas seguintes */
@@ -666,12 +668,12 @@ function divsModal(sid){const s=cur.seasons.find(x=>x.id===sid);if(!s)return;let
   const changed=()=>{divSync(sid);save();render()};
   const hist=()=>{const A=divAll();const sn=cur.seasons.filter(x=>{const D=divsOf(x.id);return DVK.some(kk=>D[kk]&&(D[kk].champ||(D[kk].up||[]).length||(D[kk].down||[]).length))});
    if(!sn.length)return'<div class="empty">Nenhuma temporada marcada ainda. Escolha a divisão e toque em 🏆, ▲ ou ▼ nos times.</div>';
-   return sn.slice().reverse().map(x=>`<div class="mut" style="margin:14px 2px 6px;font-weight:700">${esc(x.label)}</div><div class="card" style="padding:4px 12px">${DVK.map(kk=>{const m=divMv(x.id,kk);if(!m.champ&&!m.up.length&&!m.down.length)return'';
+   return sn.slice().reverse().map(x=>`<div class="mut" style="margin:14px 2px 6px;font-weight:700">${esc(x.label)}</div><div class="card" style="padding:4px 12px">${DVK.map(kk=>{const m=divMv(x.id,kk);{const LL=A[x.id][kk]||[];m.up=m.up.filter(t=>LL.includes(t));m.down=m.down.filter(t=>LL.includes(t));if(!LL.includes(m.champ))m.champ=''}if(!m.champ&&!m.up.length&&!m.down.length)return'';
     return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:8px;flex-wrap:nowrap"><b style="min-width:62px">Série ${kk}</b>${m.champ?`${crestOf(m.champ,'cr sm')}<span class="sp">🏆 ${esc(m.champ)}${m.champ===cur.club?' <span class="chip g">Você</span>':''}</span>`:'<span class="sp mut small">Campeão não marcado</span>'}</div>${m.up.length?`<div class="small" style="margin-top:4px"><b style="color:#34c759">▲ Subiram:</b> ${m.up.map(esc).join(', ')}</div>`:''}${m.down.length?`<div class="small" style="margin-top:2px"><b style="color:#ff6b60">▼ Caíram:</b> ${m.down.map(esc).join(', ')}</div>`:''}</div>`}).join('')}</div>`).join('')};
   const draw=()=>{
    const tabs=`<div class="tabs" style="margin-bottom:10px">${DVK.map(x=>`<button type="button" data-dk="${x}" class="${x===k?'on':''}">Série ${x}</button>`).join('')}<button type="button" data-dk="H" class="${k==='H'?'on':''}">Histórico</button></div>`;
    if(k==='H'){W.innerHTML=tabs+hist()+`<div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn p" data-dok="1">Concluir</button></div>`;return}
-   const A=divAll()[sid];const L=A[k];const m=divMv(sid,k);const [qu,qd]=DVQ[k];const i=DVK.indexOf(k),ab=DVK[i-1],be=DVK[i+1];
+   const A=divAll()[sid];const L=A[k];const m=divMv(sid,k);if(m.champ&&!L.includes(m.champ))m.champ='';const [qu,qd]=DVQ[k];const i=DVK.indexOf(k),ab=DVK[i-1],be=DVK[i+1];
    const cnt=(n,q,lab)=>q?`<span style="color:${n===q?'#9cf5aa':'#ff9f0a'};font-weight:700">${lab} ${n} de ${q}</span>`:'';
    const ft=divFromTable(sid,k);const mine=myDivK(s)===k;
    const ins=[...(ab?divMv(sid,ab).down.filter(t=>A[ab].includes(t)):[]),...(be?divMv(sid,be).up.filter(t=>A[be].includes(t)):[])];
@@ -679,7 +681,7 @@ function divsModal(sid){const s=cur.seasons.find(x=>x.id===sid);if(!s)return;let
    const f=L.filter(t=>!q||nr(t).includes(nr(q))).sort((a,b)=>(b===cur.club)-(a===cur.club)||(b===m.champ)-(a===m.champ)||a.localeCompare(b,'pt'));
    const tb=(t,on,act,lab,col,aria)=>`<button type="button" class="btn s" data-dv="${act}" data-t="${esc(t)}" aria-label="${aria} ${esc(t)}" aria-pressed="${on}" style="min-height:34px;padding:0 10px;${on?`background:${col};color:#000;border-color:${col}`:''}">${lab}</button>`;
    W.innerHTML=tabs+`<p class="small mut" style="margin:0 0 8px">${esc(s.label)} · ${L.length} times${k==='D'?' (o patch tem a Série D inteira)':''}. Toque em 🏆 no campeão, ▲ em quem subiu e ▼ em quem caiu. A próxima temporada monta as divisões sozinha.</p>
-   <div class="row small" style="gap:12px;margin-bottom:10px"><span style="font-weight:700;color:${m.champ?'#f5c518':'#ff9f0a'}">🏆 ${m.champ?esc(m.champ):'sem campeão'}</span>${cnt(m.up.length,qu,'▲ Subiram')}${cnt(m.down.length,qd,'▼ Caíram')}</div>
+   <div class="row small" style="gap:12px;margin-bottom:10px"><span style="font-weight:700;color:${m.champ?'#f5c518':'#ff9f0a'}">🏆 ${m.champ?esc(m.champ):'sem campeão'}</span>${cnt(m.up.filter(t=>L.includes(t)).length,qu,'▲ Subiram')}${cnt(m.down.filter(t=>L.includes(t)).length,qd,'▼ Caíram')}</div>
    <div class="row" style="gap:8px;margin-bottom:10px">${mine&&ft?`<button type="button" class="btn s p" data-dfill="1">Usar a minha tabela</button>`:''}${m.champ||m.up.length||m.down.length?`<button type="button" class="btn s" data-dclr="1">Limpar</button>`:''}<span class="sp"></span><button type="button" class="btn s ${edT?'p':''}" data-dedt="1">${edT?'Concluir times':'Editar times'}</button></div>
    <div class="f" style="margin-bottom:10px"><input id="dvQ" type="search" autocomplete="off" placeholder="${edT?'Buscar ou incluir clube':'Buscar clube na Série '+k}" value="${esc(q)}"></div>
    ${edT&&q.trim()&&!L.some(t=>nr(t)===nr(q.trim()))?`<div class="card" style="padding:4px 12px;margin-bottom:10px">${(()=>{const seen=new Set(L);const o=[];for(const l of LEAGUES)for(const t of l.t)if(!seen.has(t)&&nr(t).includes(nr(q.trim()))&&o.length<12){seen.add(t);o.push(t)}
