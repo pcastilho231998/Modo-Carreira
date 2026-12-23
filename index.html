@@ -1122,7 +1122,7 @@ const mcRnd=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);
 function mcDraw(key,L){let b='',bs=-1;L.forEach((t,i)=>{const v=Math.pow(mcRnd(cur.id+key+t),1+i*.45);if(v>bs){bs=v;b=t}});return b}
 function mcCtx(){return{D:divAll(),S:{}}}
 const mcEuro=()=>['Real Madrid','FC Barcelona','PSG','Manchester City','Liverpool','FC Bayern München','Arsenal','Chelsea','Inter Milan'].filter(t=>normTeam(t)&&t!==cur.club).sort((a,b)=>mcOvr(b)-mcOvr(a));
-/* anos que aparecem no mural: o Mundial é de quatro em quatro anos desde 2025, a não ser que a carreira tenha registro */
+/* anos que aparecem no mural (a tela mostra do mais recente para o mais antigo): o Mundial é de quatro em quatro anos desde 2025, a não ser que a carreira tenha registro */
 function mcYears(comp){const o=[];for(let y=MCR[comp][0];y<=mcLast();y++){if(comp==='Copa do Mundo de Clubes'&&y>2023&&(y-2025)%4){const s=seasonOf(y);if(!((cur.champs||{})[comp]||{})[y]&&!cur.trophies.some(t=>t.comp===comp&&t.src!=='historico'&&seasonYear({label:t.year})===y)&&!(s&&cur.matches.some(m=>m.season===s.id&&m.comp===comp)))continue}o.push(y)}return o}
 function mcSuggest(comp,y,X){const me=cur.club,R=realChamp(comp,y);if(R&&R!==me)return R;
  const s=seasonOf(y),i=cur.seasons.indexOf(s),nx=i>=0?cur.seasons[i+1]:null,cmp=(sn,k)=>(sn&&X.D[sn.id]||{})[k]||(leagueByName(DVN(k))||{t:[]}).t;
@@ -1174,7 +1174,7 @@ function mcCrest(t){const T=normTeam(t);if(T)return crestOf(T.name,'cr');needB('
 const mcCup=comp=>{const u=(cur.tImg||{})[comp]||IMG.tr[comp];return u?`<img src="${esc(u)}" alt="">`:cupSvg('#f7c948')};
 const mcI='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',mcQ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.4v6c0 4.6-3.1 8-7.5 9.6-4.4-1.6-7.5-5-7.5-9.6v-6z"/><path d="M12 9v6M9 12h6"/></svg>';
 let mcPop='';
-HUB.champs=()=>{needB('img/trofeus.json','tr');const comp=view.mcomp||MCC[0][0],X=mcCtx(),Y=mcYears(comp),sc=view.mv==='sc';let sug=0,body='';
+HUB.champs=()=>{needB('img/trofeus.json','tr');const comp=view.mcomp||MCC[0][0],X=mcCtx(),Y=mcYears(comp).reverse(),sc=view.mv==='sc';let sug=0,body='';
  if(sc)body=`<div class="msl">${Y.map(y=>{const c=scorerOf(comp,y,X),who=c.p.map(([n,t])=>`${n}${t?', '+mcName(t):''}`).join('; ');if(c.k==='sug')sug++;const e={live:'Em disputa',none:'Sem registro',real:'Final sem gols'}[c.k];
   return`<button type="button" class="ms ${c.k}${c.k==='set'&&c.p.some(q=>q[1]===cur.club)?' me':''}${mcPop==='sc'+comp+y?' pop':''}" data-ms="${y}" aria-label="${y}: ${c.p.length?esc(who)+', '+golTx(c.g)+(c.k==='sug'?', jogador sugerido':''):e+(c.k==='live'?', informar o artilheiro':'')}"><span class="yp">${y}</span><span class="mw">${c.p.length?c.p.map(([n,t])=>`<span class="mp">${t?mcCrest(t):'<span class="cr cri">?</span>'}<span><b>${esc(n)}</b>${t?`<small>${esc(mcName(t))}</small>`:''}</span></span>`).join(''):`<span class="mp">${mcQ}<span><b>${e}</b></span></span>`}</span>${c.p.length&&c.g?`<span class="mg"><b>${c.g}</b><small>${c.g===1?'gol':'gols'}</small></span>`:''}</button>`}).join('')}</div>`;
  else body=`<div class="mcg">${Y.map(y=>{const c=champOf(comp,y,X);if(c.k==='sug')sug++;
@@ -1182,7 +1182,7 @@ HUB.champs=()=>{needB('img/trofeus.json','tr');const comp=view.mcomp||MCC[0][0],
   return`<button type="button" class="mct ${c.k}${mcPop===comp+y?' pop':''}" data-my="${y}" aria-label="${y}: ${c.t?esc(mcName(c.t))+st:'em disputa, informar o campeão'}"><span class="cb">${c.t?mcCrest(c.t):mcQ}</span><span class="yp">${y}</span><span class="nm">${c.t?esc(mcName(c.t)):'Em disputa'}</span></button>`}).join('')}</div>`;
  mcPop='';const note=t=>`<p class="mcl">${mcI}<span>${t}</span></p>`;
  return`<div class="mcs" role="group" aria-label="Campeonato">${MCC.map(([c,n])=>`<button type="button" data-mc="${esc(c)}" class="${c===comp?'on':''}" aria-pressed="${c===comp}">${mcCup(c)}<span>${n}</span></button>`).join('')}</div>
-<section class="mural"><div class="mch">${mcCup(comp)}<h2>${esc(comp)}</h2><p>${sc?'Artilheiros':'Campeões'} de ${Y[0]} a ${Y[Y.length-1]}</p></div>
+<section class="mural"><div class="mch">${mcCup(comp)}<h2>${esc(comp)}</h2><p>${sc?'Artilheiros':'Campeões'} de ${Y[Y.length-1]} a ${Y[0]}</p></div>
 <div class="mvs" role="group" aria-label="O que mostrar"><button type="button" data-mv="" class="${sc?'':'on'}" aria-pressed="${!sc}">Campeões</button><button type="button" data-mv="sc" class="${sc?'on':''}" aria-pressed="${sc}">Artilheiros</button></div>
 ${body}
 ${sug?note(sc?'Nome apagado é um jogador sugerido, só para preencher o ano. Toque nele para colocar o artilheiro da sua carreira, ou mais de um se empatou.':'Escudo apagado é um time sugerido, só para preencher o ano. Toque nele para colocar o campeão da sua carreira.'):''}${MCW[comp]?note(MCW[comp]):''}</section>`};
