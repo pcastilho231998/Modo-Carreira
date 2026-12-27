@@ -647,7 +647,7 @@ select,input,textarea{background:var(--card2);border-color:transparent}.sheet .f
 .iga.jg{background:#05070c;color:#fff}.iga.jg .bg{display:block!important;filter:none!important}
 .iga.jg .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,5,12,.62),transparent 17%,transparent 56%,rgba(2,5,12,.72) 78%,rgba(2,5,12,.92))}
 .iga.jg .cxd,.iga.jg .cxf,.iga.jg .fade,.iga.jg .crw,.iga.jg .glo,.iga.jg .smk,.iga.jg .co,.iga.jg .flag{display:none}.iga.jg::after{opacity:.16}.iga.jg.l,.iga.jg.ls{filter:none}
-.iga .jgn{z-index:-1;transform:translateX(-50%) rotate(var(--r,0deg));text-align:center;color:#f3f6fb;opacity:.95;filter:blur(.12cqw);white-space:nowrap}.iga .jgn i{display:block;font:700 3cqw/1 var(--num);letter-spacing:.05em;text-transform:uppercase}.iga .jgn b{display:block;font:700 18cqw/.86 var(--num);margin-top:.5cqw}
+.iga .jgn{z-index:-1;transform:translateX(-50%) rotate(var(--r,0deg));text-align:center;color:#1236a4;opacity:.94;mix-blend-mode:multiply;filter:blur(.12cqw);white-space:nowrap}.iga .jgn i{display:block;font:700 3cqw/1 var(--num);letter-spacing:.05em;text-transform:uppercase}.iga .jgn b{display:block;font:700 18cqw/.86 var(--num);margin-top:.5cqw}
 .iga.jg .cxp b{font-size:17cqw}.iga.jg .cxp{bottom:5cqw}.iga.jg .cxp .cr{width:12cqw;height:12cqw}.iga.jg .cxp em{margin-top:2cqw}.iga.jg .cxp small{margin-top:1.2cqw}
 .iga.jg.rz .bg{inset:-15cqw 0 15cqw!important}.iga.jg.rz{background:#04070e}.iga.jg.rz .jgn{margin-top:-15cqw}.iga.jg.rz .seal{left:4cqw!important;right:auto!important;top:4cqw!important;transform:none!important}.iga.jg.rz .bt{text-shadow:0 .5cqw 2.4cqw rgba(0,0,0,.6)}.iga.jg.rz .hd{font-size:12cqw!important}
 .iga.jg.tnt .bg::before{content:"";position:absolute;inset:0;background:var(--cA);mix-blend-mode:color}.iga.jg.tnt .cen{color:#fff}
@@ -2827,7 +2827,7 @@ function igScn(p,cls){if(/\bjg\b/.test(cls)||!/^(rz|nw|cpn|cx (fdj|tco|tri)|d gb
 /* Jogadores genéricos: fotos feitas por IA, sem rosto de ninguém real. A foto é escolhida pelo tipo físico (pele, cabelo
    e barba) e leva o nome e o número de quem está no post. Só para o Paysandu, porque a camisa das fotos é a listrada azul e branca.
    IGJN: centro x, topo e largura do espaço do número (em % da largura) e giro. */
-const IGJN={"v_a":[50,59,19],"v_b":[49.5,49,20,-1],"v_c":[50,58,19],"v_d":[51,55,17],"v_e":[49,43,19],"v_f":[50,51,18],"v_g":[49,46,18,-1],"v_k":[50,58,24]};
+const IGJN={"v_a":[[50,50,19]],"v_b":[[49.5,49,20,-1]],"v_c":[[50,52,19]],"v_d":[[51,49,18]],"v_e":[[49,43,20]],"v_f":[[50,49,18]],"v_g":[[49,46,18,-1]]};
 /* tipo de quem tem foto que engana a leitura automática */
 const IGJO={"p97164":"b","p97167":"b","p97240":"c","p83326":"d","p92626":"c","p75834":"a","p96037":"c","p94119":"b","p98510":"b","p84454":"a","p84456":"b","p247641":"b","p76223":"a","p94339":"b","p92177":"c","p92164":"g","p276960":"b","p83778":"f","p250822":"a","p100684":"b","p92257":"c","p263816":"c","p93533":"c","p70822":"c","p234694":"e","p263439":"f","p92397":"b","p92834":"b","p92387":"b","p316018":"g","p92500":"b","p261444":"d"};
 let IGJC=0;
@@ -2835,26 +2835,32 @@ const igLk=q=>{const m=IMG.jg&&IGJL||{},f=q&&(q.foto||(P(q.pid||q.id)||{}).foto)
 let IGJL=null;
 function igJok(){if(cur.club!=='Paysandu')return false;needB('img/jogadores.json','jg');if(!LB.jgl)LB.jgl=fetch('img/jogadores_tipos.json').then(r=>r.ok?r.json():{}).then(o=>{IGJL={};for(const k in o)for(const i of o[k].split(','))IGJL['p'+i]=k;reRender()}).catch(()=>{});
  const E=Object.entries(IMG.jg);if(!E.length)return false;if(IGJC!==E.length){IGJC=E.length;let e=$('#igjg');if(!e){e=document.createElement('style');e.id='igjg';document.head.append(e)}e.textContent=E.map(([k,u])=>`.iga.jg.jg-${k} .bg{background:url("${u}") 50% 30%/cover!important}`).join('')}return true}
-/* monta a classe e a camisa: k = foto, q = jogador (sem q, foto de grupo) */
-function igJk(k,q){if(!IMG.jg[k])return null;const n=IGJN[k];if(!n)return{c:' jg jg-'+k,n:''};if(!q)return null;const w=String(q.name).trim().split(/\s+/),l=w[w.length-1].length>2?w[w.length-1]:q.name,nu=num((P(q.pid||q.id)||q).num);
- return{c:' jg jg-'+k,n:`<span class="jgn" style="left:${n[0]}cqw;top:${n[1]}cqw;--r:${n[3]||0}deg${k==='v_k'?';color:#10151c':''}"><i style="font-size:${Math.min(3.2,n[2]/(.52*l.length)).toFixed(2)}cqw">${esc(l)}</i>${nu?`<b style="font-size:${(n[2]*(nu>9?.98:1.05)).toFixed(1)}cqw">${nu}</b>`:''}</span>`}}
+/* monta a classe e as camisas: k = foto, Q = quem aparece nela, na ordem dos espaços de IGJN */
+function igJk(k,Q){const n=IGJN[k];Q=[].concat(Q||[]).filter(Boolean);if(!IMG.jg[k]||!n||Q.length<n.length)return null;
+ return{c:' jg jg-'+k,n:n.map((n,i)=>{const q=Q[i],w=String(q.name).trim().split(/\s+/),l=w[w.length-1].length>2?w[w.length-1]:q.name,nu=num((P(q.pid||q.id)||q).num);return`<span class="jgn" style="left:${n[0]}cqw;top:${n[1]}cqw;--r:${n[3]||0}deg${k==='v_k'?';color:#10151c':''}"><i style="font-size:${Math.min(n[2]*.19,n[2]/(.52*l.length)).toFixed(2)}cqw">${esc(l)}</i>${nu?`<b style="font-size:${(n[2]*(nu>9?.98:1.05)).toFixed(1)}cqw">${nu}</b>`:''}</span>`}).join('')}}
 /* foto do tipo do jogador; sem ela, a do tipo mais parecido */
 const IGJF={a:'ab',b:'ba',c:'cfgb',d:'dab',e:'ecb',f:'fcgb',g:'gfcb'};
 const igJp=(g,q)=>{for(const x of IGJF[igLk(q)]||'b')if(IMG.jg[g+x])return igJk(g+x,q);return null};
+/* foto de grupo: quem fez gol primeiro; o tipo físico pedido em IGJT vale quando há alguém assim */
+const IGJT={vg1:'af',vg3:'abc',dg1:'bc',e1:'cb'};
+function igJgr(p,ks,G,M){ks=ks.filter(k=>IMG.jg[k]&&IGJN[k]);if(!ks.length)return null;const k=ks[Math.floor((p.o||0)/2)%ks.length],T=IGJT[k]||'',Q=[],pool=[...G,...M.map(x=>x.p)].filter(q=>q.pos!=='GOL'),us=new Set(),id=q=>q.pid||q.id||q.name;
+ for(let i=0;i<IGJN[k].length;i++){const L=pool.filter(q=>!us.has(id(q))),q=L.find(q=>igLk(q)===T[i])||L[0];if(!q)return null;us.add(id(q));Q.push(q)}return igJk(k,Q)}
+/* título: uma foto por competição, com a taça dela */
+const IGJC2={'Brasileirão Série A':'t_sa','Brasileirão Série B':'t_sb','Brasileirão Série C':'t_sc','Copa do Brasil':'t_cdb','Supercopa do Brasil':'t_sup','CONMEBOL Libertadores':'t_lib','CONMEBOL Sul-Americana':'t_sul','Recopa Sul-Americana':'t_rec','Copa do Mundo de Clubes':'t_mun','Copa Verde':'t_ver','Campeonato Paraense':'t_par'},IGJT2={t_cdb:'e',t_lib:'b',t_sa:'c',t_sb:'b',t_sul:'a',t_sup:'f',t_sc:'b',t_ver:'c',t_par:'a',t_rec:'e',t_mun:'b'};
+function igJt(p,comp){const k=IGJC2[comp];if(!k||!igJok()||!IMG.jg[k])return null;const M=igMt(p).filter(x=>x.p.pos!=='GOL').sort((a,b)=>b.j-a.j),x=M.find(x=>igLk(x.p)===IGJT2[k])||M[0];return x?igJk(k,x.p):null}
 /* resultado: alterna o autor do gol com fotos de grupo */
-function igJr(p){if(!p.m||!igJok())return null;const o=p.o||0,r=outcome(p.m),G=igGoals(p.m).map(x=>x.p),M=igMt(p),gr=a=>{a=a.filter(k=>IMG.jg[k]);return a.length?igJk(a[Math.floor(o/2)%a.length]):null},L=M.filter(x=>x.p.pos!=='GOL');
- if(r==='V'){if(!num(p.m.ga)&&o%5===3){const g=M.filter(x=>x.p.pos==='GOL').sort((a,b)=>b.j-a.j)[0];if(g&&IMG.jg.v_k)return igJk('v_k',g.p)}
-  const S=G.filter(q=>q.pos!=='GOL');return o%2&&S.length?igJp('v_',S[Math.floor(o/2)%Math.min(S.length,2)]):gr(G.length>2||!S.length?['vg1','vg3','vg4','vg2']:['vg4','vg2','vg1','vg3'])}
- if(r==='D')return o%2&&L.length?igJp('d_',L[0].p):gr(['dg1','dg2','dg3']);
- const x=L.find(x=>igLk(x.p)===(o%4===1?'f':'b'))||L[0];return o%2&&x?igJk(igLk(x.p)==='f'?'e2':'e3',x.p):gr(['e1','vg4'])}
+function igJr(p){if(!p.m||!igJok())return null;const o=p.o||0,r=outcome(p.m),G=igGoals(p.m).map(x=>x.p),M=igMt(p),L=M.filter(x=>x.p.pos!=='GOL');
+ if(/^Campe/.test(igHead(p.m))){const J=igJt(p,p.m.comp);if(J)return J}
+ if(r==='V'){if(!num(p.m.ga)&&o%5===3){const g=M.filter(x=>x.p.pos==='GOL').sort((a,b)=>b.j-a.j)[0];const J=g&&igJk('v_k',g.p);if(J)return J}
+  const S=G.filter(q=>q.pos!=='GOL'),one=()=>S.length?igJp('v_',S[Math.floor(o/2)%Math.min(S.length,2)]):null,gr=()=>igJgr(p,S.length>2?['vg3','vg1']:['vg1','vg3'],S,M);return o%2?one()||gr():gr()||one()}
+ if(r==='D'){const one=()=>L.length?igJp('d_',L[0].p):null,gr=()=>igJgr(p,['dg1'],[],M);return o%3!==2?one()||gr():gr()||one()}
+ const x=L.find(x=>igLk(x.p)==='b')||L[0],one=()=>x?igJk('e3',x.p):null,gr=()=>igJgr(p,['e1'],[],M);return o%2?one()||gr():gr()||one()}
 /* imagem a mais no carrossel de reforço, renovação, lesão, título, acesso e despedida */
-function igJx(p){if(p.m||!/^(new|back|ren|inj|cup|up|bye)$/.test(p.ty)||!igJok())return null;const t=p.t,o=p.o||0,q=t&&!p.ts?{...igP(t.pid),...t,num:(P(t.pid)||t).num}:null,nm=q?igNm(q.name).split('\n').pop():'';
+function igJx(p){if(p.m||!/^(new|back|ren|inj|bye)$/.test(p.ty)||!igJok())return null;const t=p.t,o=p.o||0,q=t&&!p.ts?{...igP(t.pid),...t,num:(P(t.pid)||t).num}:null,nm=q?igNm(q.name).split('\n').pop():'';
  const ar=(J,ti,sub,ex)=>J&&igArt(p,'cx pgj'+J.c,`${J.n}<span class="cxc">${igCrest(cur.club)}</span><span class="cxt"><b style="${igW(ti,86,13,.66)}">${esc(ti)}</b><em><i style="font-size:${Math.min(4,70/(.98*sub.length)).toFixed(2)}cqw">${esc(sub)}</i></em>${ex?`<small>${esc(ex)}</small>`:''}</span>`),nu=q&&num(q.num);
  switch(p.ty){case'new':case'back':return q.pos==='GOL'?null:ar(igJp('n_',q),p.ty==='back'?'De volta':'Já é do Papão'.replace('do Papão',IGC.K.no),q.name,nu?'Camisa '+nu:'');
- case'ren':return p.ts?null:ar(igJk(o%2?'r1':'r2'),'Ele fica!',q.name,'Contrato até o fim de '+t.end);
- case'inj':return ar(igJk('i1'),p.ts?'Força a todos!':'Força, '+nm+'!',p.ts?'Boa recuperação':'Volta logo');
- case'cup':return ar(igJk(o%2?'c1':'c2'),'É nosso!',igComp(p.x.t.comp)+' '+p.x.t.year);
- case'up':return ar(igJk('up1'),'Subimos!',cur.club,IGNX[p.k]);
+ case'ren':return p.ts||q.pos==='GOL'?null:ar(igJk('r1',q),'Ele fica!',q.name,'Contrato até o fim de '+t.end);
+ case'inj':return p.ts||q.pos==='GOL'?null:ar(igJk('i1',q),'Força, '+nm+'!','Volta logo');
  case'bye':return p.B&&p.B.lv>1&&q.pos!=='GOL'?ar(igJk(/[abd]/.test(igLk(q))?'b1':'b2',q),'Até logo!',q.name,p.B.j?igPl(p.B.j,'jogo')+' com a nossa camisa':''):null}
  return null}
 const igArt=(p,cls,inner)=>{cls+=igScn(p,cls);const i=igSea(p),cx=/\bcx\b/.test(cls),k=cx&&i<IGSK?IGSK+i%3:igSkin(i),fx=/\b(mus|nat|bye|atl|avs|mar|nmr|cla|cem)\b/.test(cls);return`<span class="iga ${fx?'':'k'+k+' '}${cls}"><span class="bg"></span>${inner}${!fx&&(k===0||k===4)?'<span class="co a"></span><span class="co b"></span><span class="co c"></span><span class="co d"></span>':''}</span>`};
@@ -2895,7 +2901,7 @@ function igCor(p){const K=IGC.K,t=p.t,m=p.m,fc=(q,w,x,y,c)=>igFace(q,w,x,y).repl
   case'back':return tri(t,'De volta',t.club?rt(t.club,cur.club)+'Fim do empréstimo':'Fim do empréstimo');
   case'loan':return tri(t,'Emprestado',t.club?rt(cur.club,t.club)+esc(t.club):'');
   case'out':return tri(t,t.type==='retirado'?'Fim de carreira':'Boa sorte',t.club?rt(cur.club,t.club)+esc(t.club):p.B&&p.B.j?igPl(p.B.j,'jogo')+' pelo clube':'');
-  case'cup':{const x=p.x,y=x.m,c=igComp(x.t.comp);return[igArt(p,'cx tco',`<span class="cxg" style="${igW(String(x.t.year),96,46,.47)}">${esc(x.t.year)}</span>${cr}${igCup(x.t.comp)}${foot('Campeão',c,y?esc(igLine(y))+(y.period==='pen'?`, ${esc(y.venue==='fora'?y.pa:y.pf)} a ${esc(y.venue==='fora'?y.pf:y.pa)} nos pênaltis`:''):'')}`)]}
+  case'cup':{const x=p.x,y=x.m,c=igComp(x.t.comp);const J=igJt(p,x.t.comp);return[igArt(p,'cx tco'+(J?J.c:''),`${J?J.n:`<span class="cxg" style="${igW(String(x.t.year),96,46,.47)}">${esc(x.t.year)}</span>${cr}${igCup(x.t.comp)}`}${foot('Campeão',c,y?esc(igLine(y))+(y.period==='pen'?`, ${esc(y.venue==='fora'?y.pa:y.pf)} a ${esc(y.venue==='fora'?y.pf:y.pa)} nos pênaltis`:''):'')}`)]}
   case'up':return[igArt(p,'cx tco',`<span class="cxg" style="${igW('Acesso',96,34,.47)}">Acesso</span><span class="mc">${igCrest(cur.club)}</span>${foot('Subimos',cur.club,esc(IGNX[p.k]||''))}`)]}
  return null}
 /* nome gigante, rosto em uma tinta e ficha: números da temporada e segunda imagem de reforço e renovação */
@@ -2935,7 +2941,7 @@ function igArts0(p,thumb){const K=IGC.K,t=p.t,k=igSkin(igSea(p)),ps=(k>=IGSK||p.
   o=[n1];if(thumb)break;const N=[[B.j,'jogo'],B.gk?[B.cs,'jogo sem sofrer gol','jogos sem sofrer gol']:[B.g,'gol','gols'],[B.a,'assistência'],[B.T.length,'título']].filter(x=>x[0]>0);
   if(!at&&N.length)o.push(igArt(p,cl,`<span class="hh">${igHd(t.name,70,12)}</span><span class="num">${N.map(([n,s,q])=>`<div><b>${n}</b><span>${n===1?s:q||s+'s'}</span></div>`).join('')}</span>`));
   if(B.T.length){const by={};for(const x of B.T)(by[x.t.comp]=by[x.t.comp]||[]).push(x.t.year);const E=Object.entries(by);o.push(igArt(p,cl,`<span class="hh">${igHd(at?'O que ganhamos\njuntos':'Mão na taça',74,13)}</span><span class="cps${E.length<3?' big':''}">${E.map(([c,y])=>`<span>${igCup(c,'c')}${esc(igComp(c))}<br>${esc(y.sort().join(', '))}</span>`).join('')}</span>`))}break}
- case'cup':{const x=p.x,m=x.m,G=m?igGoals(m):[];o=[igArt(p,'cpn',igCup(x.t.comp)+`<span class="fade"></span>${igSeal(p)}<span class="bt">${igHd('Campeão!',84,25)}<span class="sb">${esc(igComp(x.t.comp))} ${esc(x.t.year)}</span>${m?`<span class="gl">${esc(igLine(m))}${m.period==='pen'?`, ${esc(m.venue==='fora'?m.pa:m.pf)} a ${esc(m.venue==='fora'?m.pf:m.pa)} nos pênaltis`:''}</span>`:''}</span>`)];break}
+ case'cup':{const x=p.x,m=x.m,J=igJt(p,x.t.comp);o=[igArt(p,'cpn'+(J?J.c:''),(J?J.n:igCup(x.t.comp))+`<span class="fade"></span>${igSeal(p)}<span class="bt">${igHd('Campeão!',84,25)}<span class="sb">${esc(igComp(x.t.comp))} ${esc(x.t.year)}</span>${m?`<span class="gl">${esc(igLine(m))}${m.period==='pen'?`, ${esc(m.venue==='fora'?m.pa:m.pf)} a ${esc(m.venue==='fora'?m.pf:m.pa)} nos pênaltis`:''}</span>`:''}</span>`)];break}
  case'up':o=[igArt(p,'cpn',`<span class="mc">${igCrest(cur.club)}</span><span class="fade"></span>${igSeal(p)}<span class="bt">${igHd('Subimos!',84,25)}<span class="sb">${esc(IGNX[p.k]||'')}</span></span>`)];break;
  case'ann':{const q=cur.trophies.filter(y=>y.comp===p.x.t.comp&&+y.year<=+String(p.x.t.year).slice(0,4)).length;o=[igMus(p,p.n,['','título','bi','tri','tetra','penta','hexa','hepta','octa'][q]||'título',`${igComp(p.x.t.comp)} · ${p.x.t.year}`,igCup(p.x.t.comp),p.x.m?igGoals(p.x.m).map(g=>g.p):[])];break}
  case'bday':o=[igMus(p,p.n,'história',`${cur.club} · desde ${p.y}`,igCrest(cur.club),[],'de')];break;
