@@ -509,6 +509,9 @@ select,input,textarea{background:var(--card2);border-color:transparent}.sheet .f
 .igmore{display:flex;justify-content:center;padding:18px 0}
 /* arte: --fd = letra da temporada, --fk = ajuste de largura dessa letra */
 .iga{--fd:"Barlow Condensed",sans-serif;--fk:1;container-type:inline-size;position:relative;display:block;width:100%;aspect-ratio:4/5;overflow:hidden;isolation:isolate;color:#fff;font-family:var(--num);font-weight:700;line-height:1;background:linear-gradient(160deg,var(--cA),var(--cB) 60%,var(--cC));text-align:left}
+.iga.igmy{background:#111}.iga.igmy::after{display:none}.iga.igmy img{inset:0;width:100%;height:100%;object-fit:cover}
+.igopt{display:grid;gap:8px}.igopt>*{display:block;width:100%;margin:0;padding:14px 16px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:600 16px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}.igopt small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--mut)}.igopt :focus-visible{outline:2px solid var(--ink)}
+.igcv{max-width:min(100%,46vh);margin:0 auto}.igcv canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:12px;touch-action:none;cursor:grab}
 .iga *{box-sizing:border-box}.iga>*{position:absolute}
 .iga::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background-size:160px;opacity:.13;mix-blend-mode:overlay}
 .iga .bg{inset:0;z-index:-2;background-size:cover;background-position:50% 0}
@@ -900,6 +903,20 @@ let FOTO={};try{FOTO=JSON.parse(localStorage.getItem('fc27_foto')||'{}')||{}}cat
 const fotoLocal=()=>{try{localStorage.setItem('fc27_foto',JSON.stringify(FOTO))}catch(e){}};
 function setFoto(id,img){if(img)FOTO[id]=img;else delete FOTO[id];fotoLocal();if(!db||!uidV)return;const d=db.collection('data/users/'+uidV).doc('foto_'+id);(img?d.set({img}):d.delete()).catch(()=>toast('A foto não foi salva na conta'))}
 async function pullFoto(){if(!db||!uidV)return;const col=db.collection('data/users/'+uidV),b=canon(FOTO);try{for(const c of S.careers){const d=await col.doc('foto_'+c.id).get();if(d.exists&&d.data().img)FOTO[c.id]=d.data().img;else delete FOTO[c.id]}if(canon(FOTO)!==b){fotoLocal();if($('#modal').hidden)render()}}catch(e){}}
+/* Imagem própria em um post do Instagram. A carreira guarda só a marca (cur.ig.im: post|posição → versão);
+   a imagem fica em igim_<carreira>_<versão> na conta e no IndexedDB deste aparelho. Sem a imagem, aparece a arte do app. */
+const IGIM={},igImW={};
+const idb=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('fc27_ig',1);q.onupgradeneeded=()=>q.result.createObjectStore('im');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('im',m),x=f(t.objectStore('im'));t.oncomplete=()=>{ok(x.result);q.result.close()};t.onerror=t.onabort=()=>{no(t.error);q.result.close()}}});
+const igImDoc=(c,v)=>db&&uidV?db.collection('data/users/'+uidV).doc('igim_'+c+'_'+v):null;
+async function igImSet(c,img){const v=uid(),d=igImDoc(c,v);let up=0,loc=0;if(d)try{await d.set({img});up=1}catch(e){}
+ try{await idb('readwrite',o=>o.put({img,up},c+v));loc=1}catch(e){}if(!up&&!loc)return'';IGIM[c+v]=img;return{v,up:up||!d}}
+function igImDel(c,v){delete IGIM[c+v];idb('readwrite',o=>o.delete(c+v)).catch(()=>{});const d=igImDoc(c,v);if(d)d.delete().catch(()=>{})}
+/* devolve a imagem se já está na memória; se não, busca no aparelho e depois na conta */
+function igImGet(c,v){const k=c+v;if(IGIM[k]||igImW[k]>Date.now())return IGIM[k];igImW[k]=Date.now()+30000;
+ (async()=>{let x=null;try{x=await idb('readonly',o=>o.get(k))}catch(e){}const d=igImDoc(c,v);
+  if(x&&!x.up&&d)d.set({img:x.img}).then(()=>idb('readwrite',o=>o.put({img:x.img,up:1},k))).catch(()=>{});
+  if(!x&&d){const g=await d.get();if(g.exists&&g.data().img){x={img:g.data().img,up:1};idb('readwrite',o=>o.put(x,k)).catch(()=>{})}}
+  if(x){IGIM[k]=x.img;reRender()}else if(!d)igImW[k]=0})().catch(()=>{});return''}
 const coachAv=(cls='av')=>cur&&FOTO[cur.id]?`<span class="${cls}"><img src="${esc(FOTO[cur.id])}" alt="${esc(cur.coach)}" style="width:100%;height:100%;object-fit:cover"></span>`:'';
 function blankCareer(o){return{id:uid(),name:o.name,coach:o.coach||COACH,club:o.club,league:o.league||'',start:o.start,fmt:o.fmt,created:Date.now(),
  squad:[],ex:[],lineup:{form:'4-3-3',slots:{}},seasons:[{id:uid(),label:seasonLabel(o.start,o.fmt,0)}],matches:[],transfers:[],stats:{},tables:{},history:[],trophies:[],sim:{}}}
@@ -2224,7 +2241,7 @@ ${ctDf('crD')}<div class="f"><label for="crO">Observação (opcional)</label><in
  editCareer:()=>modal('Editar carreira',`<div class="f"><label for="ecN">Nome</label><input id="ecN" value="${esc(cur.name)}"></div><div class="f"><label for="ecC">Treinador</label><div class="row" style="flex-wrap:nowrap;gap:12px"><span id="ecFv">${coachAv('av lg')||'<span class="av lg">'+esc((cur.coach||COACH)[0])+'</span>'}</span><input id="ecC" class="sp" value="${esc(cur.coach)}"></div><div class="row" style="margin-top:8px"><label class="btn s" style="display:inline-flex;cursor:pointer;margin:0">${FOTO[cur.id]?'Trocar foto':'Escolher foto'}<input type="file" id="ecF" accept="image/*" hidden></label>${FOTO[cur.id]?'<button class="btn s d" type="button" id="ecFx">Tirar foto</button>':''}</div></div><div class="f"><label for="ecL">Liga principal</label><select id="ecL"><option value="">Nenhuma</option>${compOpts(cur.league)}</select></div>
 <div class="row"><button class="btn d" id="ecD">Excluir carreira</button><span class="sp"></span><button class="btn p" id="ecS">Salvar</button></div>`,b=>{let ft=null;b.querySelector('#ecF').onchange=e=>{const fl=e.target.files[0];if(fl)readImg(fl,u=>{ft=u;b.querySelector('#ecFv').innerHTML=`<span class="av lg"><img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`;toast('Foto escolhida: toque em Salvar')},900,200000)};{const x=b.querySelector('#ecFx');if(x)x.onclick=()=>{ft='';b.querySelector('#ecFv').innerHTML='<span class="av lg">'+esc((cur.coach||COACH)[0])+'</span>';x.remove()}}
   b.querySelector('#ecS').onclick=()=>{if(ft!==null)setFoto(cur.id,ft);cur.name=$('#ecN').value.trim()||cur.name;cur.coach=$('#ecC').value.trim()||COACH;cur.league=$('#ecL').value;save();close();render()};
-  b.querySelector('#ecD').onclick=()=>{close();ask(`Excluir a carreira “${cur.name}” com tudo dentro? Não dá para desfazer.`,()=>{const id=cur.id;S.careers=S.careers.filter(c=>c.id!==id);cur=null;if(FOTO[id])setFoto(id,'');save();go('home')})}}),
+  b.querySelector('#ecD').onclick=()=>{close();ask(`Excluir a carreira “${cur.name}” com tudo dentro? Não dá para desfazer.`,()=>{const id=cur.id,ims=(cur.ig||{}).im||{};S.careers=S.careers.filter(c=>c.id!==id);cur=null;if(FOTO[id])setFoto(id,'');for(const v of Object.values(ims))igImDel(id,v);save();go('home')})}}),
  turnSq:()=>turnModal(cur.seasons[cur.seasons.length-1]),
  delSeason:()=>{const s=curSeason();if(cur.seasons.length<2)return toast('A carreira precisa ter pelo menos uma temporada');const nm=cur.matches.filter(m=>m.season===s.id).length,nt=cur.transfers.filter(t=>t.season===s.id).length;
   ask(`Excluir a temporada ${s.label}? Saem junto ${nm} jogo(s), ${nt} transferência(s), as estatísticas, as tabelas, as lesões e o orçamento dela. ${cur.seasons[cur.seasons.length-1]===s?'O elenco volta a como estava antes dela: compras, vendas, empréstimos, retornos, opções, OVR e idade.':'Como há temporadas depois dela, o elenco atual não muda, só a idade volta 1 ano para quem envelheceu nela.'} Não dá para desfazer.`,()=>{const id=s.id,li=cur.seasons.indexOf(s),last=li===cur.seasons.length-1,pv=cur.seasons[li-1],all=cur.transfers,inS=t=>t.season===id||last&&t.turn===id;cur.seasons=cur.seasons.filter(x=>x.id!==id);cur.matches=cur.matches.filter(m=>m.season!==id);cur.transfers=all.filter(t=>!inS(t));delete cur.stats[id];
@@ -2911,7 +2928,9 @@ function igCor(p){const K=IGC.K,t=p.t,m=p.m,fc=(q,w,x,y,c)=>igFace(q,w,x,y).repl
 function igNmr(p,q,big,rows){const n=String(q.name).trim().split(/\s+/),a=n.length>1?n.slice(0,-1).join(' '):n[0],b=n.length>1?n[n.length-1]:'',nat=q.nat||igP(q.pid).nat,f=igW(a.length>b.length?a:b,b?74:92,23,.56),fs=parseFloat(f.slice(10));
  return igArt(p,'nmr',`<b class="nn1" style="${f}">${esc(a)}</b>${b?`<b class="nn2" style="${f};top:${(2+fs*.94).toFixed(1)}cqw">${esc(b)}</b>`:''}${igOwn(q)?igFace(q,50,44,46):igDuo(q,104,12,21)}<span class="nfx">${igFlag(nat)}<b>${esc(q.name)}</b><strong>${esc(big)}</strong>${rows.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</span><span class="cxc">${igCrest(cur.club)}</span>`)}
 /* cada tipo devolve a lista de imagens do post (mais de uma = carrossel) */
-function igArts(p,thumb){const K=IGC.K,t=p.t,k=igSkin(igSea(p)),ps=(k>=IGSK||p.ty==='ren')&&!p.ts&&!/^(inj|mar|num|cla)$/.test(p.ty)?igCor(p):null;if(ps&&(!/^(new|ren)$/.test(p.ty)||thumb))return ps;let o;switch(p.ty){
+/* a imagem do Pedro entra no lugar da arte; legenda, curtidas e comentários seguem iguais */
+function igArts(p,thumb){const A=igArts0(p,thumb),M=(cur.ig||{}).im;if(M)for(let i=0;i<A.length;i++){const v=M[p.id+'|'+i],u=v&&igImGet(cur.id,v);if(u)A[i]=`<span class="iga igmy"><img src="${esc(u)}" alt="Imagem escolhida por você"></span>`}return A}
+function igArts0(p,thumb){const K=IGC.K,t=p.t,k=igSkin(igSea(p)),ps=(k>=IGSK||p.ty==='ren')&&!p.ts&&!/^(inj|mar|num|cla)$/.test(p.ty)?igCor(p):null;if(ps&&(!/^(new|ren)$/.test(p.ty)||thumb))return ps;let o;switch(p.ty){
  case'res':{const m=p.m,r=outcome(m),fo=m.venue==='fora',A=fo?m.opp:cur.club,B=fo?cur.club:m.opp,a=num(fo?m.ga:m.gf),b=num(fo?m.gf:m.ga),G=igGoals(m),h=igHead(m),f=r==='V'&&G[0]?igFace(G[0].p,54,23,15):'';
   const og=(m.goals||[]).filter(g=>g.who==='og').length,gl=[...G.map(x=>esc(x.p.name)+(x.n>1?` (${x.n})`:'')),...(og?['gol contra']:[])],pen=m.period==='pen'?`<span class="sb">Pênaltis: ${esc(fo?m.pa:m.pf)} a ${esc(fo?m.pf:m.pa)}</span>`:'';
   o=[igArt(p,'rz '+(r==='V'?'w':r==='D'?'l':'d')+(f?'':' nf'),f+'<span class="fade"></span>'+igSeal(p)+(f?'':`<span class="vs">${igCrest(A)}${igCrest(B)}</span>`)+`<span class="bt">${igHd(h,84,f?18:21)}<span class="band">${f?igCrest(A):''}<b>${a}<i>x</i>${b}</b>${f?igCrest(B):''}</span>${pen}<span class="gl">${esc(igComp(m.comp))}${igPh(m)?' · '+esc(igPh(m)):''}</span>${gl.length?`<span class="gl">⚽ ${gl.join(', ')}</span>`:''}</span>`)];break}
@@ -3258,6 +3277,25 @@ const igSt=()=>cur.ig||(cur.ig={l:{},h:{}});
 let igY=0,igObs=null;const IGS={},IGO=new Set();
 function igList2(){const h=(cur.ig||{}).h||{};return igFeed().filter(p=>!h[p.id]&&(!view.igf||p.k===view.igf))}
 const igTxt=s=>esc(s).replace(/(^|\s)([#@][\p{L}\d_.]+)/gu,'$1<span class="hs">$2</span>');
+function igMenu(id){const p=IGC.by[id];if(!p)return;const n=igArts0(p).length,i=Math.min(n-1,IGS[id]||0),k=id+'|'+i,v=(igSt().im||{})[k],nth=n>1?` ${i+1} de ${n}`:'';
+ const put=x=>{const s=igSt(),o=(s.im||{})[k];s.im=s.im||{};if(x)s.im[k]=x;else delete s.im[k];save();if(o)igImDel(cur.id,o);render()};
+ modal('Opções do post',`<div class="igopt"><label tabindex="0">${v?'Trocar a sua imagem':'Usar uma imagem minha'}${nth}<small>Muda só a imagem. Legenda, curtidas e comentários ficam como estão.</small><input type="file" accept="image/*" hidden></label>${v?`<button type="button" data-o="art">Voltar para a arte do app<small>Tira a sua imagem deste post.</small></button>`:''}<button type="button" data-o="hide">Ocultar post do feed<small>O que ele mostra continua salvo. Dá para trazer de volta no fim da página.</small></button></div>`,b=>{
+  const I=b.querySelector('input');b.querySelector('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();I.click()}};
+  I.onchange=()=>{const f=I.files[0];if(f)igCrop(f,put)};
+  const a=b.querySelector('[data-o=art]');if(a)a.onclick=()=>{close();put('');toast('Arte do app de volta')};
+  b.querySelector('[data-o=hide]').onclick=()=>{close();const s=igSt();s.h=s.h||{};s.h[id]=1;save();render();toast('Post oculto')}})}
+/* enquadra a imagem em 4:5: arrastar move, a barra aproxima ou mostra a imagem inteira */
+function igCrop(file,put){const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);toast('Não consegui abrir essa imagem. Tente JPG ou PNG')};im.src=u;
+ im.onload=()=>{const W=960,H=1200,cv=Math.max(W/im.width,H/im.height),ct=Math.min(W/im.width,H/im.height),mn=ct/cv;let z=1,x=0,y=0;
+ modal('Ajustar imagem',`<div class="igcv"><canvas width="${W}" height="${H}" aria-label="Prévia da imagem no post"></canvas></div><p class="small mut" style="margin:10px 0">Arraste para posicionar.</p><div class="f"><label for="igzZ">Tamanho</label><input id="igzZ" type="range" min="${mn.toFixed(3)}" max="3" step="0.005" value="1"></div><div class="row">${mn<.98?'<button class="btn" type="button" data-z="all">Mostrar inteira</button>':''}<span class="sp"></span><button class="btn p" type="button" data-z="ok">Usar no post</button></div>`,b=>{
+  const C=b.querySelector('canvas'),g=C.getContext('2d'),R=b.querySelector('#igzZ'),t=document.createElement('canvas');t.width=24;t.height=30;{const q=t.getContext('2d'),k=Math.max(24/im.width,30/im.height);q.imageSmoothingQuality='high';q.drawImage(im,(24-im.width*k)/2,(30-im.height*k)/2,im.width*k,im.height*k)}
+  const draw=()=>{const w=im.width*cv*z,h=im.height*cv*z,lx=Math.max(0,(w-W)/2),ly=Math.max(0,(h-H)/2);x=Math.max(-lx,Math.min(lx,x));y=Math.max(-ly,Math.min(ly,y));g.imageSmoothingQuality='high';g.fillStyle='#111';g.fillRect(0,0,W,H);if(w<W-1||h<H-1){g.drawImage(t,0,0,W,H);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,W,H)}g.drawImage(im,(W-w)/2+x,(H-h)/2+y,w,h)};draw();
+  R.oninput=()=>{z=+R.value;draw()};const al=b.querySelector('[data-z=all]');if(al)al.onclick=()=>{z=mn;R.value=mn;draw()};
+  let d=null;C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);d=[e.clientX,e.clientY,x,y]};C.onpointermove=e=>{if(!d)return;const k=W/C.clientWidth;x=d[2]+(e.clientX-d[0])*k;y=d[3]+(e.clientY-d[1])*k;draw()};C.onpointerup=C.onpointercancel=()=>{d=null};
+  const ok=b.querySelector('[data-z=ok]');ok.onclick=async()=>{ok.disabled=true;ok.textContent='Salvando…';const mk=(w,q)=>{let c=C;if(w<W){c=document.createElement('canvas');c.width=w;c.height=w*1.25;const G=c.getContext('2d');G.imageSmoothingQuality='high';G.drawImage(C,0,0,c.width,c.height)}const a=c.toDataURL('image/webp',q);return a.startsWith('data:image/webp')?a:c.toDataURL('image/jpeg',q)};
+   let o='';for(const[w,q]of[[960,.86],[960,.76],[880,.72],[800,.68],[720,.62],[600,.55],[480,.5]]){o=mk(w,q);if(o.length<=195000)break}
+   const v=await igImSet(cur.id,o);URL.revokeObjectURL(u);if(!v){ok.disabled=false;ok.textContent='Usar no post';return toast('A imagem não foi salva. Tente de novo')}
+   close();put(v.v);toast(v.up?'Imagem do post trocada':'Imagem salva neste aparelho. Ela vai para a conta depois')}})}}
 function igPost(p){const K=IGC.K,at=p.ty==='atl',co=(p.ty==='new'||p.ty==='stay'||p.ty==='bye')?igSlug(p.t.name,'.'):'',u=at?igSlug(p.t.name,'.'):K.user,A=igArts(p),on=!!((cur.ig||{}).l||{})[p.id],n=igLikes(p)+(on?1:0),cap=igCap(p),C=igCount(igThr(p)),k=IGS[p.id]||0,op=IGO.has(p.id),long=cap.length>130||cap.split('\n').length>3;
  return`<article class="igp" data-igp="${esc(p.id)}"><header>${at?`<span class="pa">${av(p.t,'av')}</span>`:co?`<span class="pa2"><span class="pa">${av(p.t,'av')}</span><span class="pa cb">${igCrest(cur.club)}</span></span>`:`<span class="pa cb">${igCrest(cur.club)}</span>`}<span class="sp"><b><span>${esc(u)}</span>${at?'':igI.vf}${co?`<span class="e">e</span><span>${esc(co)}</span>`:''}</b>${at||p.m?`<small>${at?'com '+esc(K.user):esc(igComp(p.m.comp))}</small>`:''}</span><button class="igx" data-ig="dots" aria-label="Opções do post">${igI.dots}</button></header>
 <div class="igs"><div class="igc"${A.length>1?` tabindex="0" role="group" aria-label="Carrossel com ${A.length} imagens"`:''}>${A.join('')}</div>${A.length>1?`<span class="igq">${k+1}/${A.length}</span><button class="iar p" data-ig="prev" aria-label="Imagem anterior"${k?'':' hidden'}>${igI.l}</button><button class="iar n" data-ig="next" aria-label="Próxima imagem"${k<A.length-1?'':' hidden'}>${igI.r}</button>`:''}</div>
@@ -3294,7 +3332,7 @@ app.addEventListener('click',e=>{if(!cur||view.v!=='ig')return;const q=s=>e.targ
  else if(k==='more'){IGO.add(id);a.querySelector('.igt p').classList.remove('cl');b.remove()}
  else if(k==='com')igSheet(id);
  else if(k==='prev'||k==='next')c.scrollBy({left:(k==='next'?1:-1)*c.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
- else if(k==='dots')ask('Ocultar este post do feed? O resultado ou a transferência continua salvo, e dá para mostrar de novo no fim da página.',()=>{const s=igSt();s.h=s.h||{};s.h[id]=1;save();render();toast('Post oculto')})});
+ else if(k==='dots')igMenu(id)});
 
 boot();loadBase();loadHist();
 }
