@@ -128,7 +128,7 @@ select option,select optgroup{background:var(--card);color:#f2f2f7}select optgro
 .stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.tile,.mi{transition:none}}
 .av{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;background:var(--card2);flex:none;display:inline-grid;place-items:center;font:600 15px Poppins,sans-serif;color:var(--acc)}
-.av.sm{width:34px;height:34px;font-size:11px}td .av{vertical-align:middle;margin-right:4px}.av.lg{width:72px;height:72px}
+.av.sm{width:34px;height:34px;font-size:11px}td .av{vertical-align:middle;margin-right:4px}.av.lg{width:72px;height:72px}span.av:has(>img){position:relative;overflow:hidden}span.av>img{position:absolute;inset:0;object-position:top}
 .cr{width:44px;height:44px;object-fit:contain;flex:none;display:inline-grid;place-items:center;border-radius:12px;font:700 13px Poppins,sans-serif}
 .cri{background:var(--card2);color:#ddd}.cr.sm{width:26px;height:26px;font-size:10px;border-radius:7px}.cr.xl{width:64px;height:64px}
 img.cr{background:transparent}
@@ -268,6 +268,8 @@ main:has(>.cta)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:
 @keyframes sheetDown{to{transform:translateY(100%)}}
 @keyframes sheetOut{to{opacity:0;transform:scale(.98)}}
 @keyframes out{to{opacity:0}}
+.fotov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:rgba(0,0,0,.88);animation:fade .2s ease;overscroll-behavior:contain;touch-action:none}
+.fotov img{display:block;width:min(92vw,520px,calc((100dvh - 150px)*.8));max-height:calc(100dvh - 150px);height:auto;object-fit:contain;border-radius:24px}
 main.enter>:not(.cta){animation:rise .28s var(--ease) backwards}
 main.enter>:nth-child(2){animation-delay:.03s}main.enter>:nth-child(n+3){animation-delay:.055s}
 main.enter>.menu{animation:none}main.enter>.menu>.mi{animation:rise .32s var(--ease) backwards}
@@ -624,6 +626,23 @@ select,input,textarea{background:var(--card2);border-color:transparent}.sheet .f
 .iga.cem .ht{z-index:0;inset:0;background:radial-gradient(circle,rgba(0,0,0,.5) 26%,transparent 32%) 0 0/1.5cqw 1.5cqw;mix-blend-mode:soft-light}.iga .cej{z-index:2;left:7cqw;top:22cqw;font:400 15cqw/1 var(--sc);color:#fff;transform:rotate(-7deg);text-shadow:0 .3cqw 1.4cqw rgba(0,0,0,.25);white-space:nowrap}
 .iga .ceb{z-index:2;inset:66% 0 0;background:linear-gradient(180deg,transparent,rgba(239,237,228,.9) 46%,#efede4)}.iga .cen{z-index:3;left:0;right:0;bottom:20.5cqw;text-align:center;font-family:var(--sc);line-height:.9;color:var(--cD);white-space:nowrap}.iga .cef{z-index:3;left:0;right:0;bottom:7cqw;text-align:center;font:400 3.9cqw/1.45 var(--se);letter-spacing:.32em;text-indent:.32em;text-transform:uppercase}
 .iga.l:not(.gb){filter:saturate(.72)}
+/* cenas reais (fotos do Adobe Stock em img/cenas.json), tingidas com a cor do clube */
+.iga.rl{background:#05070c;color:#fff;--ti:#fff}.iga.rl.l{--tn:.25}
+.iga.rl .bg{display:block!important;filter:none!important}
+.iga.rl .bg::before{content:"";position:absolute;inset:0;background:var(--cA);mix-blend-mode:color;opacity:var(--tn,.55)}
+.iga.rl .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(90cqw 80cqw at 50% 38%,transparent 40%,rgba(3,6,14,.55)),linear-gradient(180deg,rgba(3,6,14,.78),rgba(3,6,14,.4) 16%,transparent 34%,transparent 50%,rgba(3,6,14,.75))}
+.iga.rl .co,.iga.rl .flag,.iga.rl .crw,.iga.rl .glo,.iga.rl .smk,.iga.rl .stk{display:none}
+.iga.rl .gh{opacity:.1}
+.iga.rl .fade{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--cD) 72%,transparent) 46%,var(--cD))}
+.iga.rl .cxd,.iga.rl .cxf{background:linear-gradient(180deg,transparent,rgba(3,7,14,.8) 44%,#03070e)!important}
+.iga.rl .fig:not(.own):not(.duo) img{filter:contrast(1.07) saturate(.9) brightness(.97)}
+.iga.rl .fig:not(.own){filter:drop-shadow(0 0 1.6cqw rgba(190,215,255,.42)) drop-shadow(0 2cqw 3cqw rgba(0,0,0,.6))}
+.iga.rl::after{opacity:.24}
+.iga.rl .tr{filter:drop-shadow(0 0 5cqw rgba(255,240,200,.35)) drop-shadow(0 4cqw 4cqw rgba(0,0,0,.6))}
+.iga.rl .hd,.iga.rl .cxs{text-shadow:0 .6cqw 2cqw rgba(0,0,0,.5)}
+.iga.rl.full .fig.own{left:0!important;top:0!important;width:100%;height:100%;border-radius:0;box-shadow:none;z-index:-1}
+.iga.rl.full .fig.own img{width:100%;height:100%;object-fit:cover}
+.iga.rl .cxs{color:#f6f4ee}.iga.rl.l,.iga.rl.ls{filter:none}.iga.rl.l .bg{filter:brightness(1.7)!important}.iga.rl.gb{filter:none}.iga.rl.gb .fig{opacity:1}.iga.rl.gb .fade{inset:38% 0 0}.iga.rl.sd.cn-refletor .bg{filter:brightness(.62)!important}.iga.k1.cpn{--fk:.8}.iga.rl.ls{--tn:.25}
 /* despedida em preto e branco; post do atleta em papel claro. Os dois usam a letra das memórias */
 .iga.bye,.iga.atl,.iga.mus,.iga.nat{--fd:"Playfair Display",serif;--fk:.86}
 .iga.bye{background:linear-gradient(180deg,#4a4d53,#1b1d20 66%,#0e0f11)}.iga.bye .fig{filter:grayscale(1) contrast(1.06)}.iga.bye .fade,.iga.ido .fade{background:linear-gradient(180deg,transparent,#0e0f11 62%)}.iga.bye .hd,.iga.atl .hd,.iga.ido .hd{font-style:italic;font-weight:500;text-transform:none;line-height:1.02;font-size:11cqw}.iga.bye .hd em{color:#f6cf45;font-weight:600}
@@ -793,7 +812,7 @@ function applyBase(b){try{BASE=b;
  BP=b.players.map(r=>{const ps=String(r[c.pos]||'MC').split(',');const t=TEAM[r[c.club]];return{name:r[c.name],full:r[c.full]||'',ovr:r[c.ovr],pot:r[c.pot],age:r[c.age],nat:b.nations[r[c.nat]]||'',pos:ps[0],alt:ps.slice(1).join(', '),club:t?t.name:'',cid:r[c.club],h:r[c.h],w:r[c.w],foot:r[c.foot]===2?'Esquerdo':'Direito',sm:r[c.sm],wf:r[c.wf],ir:r[c.ir],contract:r[c.contract],num:r[c.num]??'',foto:c.foto!==undefined?(r[c.foto]||''):'',fc:c.fc!==undefined?(r[c.fc]||0):0}});
  sync(BP.length.toLocaleString('pt-BR')+' jogadores do patch');autoFill();backfillFotos();render()}catch(e){BASE=null;BP=null;sync('Base do patch inválida')}}
 function backfillFotos(){if(!BP)return;const byN={};for(const p of BP)if(p.foto)(byN[p.name]=byN[p.name]||[]).push(p);let ch=0;for(const c of S.careers)for(const x of[...c.squad,...c.ex]){if(x.foto)continue;const m=byN[x.name];if(!m)continue;const T=TEAMN[c.club];const b=m.find(q=>T&&q.cid===T.id)||m.find(q=>q.ovr===x.ovr)||(m.length===1?m[0]:null);if(b){x.foto=b.foto;x.pcid=b.fc||b.cid;ch++}}const byF={};for(const p of BP)if(p.foto)byF[p.foto]=p.fc||p.cid;for(const c of S.careers){for(const x of[...c.squad,...c.ex,...c.transfers]){if(x.foto&&byF[x.foto]&&String(x.pcid)!==String(byF[x.foto])){x.pcid=byF[x.foto];ch++}}for(const t of c.transfers){if(t.foto)continue;const m=byN[t.name];if(!m)continue;const q=t.pid&&[...c.squad,...c.ex].find(y=>y.id===t.pid&&y.foto);const T=TEAMN[t.club];const b=q?{foto:q.foto,fc:q.pcid}:(m.find(z=>T&&z.cid===T.id)||m.find(z=>z.ovr===t.ovr)||(m.length===1?m[0]:null));if(b){t.foto=b.foto;t.pcid=b.fc||b.cid;ch++}}}if(ch)save()}
-const IMG={lg:{},ph:{},tm:{},fl:{},tr:{},cx:{}},LB={};let HIST=null;
+const IMG={lg:{},ph:{},tm:{},fl:{},tr:{},cx:{},cn:{}},LB={};let HIST=null;
 function loadHist(){if(HIST||LB.hist)return;LB.hist=fetch('hist/clubes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>{if(!o)return;HIST=o;applyHist();reRender()}).catch(()=>{})}
 const histOf=club=>{if(!HIST)return null;if(HIST[club])return HIST[club];const T=normTeam(club);return T&&HIST[T.name]||null};
 function applyHist(){if(!HIST)return;let ch=0;for(const c of S.careers){if(c.histV)continue;const H=histOf(c.club);if(!H)continue;fix(c);
@@ -1269,7 +1288,7 @@ V.dash=()=>{const s=cur.seasons[cur.seasons.length-1];const ms=cur.matches.filte
 
 /* Hub */
 V.hub=()=>{const tab=view.tab||'squad';const tabs=[['squad','Equipe'],['lineup','Escalação inicial'],['trophies','Galeria de troféus'],['records','Recordes do clube'],['dash','Dashboard'],['contracts','Contratos']];
- return`${FOTO[cur.id]?`<div class="row" style="flex-wrap:nowrap;gap:14px;margin-bottom:12px"><button data-act="editCareer" aria-label="Editar foto do treinador" style="border:0;background:none;padding:0;cursor:pointer">${coachAv('av lg')}</button><div class="sp"><h1 style="margin:0 0 4px">Hub do treinador</h1><p class="mut" style="margin:0">${esc(cur.coach)} · ${esc(cur.club)}</p></div></div>`:`<h1 style="margin-bottom:6px">Hub do treinador</h1><p class="mut">${esc(cur.coach)} · ${esc(cur.club)}</p>`}<div class="tabs">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div>`+HUB[tab]()};
+ return`${FOTO[cur.id]?`<div class="row" style="flex-wrap:nowrap;gap:14px;margin-bottom:12px"><button data-act="coachPhoto" aria-label="Ver foto do treinador" style="border:0;background:none;padding:0;cursor:pointer">${coachAv('av lg')}</button><div class="sp"><h1 style="margin:0 0 4px">Hub do treinador</h1><p class="mut" style="margin:0">${esc(cur.coach)} · ${esc(cur.club)}</p></div></div>`:`<h1 style="margin-bottom:6px">Hub do treinador</h1><p class="mut">${esc(cur.coach)} · ${esc(cur.club)}</p>`}<div class="tabs">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div>`+HUB[tab]()};
 const HUB={};
 const PORD=['GOL','LE','ADE','ZAG','LD','ADD','VOL','ME','MC','MEI','MD','PE','PD','SA','ATA'];const posRank=p=>{const i=PORD.indexOf(p);return i<0?99:i};
 HUB.squad=()=>{const so=view.sort||'pos';const sq=[...cur.squad].sort(so==='ovr'?(a,b)=>b.ovr-a.ovr:so==='age'?(a,b)=>a.age-b.age:(a,b)=>posRank(a.pos)-posRank(b.pos)||b.ovr-a.ovr);
@@ -1297,7 +1316,8 @@ ${ks.length?`<div class="tiles">${ks.map(k=>{const l=by[k].sort((a,b)=>String(a.
 <p class="note">Títulos em amarelo foram conquistados na sua carreira. Os títulos até 2025 dos clubes das Séries A e B entram sozinhos ao criar a carreira (fonte: Wikipédia e Transfermarkt). Clique num ano para remover. Toque no troféu para pôr ou trocar a foto: ela vale para todos os títulos da competição.</p>`};
 /* ---------- Conquistas do jogador ---------- */
 function trophyPhoto(comp){const own=(cur.tImg||{})[comp],def=IMG.tr[comp],ti=own||def;modal('Foto do troféu',`<p class="mut" style="margin-top:0">${esc(comp)}</p>${ti?`<img class="tprev" src="${ti}" alt="">`:'<p class="small mut">Escolha uma imagem do troféu (da galeria ou um print). Ela aparece em todos os títulos desta competição, do histórico e da carreira.</p>'}<div class="row"><label class="btn p" style="display:inline-flex;cursor:pointer;margin:0">${ti?'Trocar foto':'Escolher foto'}<input type="file" id="tpF" accept="image/*" hidden></label>${own?`<button class="btn d" id="tpX" type="button">${def?'Voltar à foto padrão':'Tirar foto'}</button>`:''}</div>${def&&!own?'<p class="small mut" style="margin:10px 0 0">Foto padrão da taça (Transfermarkt/Wikipédia). Escolha outra se quiser trocar.</p>':''}`,b=>{b.querySelector('#tpF').onchange=e=>{const fl=e.target.files[0];if(fl)readImg(fl,u=>{cur.tImg=cur.tImg||{};cur.tImg[comp]=u;save();close();render();toast('Foto do troféu salva')},320)};const x=b.querySelector('#tpX');if(x)x.onclick=()=>{delete cur.tImg[comp];save();close();render()}})}
-function readImg(file,cb,M=180){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{r=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.85);cb(u)};im.src=fr.result};fr.readAsDataURL(file)}
+/* max: limite de caracteres da foto (a conta aceita 256 KB por documento); baixa a qualidade e depois o tamanho até caber */
+function readImg(file,cb,M=180,max=0){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const mk=(M,q)=>{const r=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',q);return u};let q=.85,m=M,u=mk(m,q);while(max&&u.length>max&&m>200){if(q>.66)q-=.1;else m=Math.round(m*.85);u=mk(m,q)}cb(u)};im.src=fr.result};fr.readAsDataURL(file)}
 /* ---------- Mural de campeões ----------
    Antes da carreira: campeões reais desde 2010. Da primeira temporada em diante: o que o Pedro registrou
    (Galeria de troféus, Divisões, final em Resultados ou aqui no mural). Temporada passada sem campeão ganha
@@ -2184,8 +2204,13 @@ ${ctDf('crD')}<div class="f"><label for="crO">Observação (opcional)</label><in
  create:()=>{if(!draft.club)return;const c=blankCareer({name:draft.name.trim()||'Carreira '+draft.club,coach:draft.coach.trim()||COACH,club:draft.club,league:draft.league,start:num(draft.start)||2026,fmt:draft.fmt});
   const T0=TEAMN[draft.club];if(T0){c.clubId=T0.id;c.lineup.form=FORMS[T0.form]?T0.form:c.lineup.form}const roster=PLAYERS().filter(p=>T0?p.cid===T0.id:p.club===draft.club);c.squad=roster.map(p=>({...fromBase(p),id:uid()}));
   if(c.league)ensureTFor(c);S.careers.unshift(c);applyHist();cur=c;draft=null;save();go('dash');toast(roster.length?`${roster.length} jogadores carregados no elenco`:'Carreira criada')},
+ coachPhoto:b=>{if(!FOTO[cur.id])return;const el=document.createElement('div');el.className='fotov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Foto do treinador');
+  el.innerHTML=`<img src="${esc(FOTO[cur.id])}" alt="${esc(cur.coach)}"><div class="row"><button class="btn" type="button" data-e>Trocar foto</button><button class="btn" type="button" data-x>Fechar</button></div>`;
+  const key=e=>{if(e.key==='Escape')bye()},bye=()=>{document.removeEventListener('keydown',key);el.remove();if(b&&b.isConnected)b.focus({preventScroll:true})};
+  el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-e]')){bye();ACT.editCareer()}else if(e.target.tagName!=='IMG')bye()};
+  document.addEventListener('keydown',key);document.body.append(el);el.querySelector('[data-x]').focus({preventScroll:true})},
  editCareer:()=>modal('Editar carreira',`<div class="f"><label for="ecN">Nome</label><input id="ecN" value="${esc(cur.name)}"></div><div class="f"><label for="ecC">Treinador</label><div class="row" style="flex-wrap:nowrap;gap:12px"><span id="ecFv">${coachAv('av lg')||'<span class="av lg">'+esc((cur.coach||COACH)[0])+'</span>'}</span><input id="ecC" class="sp" value="${esc(cur.coach)}"></div><div class="row" style="margin-top:8px"><label class="btn s" style="display:inline-flex;cursor:pointer;margin:0">${FOTO[cur.id]?'Trocar foto':'Escolher foto'}<input type="file" id="ecF" accept="image/*" hidden></label>${FOTO[cur.id]?'<button class="btn s d" type="button" id="ecFx">Tirar foto</button>':''}</div></div><div class="f"><label for="ecL">Liga principal</label><select id="ecL"><option value="">Nenhuma</option>${compOpts(cur.league)}</select></div>
-<div class="row"><button class="btn d" id="ecD">Excluir carreira</button><span class="sp"></span><button class="btn p" id="ecS">Salvar</button></div>`,b=>{let ft=null;b.querySelector('#ecF').onchange=e=>{const fl=e.target.files[0];if(fl)readImg(fl,u=>{ft=u;b.querySelector('#ecFv').innerHTML=`<span class="av lg"><img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`;toast('Foto escolhida: toque em Salvar')},360)};{const x=b.querySelector('#ecFx');if(x)x.onclick=()=>{ft='';b.querySelector('#ecFv').innerHTML='<span class="av lg">'+esc((cur.coach||COACH)[0])+'</span>';x.remove()}}
+<div class="row"><button class="btn d" id="ecD">Excluir carreira</button><span class="sp"></span><button class="btn p" id="ecS">Salvar</button></div>`,b=>{let ft=null;b.querySelector('#ecF').onchange=e=>{const fl=e.target.files[0];if(fl)readImg(fl,u=>{ft=u;b.querySelector('#ecFv').innerHTML=`<span class="av lg"><img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`;toast('Foto escolhida: toque em Salvar')},900,200000)};{const x=b.querySelector('#ecFx');if(x)x.onclick=()=>{ft='';b.querySelector('#ecFv').innerHTML='<span class="av lg">'+esc((cur.coach||COACH)[0])+'</span>';x.remove()}}
   b.querySelector('#ecS').onclick=()=>{if(ft!==null)setFoto(cur.id,ft);cur.name=$('#ecN').value.trim()||cur.name;cur.coach=$('#ecC').value.trim()||COACH;cur.league=$('#ecL').value;save();close();render()};
   b.querySelector('#ecD').onclick=()=>{close();ask(`Excluir a carreira “${cur.name}” com tudo dentro? Não dá para desfazer.`,()=>{const id=cur.id;S.careers=S.careers.filter(c=>c.id!==id);cur=null;if(FOTO[id])setFoto(id,'');save();go('home')})}}),
  turnSq:()=>turnModal(cur.seasons[cur.seasons.length-1]),
@@ -2784,7 +2809,14 @@ const IGSK=6;
 function igSea(p){const id=(p.m||p.t&&p.ty!=='tbt'&&p.t||{}).season;let i=id?cur.seasons.findIndex(s=>s.id===id):-1;if(i<0)for(let q=cur.seasons.length-1;q>=0&&i<0;q--)if(seasonStart(cur.seasons[q].id)<=p.d)i=q;return Math.max(0,i)}
 const igSkin=i=>i<IGSK?(Math.floor(mcRnd(cur.id+'pele')*IGSK)+i)%IGSK:IGSK+(i-IGSK)%3;
 const igLab=p=>(cur.seasons[igSea(p)]||{}).label||'';
-const igArt=(p,cls,inner)=>{const i=igSea(p),cx=/\bcx\b/.test(cls),k=cx&&i<IGSK?IGSK+i%3:igSkin(i),fx=/\b(mus|nat|bye|atl|avs|mar|nmr|cla|cem)\b/.test(cls);return`<span class="iga ${fx?'':'k'+k+' '}${cls}"><span class="bg"></span>${inner}${!fx&&(k===0||k===4)?'<span class="co a"></span><span class="co b"></span><span class="co c"></span><span class="co d"></span>':''}</span>`};
+/* Foto real de estádio no fundo, conforme o assunto. Enquanto img/cenas.json não chega (ou sem internet), fica o desenho da temporada. */
+let IGCN=0;
+function igScn(p,cls){if(!/^(rz|nw|cpn|cx (fdj|tco|tri)|d gb|cl)\b/.test(cls)&&!/^(loan|out|back|stay|cup|up)$/.test(p.ty)||/\b(mus|nat|bye|atl|avs|mar|nmr|cla|cem|fic|rfo)\b/.test(cls))return'';
+ needB('img/cenas.json','cn');const n=Object.keys(IMG.cn).length;if(!n)return'';
+ if(IGCN!==n){IGCN=n;let e=$('#igcn');if(!e){e=document.createElement('style');e.id='igcn';document.head.append(e)}e.textContent=Object.entries(IMG.cn).map(([k,u])=>`.iga.rl.cn-${k} .bg{background:url("${u}") 50% 50%/cover!important}`).join('')}
+ const h=p.m?igHead(p.m):'',o=/^(Fim da linha|Vice)/.test(h)?'D':/^(Class|Camp)/.test(h)?'V':p.m&&outcome(p.m),k=p.m?o==='V'?'torcida':o==='D'?'neblina':'gramado':{new:'tunel',loan:'tunel',out:'gramado',cup:'arena',up:'torcida'}[p.ty]||'refletor';
+ return IMG.cn[k]?` rl cn-${k}${p.ty==='coach'&&FOTO[cur.id]?' full':''}`:''}
+const igArt=(p,cls,inner)=>{cls+=igScn(p,cls);const i=igSea(p),cx=/\bcx\b/.test(cls),k=cx&&i<IGSK?IGSK+i%3:igSkin(i),fx=/\b(mus|nat|bye|atl|avs|mar|nmr|cla|cem)\b/.test(cls);return`<span class="iga ${fx?'':'k'+k+' '}${cls}"><span class="bg"></span>${inner}${!fx&&(k===0||k===4)?'<span class="co a"></span><span class="co b"></span><span class="co c"></span><span class="co d"></span>':''}</span>`};
 const igSeal=p=>`<span class="seal">${IGSH}<small>Temporada</small><b>${esc(igLab(p))}</b></span>`;
 const igMark=()=>{const l=IGC.K.x.l||[cur.club,IGC.K.T&&IGC.K.T.founded?'desde '+IGC.K.T.founded:''];return`<span class="mk2"><i>${esc(l[0])}</i>${IGSH}<i>${esc(l[1])}</i></span>`};
 const igFoot=()=>`<span class="ft">${ICON.ig}${esc(IGC.K.user)}</span>`;
