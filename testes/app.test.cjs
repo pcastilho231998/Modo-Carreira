@@ -8,7 +8,8 @@ before(async () => { srv = await servidor(); nav = await chromium.launch(); });
 after(async () => { await nav?.close(); srv?.fechar(); });
 afterEach(async () => { const l = abertos; abertos = []; for (const p of l) { assert.deepEqual(p.erros, [], 'erro de script na tela'); await p.context().close(); } });
 
-const temporada = async (p, menu) => { await p.menu(menu); await p.locator('.scard[data-season]').first().click(); };
+/* Resultados, Tabela, Estatísticas e Transferências já abrem na temporada atual */
+const temporada = async (p, menu) => { await p.menu(menu); await p.locator('#app [data-season=""]').waitFor(); };
 const jogo = async (p, adv, gf, ga) => {
   await p.locator('[data-act="addMatch"]').click();
   await p.locator('#mfC').selectOption('Brasileirão Série A');
@@ -19,7 +20,7 @@ const jogo = async (p, adv, gf, ga) => {
   await p.locator('#mfS').click();
   await p.locator('#modal').waitFor({ state: 'hidden' });
 };
-const contratos = async p => { await p.menu('hub'); await p.locator('#app .tabs button', { hasText: 'Contratos' }).click(); if (await p.locator('[data-act="ctBulk"]').count()) await p.locator('[data-act="ctBulk"]').click(); await p.locator('[data-act="ctAdd"]').waitFor(); };
+const contratos = async p => { await p.menu('contracts'); if (await p.locator('[data-act="ctBulk"]').count()) await p.locator('[data-act="ctBulk"]').click(); await p.locator('[data-act="ctAdd"]').waitFor(); };
 const renovar = async (p, i, anos, salario, antesDeSalvar) => {
   await p.locator('[data-act="ctAdd"]').click();
   const b = p.locator('#mBody [data-p]').nth(i), id = await b.getAttribute('data-p');
@@ -151,11 +152,8 @@ test('tabela: editar pontos e marcar a rodada continuam depois de recarregar', a
 test('telas: todas abrem sem erro numa carreira nova', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
-  const menus = await p.locator('.mi[data-go]').evaluateAll(l => l.map(b => b.dataset.go));
-  assert.ok(menus.length >= 10);
+  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'ig', 'trophies', 'ach', 'records', 'numbers', 'mural'];
   for (const m of menus) { await p.menu(m); await p.waitForTimeout(150); assert.ok((await p.locator('#app').innerText()).length > 20, 'tela vazia: ' + m); assert.doesNotMatch(await p.locator('#app').innerText(), /undefined|NaN/, m); assert.deepEqual(p.erros, [], m); }
-  await p.menu('hub');
-  for (const t of await p.locator('#app .tabs').first().locator('button').allInnerTexts()) { await p.locator('#app .tabs button', { hasText: t }).first().click(); await p.waitForTimeout(100); assert.deepEqual(p.erros, [], t); }
 });
 
 test('fotos: a Equipe baixa só o clube do elenco e, reabrindo, usa as do aparelho', async () => {
@@ -163,13 +161,73 @@ test('fotos: a Equipe baixa só o clube do elenco e, reabrindo, usa as do aparel
   await p.abrir(); await criar(p);
   const fotos = () => srv.pedidos.filter(u => /^\/img\/fotos\/g?\d+\.json$/.test(u));
   srv.pedidos.length = 0;
-  await p.menu('hub');
+  await p.menu('squad');
   await espera(async () => await p.locator('#app img.av').count() > 20, 'fotos do elenco');
   await p.waitForTimeout(1800);
   assert.ok(fotos().length >= 1 && fotos().length <= 2, 'arquivos de clube baixados: ' + fotos().length);
   await p.abrir(); srv.pedidos.length = 0;
-  await p.locator('.scard[data-open]').click(); await p.menu('hub');
+  await p.locator('.scard[data-open]').click(); await p.menu('squad');
   await espera(async () => await p.locator('#app img.av').count() > 20, 'fotos guardadas');
   await p.waitForTimeout(500);
   assert.ok(fotos().length <= 1, 'só pode pedir de novo quem não tem foto');
+});
+
+/* ---------- Menu, Planejamento e Coletiva ---------- */
+test('menu: as cinco áreas marcam onde a pessoa está e a temporada escolhida vale nas outras abas', async () => {
+  const p = await novo();
+  await p.abrir();
+  assert.equal(await p.locator('#navB').isVisible(), false, 'sem carreira aberta não há menu');
+  await criar(p);
+  assert.equal(await p.locator('#navB button').count(), 5);
+  await p.menu('table');
+  assert.equal((await p.locator('#navB .on').innerText()).trim(), 'Jogos');
+  assert.equal((await p.locator('#navT .on').innerText()).trim(), 'Tabela');
+  await p.locator('#app [data-season=""]').click();
+  await p.locator('[data-act="addSeason"]').waitFor();
+  const cabe = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  assert.ok(cabe, 'a tela não pode rolar para o lado');
+  await p.locator('.nvcr').click();
+  await p.locator('.scard[data-open]').waitFor();
+  assert.equal(await p.locator('#navB').isVisible(), false);
+});
+
+test('planejamento: vender tira o jogador das próximas temporadas e a escolha fica gravada', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await p.menu('plan');
+  const gol = p.locator('button.plr[data-pl="GOL"]');
+  const antes = await gol.getAttribute('aria-label');
+  await gol.click();
+  /* quem aparece como dono da próxima temporada */
+  const dono = antes.split('; ')[1].split(', ')[1];
+  const vender = p.locator('.plp', { hasText: dono }).locator('[data-pld$="|v"]');
+  const id = (await vender.getAttribute('data-pld')).split('|')[0];
+  await vender.click();
+  await p.locator('.plb', { hasText: '1 venda' }).waitFor();
+  await naConta(c, k => k.plan?.[id] === 'v', 'plano na conta');
+  assert.ok((await p.local()).squad.some(x => x.id === id), 'o plano não tira ninguém do elenco');
+  await p.locator('[data-pl=""]').click();
+  assert.notEqual(await gol.getAttribute('aria-label'), antes);
+  await p.locator('.li', { hasText: 'GOL' }).locator('[data-simp]').click();
+  assert.equal(await p.locator('#simPos').inputValue(), 'GOL');
+});
+
+test('coletiva: responder, publicar no Instagram e recarregar', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await p.menu('press'); await p.locator('.empty').waitFor();
+  await temporada(p, 'results'); await jogo(p, 'Santos', 0, 4);
+  await p.menu('dash'); await p.locator('.hcard.hot').click();
+  assert.equal(await p.locator('[data-prig]').count(), 0, 'só publica depois de responder');
+  await p.locator('.seg').nth(0).locator('button', { hasText: 'Assumir' }).click();
+  await p.locator('.cvn', { hasText: 'assume a culpa' }).waitFor();
+  await p.locator('.seg').nth(1).locator('button', { hasText: 'Cobrar' }).click();
+  await p.locator('[data-prig$="|p"]').click();
+  await naConta(c, k => Object.values(k.press || {})[0]?.ig === 1, 'coletiva na conta');
+  await p.abrir();
+  await p.locator('.scard[data-open]').click();
+  assert.equal(await p.locator('.hcard.hot').count(), 0, 'a imprensa não chama de novo');
+  await p.menu('press');
+  assert.equal(await p.locator('.seg .on').count(), 2);
+  await p.locator('[data-prig$="|ver"]').click();
+  await p.locator('.iga.fal').first().waitFor();
 });
