@@ -14,5 +14,18 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
 - `index.html`: o aplicativo inteiro.
 - `base.json`: ligas, clubes e jogadores do patch.
 - `img/`: escudos, fotos dos jogadores e bandeiras (data URIs em JSON).
+  As fotos ficam em `img/fotos/`, um arquivo por clube brasileiro ou grande e os demais juntados por liga. `carreira.json` traz as da carreira atual e `indice.json` diz em que arquivo está cada clube; os dois são gerados por `ferramentas/montar_fotos.py`.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
+- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas e fotos, com uma carreira de exemplo.
+
+## Testes
+
+```
+cd testes
+npm install
+npx playwright install chromium
+npm test
+```
+
+Os testes criam uma carreira fictícia do zero e usam uma conta de mentira, então não leem nem gravam dados reais.

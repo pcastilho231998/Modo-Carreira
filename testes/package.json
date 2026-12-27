@@ -1,0 +1,6 @@
+{
+  "name": "modo-carreira-testes",
+  "private": true,
+  "scripts": { "test": "node --test --test-reporter=spec app.test.cjs" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

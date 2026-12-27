@@ -1,0 +1,175 @@
+const { test, before, after, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium, servidor, conta, aparelho, criar, espera, LIMITE } = require('./apoio.cjs');
+
+let nav, srv, abertos = [];
+const novo = async cta => { const p = await aparelho(nav, srv.url, cta); p.setDefaultTimeout(15000); abertos.push(p); return p; };
+before(async () => { srv = await servidor(); nav = await chromium.launch(); });
+after(async () => { await nav?.close(); srv?.fechar(); });
+afterEach(async () => { const l = abertos; abertos = []; for (const p of l) { assert.deepEqual(p.erros, [], 'erro de script na tela'); await p.context().close(); } });
+
+const temporada = async (p, menu) => { await p.menu(menu); await p.locator('.scard[data-season]').first().click(); };
+const jogo = async (p, adv, gf, ga) => {
+  await p.locator('[data-act="addMatch"]').click();
+  await p.locator('#mfC').selectOption('Brasileirão Série A');
+  await p.locator('#mfO').fill(adv);
+  await p.locator('#mfO').blur();
+  await p.locator('#mfGF').fill(String(gf));
+  await p.locator('#mfGA').fill(String(ga));
+  await p.locator('#mfS').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+};
+const contratos = async p => { await p.menu('hub'); await p.locator('#app .tabs button', { hasText: 'Contratos' }).click(); if (await p.locator('[data-act="ctBulk"]').count()) await p.locator('[data-act="ctBulk"]').click(); await p.locator('[data-act="ctAdd"]').waitFor(); };
+const renovar = async (p, i, anos, salario, antesDeSalvar) => {
+  await p.locator('[data-act="ctAdd"]').click();
+  const b = p.locator('#mBody [data-p]').nth(i), id = await b.getAttribute('data-p');
+  await b.click();
+  await p.locator('#crY').fill(String(anos));
+  await p.locator('#crW').fill(String(salario));
+  if (antesDeSalvar) await antesDeSalvar();
+  await p.locator('#crOk').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+  return id;
+};
+const linha = async (p, time) => p.locator('#app tbody tr', { hasText: time }).first();
+const naConta = (c, f, msg) => espera(() => { const k = c.carreira(); return k && f(k) && k; }, msg);
+
+/* ---------- Salvamento ---------- */
+test('salvamento: a carreira continua lá depois de recarregar, mesmo sem conta', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 1);
+  await p.abrir();
+  const c = await p.local();
+  assert.equal(c.club, 'Coritiba'); assert.equal(c.coach, 'Treinador Exemplo');
+  assert.equal(c.matches.length, 1); assert.equal(c.matches[0].opp, 'Santos');
+});
+
+test('salvamento: o que é feito em um aparelho aparece no outro', async () => {
+  const c = conta(), a = await novo(c);
+  await a.abrir(); await criar(a);
+  await temporada(a, 'results'); await jogo(a, 'Santos', 3, 0);
+  await naConta(c, k => k.matches.length === 1, 'jogo na conta');
+  const b = await novo(c);
+  await b.abrir();
+  const k = await espera(async () => { const x = await b.local(); return x && x.matches.length ? x : null; }, 'jogo no outro aparelho');
+  assert.equal(k.matches[0].gf, 3);
+  assert.equal(k.squad.length, (await a.local()).squad.length);
+});
+
+test('salvamento: sem conexão, a mudança é gravada quando a conexão volta', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  c.falhar = true;
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 1, 0);
+  await p.waitForTimeout(1500);
+  assert.equal(c.carreira().matches.length, 0);
+  c.falhar = false;
+  await naConta(c, k => k.matches.length === 1, 'jogo gravado depois da falha');
+});
+
+test('salvamento: fechou sem conexão, reabriu, e a conta antiga não apaga a mudança', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  c.falhar = true;
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 1, 0);
+  await p.waitForTimeout(1000);
+  c.falhar = false;
+  await p.abrir();
+  assert.equal((await p.local()).matches.length, 1);
+  await naConta(c, k => k.matches.length === 1, 'jogo enviado ao reabrir');
+});
+
+test('salvamento: carreira grande é dividida e cabe no limite de cada documento', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('fc27_careers_v1')); l[0].history = Array.from({ length: 4000 }, (_, i) => ({ id: 'h' + i, name: 'Jogador de Exemplo ' + i, j: i, g: 1, a: 1 })); l[0].upd = Date.now() + 1000; localStorage.setItem('fc27_careers_v1', JSON.stringify(l)); });
+  await p.abrir();
+  const k = await naConta(c, k => k.history.length === 4000, 'carreira grande na conta');
+  assert.ok(JSON.stringify(k).length > LIMITE, 'o exemplo precisa passar do limite');
+  assert.equal(c.recusados, 0, 'nenhum documento pode ser recusado por tamanho');
+});
+
+/* ---------- Contratos ---------- */
+test('contratos: renovar grava anos, salário e histórico', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await contratos(p);
+  const id = await renovar(p, 0, 4, 55000);
+  const k = await naConta(c, k => k.squad.find(x => x.id === id)?.cth?.length === 1, 'renovação na conta');
+  const j = k.squad.find(x => x.id === id);
+  assert.equal(j.contract, 2030, '4 anos contando 2026/27, que termina em 2027');
+  assert.equal(j.wage, 55000);
+  assert.equal(j.cth[0].yrs, 4); assert.equal(j.cth[0].end, 2030);
+});
+
+test('contratos: várias renovações seguidas, com busca da conta no meio, ficam todas', async () => {
+  /* foi assim que três renovações se perderam em 19/12 */
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await contratos(p);
+  const ids = [];
+  for (let i = 0; i < 3; i++) {
+    /* com a janela aberta, volta para a aba: o app consulta a conta e não pode trocar os dados */
+    ids.push(await renovar(p, i, i + 2, 10000 * (i + 1), async () => { await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(400); }));
+    await naConta(c, k => k.squad.find(x => x.id === ids[i])?.cth?.length === 1, 'renovação ' + (i + 1));
+  }
+  await p.abrir();
+  const l = await p.local();
+  assert.deepEqual(ids.map(id => l.squad.find(x => x.id === id).cth.length), [1, 1, 1]);
+  assert.deepEqual(ids.map(id => c.carreira().squad.find(x => x.id === id).wage), [10000, 20000, 30000]);
+});
+
+/* ---------- Tabela ---------- */
+test('tabela: vitória, empate e derrota somam os pontos certos', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results');
+  await jogo(p, 'Santos', 2, 0); await jogo(p, 'Grêmio', 1, 1); await jogo(p, 'Bahia', 0, 3);
+  await temporada(p, 'table');
+  const cel = async t => (await (await linha(p, t)).locator('td').allInnerTexts()).map(x => x.trim()).slice(-8).map(Number);
+  /* P J V E D GP GC SG */
+  assert.deepEqual(await cel('Coritiba'), [4, 3, 1, 1, 1, 3, 4, -1]);
+  assert.deepEqual(await cel('Santos'), [0, 1, 0, 0, 1, 0, 2, -2]);
+  assert.deepEqual(await cel('Bahia'), [3, 1, 1, 0, 0, 3, 0, 3]);
+});
+
+test('tabela: editar pontos e marcar a rodada continuam depois de recarregar', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'table');
+  assert.equal(await p.locator('#app tbody tr').count(), 20);
+  await p.locator('#tUpd').selectOption('5');
+  await p.locator('#app .strip button', { hasText: 'Editar' }).click();
+  await p.locator('[data-tt="Santos"]').first().selectOption('13');
+  await espera(async () => { const k = await p.local(), T = Object.values(k.tables)[0]['Brasileirão Série A']; return T.adj.Santos?.pts === 13; }, 'pontos do Santos');
+  await p.abrir();
+  await p.locator('.scard[data-open]').click(); await temporada(p, 'table');
+  assert.match(await (await linha(p, 'Santos')).innerText(), /\b13\b/);
+  assert.match(await p.locator('#app tbody tr').first().innerText(), /Santos/);
+  assert.equal(await p.locator('#tUpd').inputValue(), '5');
+});
+
+/* ---------- Telas e fotos ---------- */
+test('telas: todas abrem sem erro numa carreira nova', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  const menus = await p.locator('.mi[data-go]').evaluateAll(l => l.map(b => b.dataset.go));
+  assert.ok(menus.length >= 10);
+  for (const m of menus) { await p.menu(m); await p.waitForTimeout(150); assert.ok((await p.locator('#app').innerText()).length > 20, 'tela vazia: ' + m); assert.doesNotMatch(await p.locator('#app').innerText(), /undefined|NaN/, m); assert.deepEqual(p.erros, [], m); }
+  await p.menu('hub');
+  for (const t of await p.locator('#app .tabs').first().locator('button').allInnerTexts()) { await p.locator('#app .tabs button', { hasText: t }).first().click(); await p.waitForTimeout(100); assert.deepEqual(p.erros, [], t); }
+});
+
+test('fotos: a Equipe baixa só o clube do elenco e, reabrindo, usa as do aparelho', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  const fotos = () => srv.pedidos.filter(u => /^\/img\/fotos\/g?\d+\.json$/.test(u));
+  srv.pedidos.length = 0;
+  await p.menu('hub');
+  await espera(async () => await p.locator('#app img.av').count() > 20, 'fotos do elenco');
+  await p.waitForTimeout(1800);
+  assert.ok(fotos().length >= 1 && fotos().length <= 2, 'arquivos de clube baixados: ' + fotos().length);
+  await p.abrir(); srv.pedidos.length = 0;
+  await p.locator('.scard[data-open]').click(); await p.menu('hub');
+  await espera(async () => await p.locator('#app img.av').count() > 20, 'fotos guardadas');
+  await p.waitForTimeout(500);
+  assert.ok(fotos().length <= 1, 'só pode pedir de novo quem não tem foto');
+});
