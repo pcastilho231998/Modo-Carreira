@@ -17,7 +17,7 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
   As fotos ficam em `img/fotos/`, um arquivo por clube brasileiro ou grande e os demais juntados por liga. `carreira.json` traz as da carreira atual e `indice.json` diz em que arquivo está cada clube; os dois são gerados por `ferramentas/montar_fotos.py`.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
-- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas e fotos, com uma carreira de exemplo.
+- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas, fotos, menu, planejamento e coletiva, com uma carreira de exemplo.
 
 ## Testes
 

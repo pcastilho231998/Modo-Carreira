@@ -63,7 +63,12 @@ async function aparelho(nav, url, cta) {
   p.on('pageerror', e => p.erros.push(e.message));
   p.abrir = async () => { await p.goto(url); await p.locator('#sync', { hasText: /jogadores do patch|Salvo/ }).waitFor({ state: 'attached' }); await p.waitForFunction(() => !document.querySelector('#baseFile')); };
   p.local = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc27_careers_v1') || '[]')[0]);
-  p.menu = async k => { if (!await p.locator(`.mi[data-go="${k}"]`).count()) await p.locator('#crumb button').nth(1).click(); await p.locator(`.mi[data-go="${k}"]`).click(); };
+  /* vai para uma tela como a pessoa faz: área embaixo, depois a aba (ou o bloco, em Clube) */
+  p.menu = async k => {
+    const area = { dash: 'Início', club: 'Clube', results: 'Jogos', table: 'Jogos', stats: 'Jogos', press: 'Jogos', transfers: 'Mercado', market: 'Mercado', sim: 'Mercado', ig: 'Clube', trophies: 'Clube', ach: 'Clube', records: 'Clube', numbers: 'Clube', mural: 'Clube' }[k] || 'Elenco';
+    await p.locator('#navB button', { hasText: area }).click();
+    if (k !== 'dash' && k !== 'club') await p.locator(`${area === 'Clube' ? '.clb' : '#navT'} [data-nav="${k}"]`).click();
+  };
   return p;
 }
 
@@ -74,7 +79,7 @@ async function criar(p, clube = 'Coritiba') {
   await p.locator('#nQ').fill(clube);
   await p.locator(`[data-club="${clube}"]`).click();
   await p.locator('[data-act="create"]').click();
-  await p.locator('.mi[data-go="hub"]').waitFor();
+  await p.locator('#navB button').first().waitFor();
 }
 
 const espera = async (f, msg, ms = 15000) => { const t = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t > ms) throw new Error('Não aconteceu a tempo: ' + msg); await new Promise(r => setTimeout(r, 100)); } };
