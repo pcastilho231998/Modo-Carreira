@@ -3317,6 +3317,14 @@ function igFeed(){if(IGC.c===cur&&IGC.r===rev&&IGC.n===cur.matches.length+'|'+cu
 const IGF1=['1/128 Final','1/64 Final','2ª Fase'],IGFN={'1/128 Final':'1/64 Final','1/64 Final':'1/32 Final','1/32 Final':'1/16 Final','1/16 Final':'Oitavas de Final','2ª Fase':'3ª Fase','Oitavas de Final':'Quartas de Final','Quartas de Final':'Semi-Final','Semi-Final':'Final'};
 /* "às quartas de final", "ao playoff"; com e=1, "nas quartas de final", "no playoff" */
 const igFn=(x,e)=>{const r={'Oitavas de Final':['às','oitavas de final'],'Quartas de Final':['às','quartas de final'],'Semi-Final':['à','semifinal'],Final:['à','final'],Playoffs:['ao','playoff'],Quadrangular:['ao','quadrangular'],'Sul-Americana':['à','Sul-Americana'],'Fase de Grupos':['à','fase de grupos'],'Fase de Liga':['à','fase de liga'],'Playoff de acesso':['ao','playoff de acesso']}[x]||(/^1\//.test(x)?['à','próxima fase']:x?['à',x.toLowerCase()]:null);return r?(e?{'à':'na','às':'nas',ao:'no'}[r[0]]:r[0])+' '+r[1]:''};
+/* Como o time terminou a primeira fase, pela tabela marcada até a última rodada e pelas faixas: V passou, P playoff ou desceu para a Sul-Americana (su), D caiu.
+   Sem faixas suas, a Libertadores e a Sul-Americana usam as do regulamento. Sem a marca ou sem faixa nenhuma devolve null, porque não dá para saber. */
+const GRZ={'CONMEBOL Libertadores':[[1,2,'Classificado'],[3,3,'Sul-Americana']],'CONMEBOL Sul-Americana':[[1,1,'Classificado'],[2,2,'Playoff']]};
+const grpZ=c=>{const Z=zonesOf(c);return Z.length?Z:GRZ[c]||[]};
+function grpEnd(s,c){const X=(cur.tables[s.id]||{})[c]||{},lgC=isLeagueComp(c);if(!num(X.upd)||!grpZ(c).length)return null;
+ const R=tableRows(s.id,c),n=R.length,tot=ROUNDS[c]||(lgC?(Math.max(n,20)-1)*2:n>4?Math.min(6,n-1):6),i=R.findIndex(x=>x.team===cur.club);if(num(X.upd)<tot||i<0)return null;
+ const z=grpZ(c).find(([a,b])=>i+1>=a&&i+1<=b),zl=z?z[2]:'',su=/Libertadores/.test(c)&&/sul-?\s?am/i.test(zl);
+ return{R,i,zl,su,k:su?'P':!z||/elimin|rebaix|fora/i.test(zl)?'D':/play-?off|repesc|pr[eé]/i.test(zl)?'P':'V'}}
 function igFases(){const o=[],T=(a,b)=>a.date.localeCompare(b.date);
  for(const s of cur.seasons)for(const c of new Set(cur.matches.filter(m=>m.season===s.id).map(m=>m.comp))){
   const M=cur.matches.filter(m=>m.season===s.id&&m.comp===c&&igOk(m.date)).sort(T),ko=M.filter(m=>KORD.includes(m.phase)&&m.opp),next=d=>(M.find(m=>m.date>d&&(KORD.includes(m.phase)||GPH.includes(m.phase)||SC2.includes(m.phase)))||{}).phase;
@@ -3326,13 +3334,12 @@ function igFases(){const o=[],T=(a,b)=>a.date.localeCompare(b.date);
    if(L.length<2&&!one&&!nx)continue;/* falta o jogo de volta */
    if(!(gf>ga||pen&&num(m.pf)>num(m.pa)))continue;
    o.push({id:'f'+m.id,d:m.date,f:{k:'V',c,ph,L,m,gf,ga,pen:pen?[num(m.pf),num(m.pa)]:null,nx:nx||IGFN[ph]||''},s:s.id})}
-  const X=(cur.tables[s.id]||{})[c]||{},lgC=isLeagueComp(c);if(!num(X.upd)||!X.updAt||!zonesOf(c).length)continue;
+  const lgC=isLeagueComp(c),X=(cur.tables[s.id]||{})[c]||{},E=grpEnd(s,c);if(!E||!X.updAt)continue;
   const G=M.filter(m=>lgC?firstPh(c,m):GPH.includes(m.phase));if(!G.length)continue;
-  const R=tableRows(s.id,c),n=R.length,tot=ROUNDS[c]||(lgC?(Math.max(n,20)-1)*2:n>4?Math.min(6,n-1):6);if(num(X.upd)<tot)continue;
-  const i=R.findIndex(x=>x.team===cur.club),z=zoneOf(c,i+1),zl=z?z[0]:'';if(i<0)continue;
+  const{R,i,zl,su,k}=E;
   /* nas ligas de pontos corridos só vale a faixa que leva a outra fase */
   if(lgC&&!/quadrang|classific|play-?off|fase|mata/i.test(zl))continue;
-  const l=G[G.length-1].date,a=next(l),af=a&&M.find(m=>m.date>l&&m.phase===a).date,su=/Libertadores/.test(c)&&/sul-am/i.test(zl),k=su?'P':!z||/elimin|rebaix|fora/i.test(zl)?'D':/play-?off|repesc|pr[eé]/i.test(zl)?'P':'V';
+  const l=G[G.length-1].date,a=next(l),af=a&&M.find(m=>m.date>l&&m.phase===a).date;
   o.push({id:'g'+s.id+igSlug(c),d:X.updAt<l||af&&X.updAt>=af?l:X.updAt>now0()?now0():X.updAt,f:{k,c,g:1,pos:i+1,R:R.map((x,j)=>({t:x.team,p:x.pts,z:zoneOf(c,j+1)})),zl,su,nx:k==='D'?'':su?'Sul-Americana':a||(k==='P'?'Playoffs':/quadrang/i.test(zl)?'Quadrangular':'Oitavas de Final')},s:s.id})}
  return o}
 const now0=()=>gameDate();
@@ -4779,10 +4786,10 @@ function objRun(s,c){const M=objMs(s.id,c),champ=objCup(s,c),o={n:M.length,lv:0,
  if(u&&!(c===LIBT&&u.phase==='Playoffs'&&G.length)){const d=P.reduce((a,m)=>a+num(m.gf)-num(m.ga),0)||(u.period==='pen'?num(u.pf)-num(u.pa):0);
   const one=OBONE.includes(c)||u.period==='pen'||u.period==='pro'||u.phase==='Final'&&!objReg(c)||c===CDB&&OBPH[u.phase]<2;
   if(P.length>1||one){if(d<0)o.out=true;else if(d>0){if(OBONE.includes(c)||u.phase==='Final'){o.lv=7;o.champ=true}else if(u.phase!=='Playoffs')o.lv=Math.max(o.lv,pl(u)+1)}}
-  o.m=u;o.P=P}
- else if(G.length){o.g=true;/* grupo encerrado e nada mais lançado por 45 dias: caiu no grupo */
-  const z=G[G.length-1],need=/Libertadores|Sul-Americana/.test(c)?6:c==='Copa Verde'?5:0,lim=z.date&&new Date(new Date(z.date+'T12:00').getTime()+45*864e5).toISOString().slice(0,10);
-  if(need&&G.length>=need&&lim&&cur.matches.some(m=>m.season===s.id&&m.date>lim))o.out=true}
+  o.po=o.out&&u.phase==='Playoffs';o.m=u;o.P=P}
+ else if(G.length){o.g=true;/* só a tabela do grupo fechada, o próximo jogo marcado ou o fim da temporada dizem se passou; o calendário não diz */
+  const E=grpEnd(s,c),nx=cur.next,on=nx&&nx.s===s.id&&nx.comp===c&&G.length>=(c==='Copa Verde'?5:6);
+  if(E?E.k==='V'||E.k==='P'&&!E.su:on){o.lv=3;o.E=E}else if(E||!objLast(s))o.out=true}
  else if(!K.length)o.out=M.some(m=>num(m.gf)<num(m.ga))&&M.length===1&&c===CDB;
  return o}
 /* campanha na liga */
@@ -4791,7 +4798,7 @@ function objLg(s,c){const i=cur.seasons.indexOf(s),nx=cur.seasons[i+1],br=BRDIV.
  const M=objMs(s.id,c),full=num(T.upd)>=tot;return{champ,up:mv.up.includes(cur.club)||!!nk&&nk<k,down:mv.down.includes(cur.club)||!!nk&&nk>k,moved:!!(mv.up.length||mv.down.length),pos:R.length>=8&&(nx||R.some(q=>q.team!==cur.club&&q.pts>num(q.j)*3||q.j>4))?x+1:0,pts:num(r.pts),j:num(r.j),gp:M.reduce((a,m)=>a+num(m.gf),0),v:M.filter(m=>outcome(m)==='V').length,all:num(r.j)>=tot,fin:!!nx||full||num(r.j)>=tot&&!T.upd,full,tot,ko:M.some(m=>KORD.includes(m.phase)),R}}
 /* o que aconteceu nas três últimas participações antes da temporada */
 function objHist(s,c){const lg=isLeagueComp(c);return cur.seasons.slice(0,cur.seasons.indexOf(s)).filter(x=>seasonComps(x).includes(c)).map(x=>{if(lg){const L=objLg(x,c),v=L.champ?1:L.pos||(L.up?3:0);return v&&{s:x,v,champ:L.champ,t:L.champ?'Campeão':L.pos?L.pos+'º':'Acesso'}}
-  const r=objRun(x,c);return r.n||r.champ?{s:x,v:r.lv,champ:r.champ,t:r.champ?'Campeão':r.lv?(r.lv===6?'Vice':r.lv===5?'Semi':obCap(OBLV[r.lv])):r.g?'Grupos':'1ª fase'}:null}).filter(Boolean).slice(-3)}
+  const r=objRun(x,c);return r.n||r.champ?{s:x,v:r.lv,champ:r.champ,t:r.champ?'Campeão':r.po?'Playoff':r.lv?(r.lv===6?'Vice':r.lv===5?'Semi':obCap(OBLV[r.lv])):r.g?'Grupos':'1ª fase'}:null}).filter(Boolean).slice(-3)}
 /* a última participação pesa o dobro */
 const objAvg=(H,f)=>H.length?H.reduce((a,h,i)=>a+f(h)*(i===H.length-1?2:1),0)/(H.length+1):null;
 /* lugar do time em força entre os clubes da liga (ou da Série A, para as copas) */
@@ -4829,7 +4836,7 @@ function objWhy(s,c){const H=objHist(s,c),l=H[H.length-1],pv=cur.seasons[cur.sea
  if(OBONE.includes(c)){const old=cur.trophies.filter(t=>t.comp===c&&seasonYear({label:t.year})<seasonYear(s)).map(t=>t.year).sort().pop();return[old?`A última foi em ${esc(String(old))}. É um jogo que decide tudo.`:`O ${esc(cur.club)} nunca ganhou esta taça.`]}
  if(!l){if(!pv)return['Primeira temporada no cargo. A meta vem da força do elenco.'];if(lg&&pv&&myDivK(pv)){const a=myDivK(pv),b=c.slice(-1);return[a>b?`Você acabou de subir da Série ${a}.`:a<b?`Você acabou de cair da Série ${a}.`:'Primeira temporada na competição.']}return['É a sua estreia nesta competição.']}
  const ch=l.champ&&l.s===pv?lg?'Você é o atual campeão. Título não se cobra todo ano.':'Você defende o título, mas repetir a taça é raro.':'';
- if(H.length===1)return[ch||`Em ${esc(l.s.label)}, ${lg?`terminou em ${l.t}`:l.champ?'você foi campeão':l.t==='Grupos'?'você caiu na fase de grupos':l.t==='Vice'?'você foi vice':`você parou ${/^[123]/.test(l.t)?'na '+esc(l.t):l.t==='Semi'?'na semifinal':'nas '+esc(l.t.toLowerCase())}`}.`];
+ if(H.length===1)return[ch||`Em ${esc(l.s.label)}, ${lg?`terminou em ${l.t}`:l.champ?'você foi campeão':l.t==='Grupos'?'você caiu na fase de grupos':l.t==='Vice'?'você foi vice':l.t==='Playoff'?'você parou no playoff':`você parou ${/^[123]/.test(l.t)?'na '+esc(l.t):l.t==='Semi'?'na semifinal':'nas '+esc(l.t.toLowerCase())}`}.`];
  return[ch||(H.length===3?'Suas três últimas campanhas':'Suas duas últimas campanhas'),H.map(h=>[h.s.label,h.t])]}
 function goalsOf(s){const g=(cur.goals||{})[s.id]||{},O=[],past=!objLast(s),pc=c=>isLeagueComp(c)?0:c===CDB?2:c===LIBT||c===SULA?1:3,
  me0=cur.seasons.indexOf(s)?0:teamStr(cur.club);
@@ -4850,8 +4857,9 @@ function goalsOf(s){const g=(cur.goals||{})[s.id]||{},O=[],past=!objLast(s),pc=c
 function objTx(s,c,o){const m=o.m,P=o.P||[];if(!m)return'Título na Galeria de troféus';const e=m.opp?esc(igOc(m.opp)):'',sc=x=>num(x.gf)<num(x.ga)?`${num(x.ga)} a ${num(x.gf)} para ${e}`:`${num(x.gf)} a ${num(x.ga)} contra ${e}`,out=OBLV[Math.min(6,o.lv)];
  if(OBONE.includes(c))return`${sc(m)}${m.date?', em '+fmtDate(m.date).slice(0,5):''}`;
  if(o.champ)return P.length?`Campeão, contra ${e} na final`:'Campeão';
- if(o.g){const w=wdl(o.M.filter(x=>GPH.includes(x.phase)));return`${o.out?'Caiu no grupo':'Fase de grupos'}: ${w.V}V ${w.E}E ${w.D}D`}
- if(o.out)return o.lv===6?`Vice, contra ${e} na final`:`Caiu ${o.lv<1?'na primeira fase':o.lv<3?`na ${out}`:o.lv===5?'na semifinal':`nas ${out}`}${e?', contra '+e:''}`;
+ if(o.g&&o.lv)return`${o.E?`${o.E.i+1}º do grupo, classificado`:'Classificado'} para ${o.E&&o.E.k==='P'?'o playoff':c==='Copa Verde'?'o mata-mata':'as oitavas'}`;
+ if(o.g){const w=wdl(o.M.filter(x=>GPH.includes(x.phase)));return`${o.out?'Caiu no grupo':'Fase de grupos'}: ${w.V}V ${w.E}E ${w.D}D${!o.out&&w.V+w.E+w.D>5&&grpZ(c).length?'. Marque a Tabela até a última rodada para confirmar a vaga':''}`}
+ if(o.out)return o.lv===6?`Vice, contra ${e} na final`:`Caiu ${o.po?'no playoff':o.lv<1?'na primeira fase':o.lv<3?`na ${out}`:o.lv===5?'na semifinal':`nas ${out}`}${e?', contra '+e:''}`;
  if(P.length===1&&OBPH[m.phase]!==undefined)return`${sc(m)} no jogo de ida`;
  return o.lv>=3&&o.lv<7?`Classificado para ${o.lv===5||o.lv===6?'a '+out:'as '+out}`:`${esc(m.phase||'')}: ${sc(m)}`}
 const objN=O=>({w:O.filter(o=>o.st==='w').length,l:O.filter(o=>o.st==='l').length,a:O.filter(o=>o.st==='a'),n:O.length});
