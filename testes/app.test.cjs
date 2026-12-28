@@ -352,3 +352,49 @@ test('mural: informar o campeão e depois o vice do ano, sem repetir o time', as
   await ano.locator('.vc', { hasText: 'Santos' }).waitFor();
   await naConta(c, k => k.champs?.['Copa do Brasil']?.[y] === 'Fortaleza' && k.vices?.['Copa do Brasil']?.[y] === 'Santos', 'campeão e vice na conta');
 });
+
+test('escalação: a vaga vazia usa a faixa do Simulador pela importância e leva até ele', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  /* as faixas que o Simulador mostra */
+  await p.menu('sim'); await p.locator('#simPos').selectOption('LD');
+  const faixa = async r => (await p.locator(`[data-act="ovPick"][data-r="${r}"] > b`).innerText()).replace(' a ', '–');
+  const rot = await faixa('rot');
+  await p.menu('lineup');
+  await p.locator('[data-bslot="0"]').click();
+  await p.locator('.bwf summary').click();
+  await p.locator('#bwP').selectOption('LD');
+  await p.locator('[data-bwr="rot"]').click();
+  assert.equal(`${await p.locator('#bwA').inputValue()}–${await p.locator('#bwZ').inputValue()}`, rot);
+  await p.locator('#bwS').click();
+  assert.match(await p.locator('[data-bslot="0"]').innerText(), new RegExp(`Rotação[\\s\\S]*${rot}`));
+  await naConta(c, k => k.lineup.want?.[0]?.r === 'rot' && !k.lineup.want[0].min, 'vaga do banco na conta, sem faixa fixa');
+  /* no campo a posição já é a do lugar, e o OVR digitado vale mais que o do Simulador */
+  await p.locator('.pitch [data-slot="1"]').click();
+  await p.locator('.bwf summary').click();
+  await p.locator('[data-bwr="tit"]').click();
+  await p.locator('#bwA').fill('60'); await p.locator('#bwZ').fill('62');
+  await p.locator('#bwS').click();
+  assert.equal((await p.locator('.pitch [data-slot="1"] .nm').innerText()).trim(), '60–62');
+  await p.locator('.bneed', { hasText: 'Faltam 2 jogadores' }).waitFor();
+  /* a lista abre o Simulador pronto */
+  await p.locator('.bneed button', { hasText: 'Rotação' }).click();
+  assert.equal(await p.locator('#simPos').inputValue(), 'LD');
+  assert.equal(`${await p.locator('#ovMin').inputValue()}–${await p.locator('#ovMax').inputValue()}`, rot);
+  /* a faixa acompanha o Simulador; a digitada à mão não muda */
+  await p.locator('#simTier').selectOption('gigante');
+  await p.locator('#simPos').selectOption('LD');
+  const novaFaixa = await faixa('rot');
+  assert.notEqual(novaFaixa, rot);
+  await p.menu('lineup');
+  assert.ok((await p.locator('[data-bslot="0"]').innerText()).includes(novaFaixa));
+  assert.equal((await p.locator('.pitch [data-slot="1"] .nm').innerText()).trim(), '60–62');
+  /* esvaziar um lugar do campo não espalha o jogador pelas vagas vazias do banco */
+  await p.menu('lineup'); await p.locator('[data-act="autoXI"]').click();
+  await p.locator('.pitch [data-slot="2"]').click(); await p.locator('#mBody [data-p=""]').click();
+  assert.equal(await p.locator('[data-bslot] .ovr:not(.bwr)').count(), 0);
+  await p.locator('[data-act="clearXI"]').click();
+  /* tirar a marcação */
+  await p.locator('.pitch [data-slot="1"]').click(); await p.locator('#bwX').click();
+  await p.locator('.bneed', { hasText: 'Falta 1 jogador' }).waitFor();
+});

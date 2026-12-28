@@ -18,7 +18,7 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
   `viagens.json` traz o mapa da América do Sul e a cidade de cada clube (coordenadas da Wikipédia), usado só na tela Viagens.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
-- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas, fotos, menu, planejamento, coletiva e telas do clube, com uma carreira de exemplo.
+- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas, fotos, menu, planejamento, escalação, coletiva e telas do clube, com uma carreira de exemplo.
 
 ## Testes
 
