@@ -403,6 +403,28 @@ test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar,
   assert.equal(await p.locator('.spw').count(), 3);
 });
 
+test('incentivo: soma na verba do ano em todas as telas, sem mexer na divisão dos patrocínios', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'transfers');
+  await p.locator('#bgIn').fill('10000000'); await p.locator('#bgIn').blur();
+  await p.locator('.inc .btn').click();
+  await p.locator('#icO').click();
+  assert.equal(await p.locator('#modal').isVisible(), true, 'sem valor não salva');
+  await p.locator('#icV').fill('2500000'); await p.locator('[data-icn]').first().click();
+  const marca = await p.locator('#icN').inputValue();
+  await p.locator('#icO').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
+  let k = await naConta(c, k => k.seasons[0].inc, 'incentivo na conta');
+  assert.equal(k.seasons[0].inc[0].n, marca); assert.equal(k.seasons[0].inc[0].v, 2500000); assert.equal(k.seasons[0].budget, 10000000);
+  assert.match(await p.locator('#app').innerText(), /Restante \(verba[^\n]*\s+US\$ 12,5 mi/);
+  await p.menu('sim');
+  assert.match(await p.locator('#app').textContent(), /Orçamento restante[^%]*12,5 mi/);
+  await p.menu('kit');
+  assert.match(await p.locator('.spd').innerText(), /Master 35%\s+US\$ 3,5 mi/);
+  await p.locator('.inc [data-inc]').first().click(); await p.locator('#icX').click();
+  await naConta(c, k => !k.seasons[0].inc, 'incentivo excluído na conta');
+  assert.equal(await p.locator('.inc p').count(), 0);
+});
+
 test('aniversário: quem está no elenco ganha post no dia em que nasceu', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p); await temporada(p, 'results');
