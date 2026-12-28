@@ -44,9 +44,10 @@ for p in P:
   else:
     pos,name,full=p['pos'],p['name'],0
   rows.append([name,p['ovr'],p['pot'],p['age'],nat(p['nat']),pos,p['club'],p['h'],p['w'],p['foot'],p['sm'],p['wf'],p['ir'],p['contract'],p['num'],full,'p%d'%p['id'],
-    (b[6] if b and b[6]!=p['club'] else 0)])
+    (b[6] if b and b[6]!=p['club'] else 0),
+    (datetime.date.fromisoformat(p['birth'])-datetime.date(1970,1,1)).days])  # nascimento em dias desde 01/01/1970: posts de aniversário
 out={'v':'FCM27_v2.0_14-12-26','gen':'2026-12-14T18:17:58-03:00','nations':nations,'leagues':leagues,'teams':teams,
- 'cols':['name','ovr','pot','age','nat','pos','club','h','w','foot','sm','wf','ir','contract','num','full','foto','fc'],'players':rows}
+ 'cols':['name','ovr','pot','age','nat','pos','club','h','w','foot','sm','wf','ir','contract','num','full','foto','fc','nasc'],'players':rows}
 s=json.dumps(out,ensure_ascii=False,separators=(',',':'))
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print(len(s),'leagues',len(leagues),'teams',len(teams),'players',len(rows),'skipped',sum(skipped.values()),skipped.most_common(6))

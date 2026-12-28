@@ -4341,7 +4341,7 @@ const KTSV=[{sl:'M134 60V110C150 160 168 215 170 260L176 420H0V60zM737 60L735 12
 /* marca na camisa: uma cor só, com o tamanho da caixa w x h centrada em x,y */
 function kitMk(n,u,x,y,w,h,c,rot,pl){const m=mkOf(n),T=String(n).toUpperCase();let W,H,g;if(m){const q=Math.min(w/m.w,h/m.h);W=m.w*q;H=m.h*q;g=`<mask id="${u}" maskUnits="userSpaceOnUse" x="${-W/2}" y="${-H/2}" width="${W}" height="${H}"><image href="${m.m}" x="${-W/2}" y="${-H/2}" width="${W}" height="${H}"/></mask><rect x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" fill="${c}" mask="url(#${u})"/>`}
  else{const f=Math.min(h*.95,w/(.52*Math.max(3,T.length)));W=T.length*.52*f;H=f*.8;g=`<text text-anchor="middle" y="${(f*.36).toFixed(1)}" font-size="${f.toFixed(1)}" fill="${c}">${esc(T)}</text>`}
- return`<g transform="translate(${x} ${y})${rot?` rotate(${rot})`:''}">${pl?`<rect x="${-W/2-16}" y="${-H/2-14}" width="${W+32}" height="${H+28}" fill="${pl}"/>`:''}${g}</g>`}
+ return`<g data-mk="${esc(n)}" transform="translate(${x} ${y})${rot?` rotate(${rot})`:''}">${pl?`<rect x="${-W/2-16}" y="${-H/2-14}" width="${W+32}" height="${H+28}" fill="${pl}"/>`:''}${g}</g>`}
 /* a camisa: corpo com o desenho, mangas, gola e punhos, escudo do clube e as marcas. bk = costas, com número */
 function kitArt(o,sid,k,lb,bk){if(o.im){const u=igImGet(cur.id,o.im);if(u)return`<span class="ktv ph"><img src="${esc(u)}" alt="${esc(lb||KTN[k])}"></span>`}
  if(!CAM)MKG('img/camisa.json','c',o=>{CAM=o});

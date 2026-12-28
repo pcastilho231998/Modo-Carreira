@@ -12,14 +12,15 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
 ## Arquivos
 
 - `index.html`: o aplicativo inteiro.
-- `base.json`: ligas, clubes e jogadores do patch.
+- `base.json`: ligas, clubes e jogadores do patch. A coluna `nasc` é o nascimento em dias desde 01/01/1970.
 - `img/`: escudos, fotos dos jogadores e bandeiras (data URIs em JSON).
   As fotos ficam em `img/fotos/`, um arquivo por clube brasileiro ou grande e os demais juntados por liga. `carreira.json` traz as da carreira atual e `indice.json` diz em que arquivo está cada clube; os dois são gerados por `ferramentas/montar_fotos.py`.
   `viagens.json` traz o mapa da América do Sul e a cidade de cada clube (coordenadas da Wikipédia), usado só na tela Viagens.
   Em `trofeus.json`, as taças da Libertadores ([foto de Phill ad](https://commons.wikimedia.org/wiki/File:Ta%C3%A7aLibertadores2024.jpg)) e da Sul-Americana ([foto de ChapeTerror](https://commons.wikimedia.org/wiki/File:Ta%C3%A7a_da_Copa_Sul-Americana_de_2016.jpg)) vêm do Wikimedia Commons, licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt), com o fundo retirado e a cor ajustada.
+  `camisa.json` guarda só as dobras e a sombra de uma camisa (foto gratuita 673898607 do Adobe Stock); as cores e o desenho são feitos no app. `marcas.json` traz os logos dos patrocinadores, em cores e em uma cor só para a camisa. As marcas pertencem às empresas e os contratos do app são inventados.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
-- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas, fotos, menu, planejamento, escalação, coletiva e telas do clube, com uma carreira de exemplo.
+- `testes/`: abre o app num navegador e confere salvamento, contratos, idade, tabela, telas, fotos, menu, planejamento, escalação, coletiva e telas do clube, com uma carreira de exemplo.
 
 ## Testes
 
