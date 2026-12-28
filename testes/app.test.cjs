@@ -505,6 +505,31 @@ test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e 
   await naConta(c, k => k.seasons.length === 1 && !Object.keys(k.goals || {}).length, 'metas apagadas com a temporada');
 });
 
+test('objetivos: passar do grupo da Libertadores vem da tabela, não do tempo até as oitavas', async () => {
+  const p = await novo(), C = 'CONMEBOL Libertadores';
+  await p.abrir(); await criar(p);
+  /* seis jogos no grupo, tabela com o time em uma posição e um jogo da liga 50 dias depois */
+  const grupo = async (outros, upd) => {
+    await p.evaluate(([C, outros, upd]) => {
+      const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], s = c.seasons[0], y = c.start, T = ['Racing Club', 'Cusco FC', 'Audax Italiano'];
+      s.comps = ['Brasileirão Série A', C]; c.goals = {};
+      const m = (id, comp, phase, round, date, opp, gf, ga) => ({ id, season: s.id, comp, phase, round, date: y + '-' + date, opp, venue: 'casa', gf, ga, period: 'reg', goals: [] });
+      c.matches = ['04-05', '04-19', '05-03', '05-17', '05-31', '06-10'].map((d, i) => m('g' + i, C, 'Fase de Grupos', i + 1, d, T[i % 3], i < 4 ? 2 : 0, 1)).concat(m('l1', 'Brasileirão Série A', 'Regular', 1, '07-30', 'Santos', 1, 0));
+      c.tables = { [s.id]: { [C]: { teams: T, adj: Object.fromEntries(T.map((t, i) => [t, { pts: outros[i] }])), upd, updAt: y + '-06-10' } } };
+      localStorage.setItem('fc27_careers_v1', JSON.stringify(L));
+    }, [C, outros, upd]);
+    await p.abrir(); await p.locator('.scard[data-open]').click(); await p.menu('goals');
+    return p.locator('.obj', { hasText: 'Libertadores' }).innerText();
+  };
+  const passou = await grupo([20, 0, 0], 6);
+  assert.match(passou, /2º do grupo, classificado para as oitavas/); assert.match(passou, /cumprido/i);
+  const aberto = await grupo([20, 20, 0], 5);
+  assert.match(aberto, /em jogo/i); assert.match(aberto, /Marque a Tabela/);
+  const caiu = await grupo([20, 20, 20], 6);
+  assert.match(caiu, /perdido/i); assert.match(caiu, /Caiu no grupo/);
+  assert.match(await grupo([20, 20, 0], 6), /perdido/i, 'o 3º lugar desce para a Sul-Americana e sai da Libertadores');
+});
+
 test('nova temporada pelo Início: cancelar não muda nada, confirmar abre a virada e a idade segue o aniversário', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
