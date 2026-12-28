@@ -1127,8 +1127,10 @@ const natL=n=>n?`<span class="flg">${flag(n)}</span> ${esc(n)}`:'';
 const nascPatch=p=>{const n=p&&p.foto?NASC.get(p.foto):null;return n==null?'':new Date(n*864e5).toISOString().slice(0,10)};
 const nascOf=p=>p&&p.nasc||nascPatch(p);
 const ageOn=(b,d)=>/^\d{4}-\d\d-\d\d$/.test(b||'')&&/^\d{4}-\d\d-\d\d$/.test(d||'')?+d.slice(0,4)-+b.slice(0,4)-(d<igDay(d.slice(0,4)+b.slice(4))?1:0):0;
+/* jogadores do patch: a mesma conta para todos, usada no Simulador, no Mercado e nas buscas. age0 = idade do patch, que volta fora de uma carreira */
+let BPD=null;function syncBase(d){if(!BP||BPD&&BPD.b===BP&&BPD.d===d)return;BPD={b:BP,d};for(const p of BP){if(p.age0===undefined)p.age0=p.age;p.age=d&&ageOn(nascPatch(p),d)||p.age0}for(const k in SIMCACHE)delete SIMCACHE[k]}
 /* não grava sozinho: a idade certa vai junto na próxima gravação, para um aparelho desatualizado não passar por cima da conta */
-function syncAges(){if(!cur||!cur.seasons?.length)return;const d=gameDate();for(const p of [...cur.squad,...((cur.mkt&&cur.mkt.cmp)||[]).filter(c=>c.nasc)]){const a=ageOn(nascOf(p),d);if(a>0&&a!==num(p.age))p.age=a}}
+function syncAges(){const on=cur&&cur.seasons?.length,d=on?gameDate():'';syncBase(d);if(!on)return;for(const p of [...cur.squad,...((cur.mkt&&cur.mkt.cmp)||[]).filter(c=>c.nasc||!c.custom&&!c.edited)]){const a=ageOn(nascOf(p),d);if(a>0&&a!==num(p.age))p.age=a}}
 /* campos Data de nascimento e Idade: com a data, a idade é calculada e trava */
 function bindNasc(idN,idA,novo){const n=$(idN),a=$(idA);steppers(a.closest('.f').parentNode);const up=()=>{const v=ageOn(n.value,gameDate()),on=!!n.value||novo;if(n.value)a.value=v>0?v:'';else if(novo)a.value='';a.disabled=on;a.closest('.f').querySelectorAll('button').forEach(b=>b.disabled=on)};n.addEventListener('input',up);n.addEventListener('change',up);up()}
 /* devolve a data, '' quando não é obrigatória, ou null depois de avisar o que falta */
@@ -1744,7 +1746,7 @@ function scSuggest(comp,y,X){const key=comp+y;if(key in X.S)return X.S[key];if(!
  const ids=new Set([...T,ch].filter(t=>t&&t!==me).map(t=>(normTeam(t)||{}).id).filter(Boolean)),cid=(normTeam(ch)||{}).id,mine=new Set(cur.squad.map(p=>p.name));
  /* não repete quem já foi sugerido nas duas temporadas anteriores */
  const old=[1,2].map(i=>y-i>=mcFirst()&&y-i>=MCR[comp][0]?(scSuggest(comp,y-i,X)||{}).n:'');
- const role={ATA:0,PE:2,PD:2,MEI:4},age=y-2026,L=[];for(const p of BP)if(ids.has(p.cid)&&p.pos in role&&num(p.age)+age<=36&&!mine.has(p.name)&&!old.includes(p.name))L.push([p,p.ovr-role[p.pos]+(p.cid===cid?2:0)]);
+ const role={ATA:0,PE:2,PD:2,MEI:4},age=y-2026,L=[];for(const p of BP)if(ids.has(p.cid)&&p.pos in role&&num(p.age0??p.age)+age<=36&&!mine.has(p.name)&&!old.includes(p.name))L.push([p,p.ovr-role[p.pos]+(p.cid===cid?2:0)]);
  L.sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name,'pt'));
  const[lo,hi]=SCG[comp],w=mcDraw('art'+key,L.slice(0,8).map(x=>x[0].name+'|'+x[0].club)),i=w.lastIndexOf('|');
  let r=w?{n:w.slice(0,i),club:w.slice(i+1),g:lo+Math.floor(mcRnd(cur.id+'gols'+key)*(hi-lo+1))}:null;

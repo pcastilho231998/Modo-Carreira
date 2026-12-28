@@ -412,7 +412,7 @@ test('idade: soma no aniversário, e jogador sem data continua somando na virada
     }, [d, 'semdata']);
     await p.abrir();
   };
-  const idade = async id => { if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click(); await p.menu('squad'); await p.locator(`[data-player="${id}"]`).evaluate(b => b.click()); const v = +await p.locator('#pfA').inputValue(); await p.locator('#mClose').click(); return v; };
+  const idade = async id => { if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click(); await p.menu('squad'); /* a tela pode se redesenhar quando a base chega: clica de novo se o cartão clicado já saiu dela */ await espera(async () => { if (!await p.locator('#pfA').isVisible()) await p.locator(`[data-player="${id}"]`).evaluate(b => b.click()); return p.locator('#pfA').isVisible(); }, 'cadastro aberto'); const v = +await p.locator('#pfA').inputValue(); await p.locator('#mClose').click(); return v; };
   await comJogoEm(vespera); assert.equal(await idade(j.id), faz - 1, 'na véspera');
   await comJogoEm(ano + '-' + md); assert.equal(await idade(j.id), faz, 'no dia');
   await p.abrir();
@@ -422,6 +422,20 @@ test('idade: soma no aniversário, e jogador sem data continua somando na virada
   const k = await naConta(c, k => k.seasons.length === 2, 'temporada nova na conta');
   assert.equal(k.squad.find(x => x.id === 'semdata').age, 21);
   assert.deepEqual(k.seasons[1].aged, ['semdata']);
+});
+
+test('idade: a busca do Mercado mostra a idade na data da carreira', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const k = await naConta(c, k => k.squad.length, 'carreira na conta'), nasc = nascimentos(), ini = k.fmt === 'ano' ? '-01-01' : '-07-01';
+  const b = require('../base.json'), col = n => b.cols.indexOf(n), alvo = b.players.filter(r => r[col('foto')]).sort((x, y) => y[col('ovr')] - x[col('ovr')])[0];
+  const anos = y => { const n = nasc[alvo[col('foto')]]; return y - +n.slice(0, 4) - (y + ini < y + n.slice(4) ? 1 : 0); };
+  /* mesma carreira, oito temporadas depois */
+  await p.evaluate(() => { const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0]; for (let i = 1; i < 9; i++) c.seasons.push({ id: 's' + i, label: String(+c.start + i) }); c.upd = Date.now() + 1000; localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); });
+  await p.abrir(); await p.locator('[data-open]').first().click(); await p.menu('market');
+  await p.locator('[data-mk="pickBuy"]').first().click();
+  await p.locator('#mBody input').first().fill(alvo[col('name')]);
+  await p.locator('#mBody .li', { hasText: `${anos(+k.start + 8)} anos` }).first().waitFor();
 });
 
 test('criar jogador: pede a data de nascimento e calcula a idade', async () => {
