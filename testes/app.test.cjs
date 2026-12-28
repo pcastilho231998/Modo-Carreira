@@ -342,6 +342,21 @@ test('aniversário: quem está no elenco ganha post no dia em que nasceu', async
   assert.ok(nomes.length > 0); for (const x of certos) assert.ok(nomes.includes(x), 'faltou o post de ' + x);
 });
 
+test('clássico: a vitória ganha a segunda imagem e o torcedor rival aparece nos comentários', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Athletico-PR', 2, 0);
+  await p.menu('ig'); await p.locator('.jlg').first().click(); /* o perfil abre na grade */
+  const post = p.locator('[data-igp]', { has: p.locator('.jlg') }).first();
+  await post.waitFor();
+  assert.equal(await post.locator('.jlg').textContent(), 'O clássico é nosso');
+  assert.equal(await post.locator('.jz').count(), 1);
+  await post.locator('[data-cm]').click();
+  const rival = p.locator('.icu b').filter({ hasText: /athletico|furacao/ });
+  await rival.first().waitFor();
+  assert.ok(await rival.count() >= 2);
+});
+
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
