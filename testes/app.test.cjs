@@ -223,6 +223,25 @@ test('planejamento: vender tira o jogador das próximas temporadas e a escolha f
   assert.equal(await p.locator('#simPos').inputValue(), 'GOL');
 });
 
+/* abre a folha de respostas da pergunta e procura o tom em todas as abas */
+async function tom(p, i, nome) {
+  await p.locator('.cvi').nth(i).locator('[data-prs]').click();
+  const abas = p.locator('.cvf button'), alvo = p.locator('#prL b').getByText(nome, { exact: true });
+  for (let a = 0; a < await abas.count(); a++) { await abas.nth(a).click(); if (await alvo.count()) { await alvo.click(); await p.locator('.cvi').nth(i).locator('.cvk', { hasText: nome }).waitFor(); return; } }
+  throw Error('tom não encontrado: ' + nome);
+}
+
+test('coletiva: respostas salvas antes dos tons novos continuam iguais', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Athletico-PR', 0, 1);
+  await p.menu('press');
+  await p.evaluate(() => { const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), k = L[0], m = k.matches[0]; k.press = { [m.id]: { q: ['der', 'tor'], a: { der: 's1', tor: 'b0' } } }; k.upd = Date.now(); localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); });
+  await p.abrir(); await p.locator('.scard[data-open]').click(); await p.menu('press');
+  await p.locator('.cvr p', { hasText: 'O plano era meu e não encaixou.' }).waitFor();
+  await p.locator('.cvr p', { hasText: 'Que traga garganta' }).waitFor();
+});
+
 test('coletiva: responder, publicar no Instagram e recarregar', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
@@ -230,16 +249,16 @@ test('coletiva: responder, publicar no Instagram e recarregar', async () => {
   await temporada(p, 'results'); await jogo(p, 'Athletico-PR', 0, 4);
   await p.menu('dash'); await p.locator('.hcard.hot').click();
   assert.equal(await p.locator('[data-prig]').count(), 0, 'só publica depois de responder');
-  await p.locator('.seg[role]').nth(0).locator('button', { hasText: 'Assumir' }).click();
+  await tom(p, 0, 'Assumir');
   await p.locator('.cvn', { hasText: 'assume a culpa' }).waitFor();
-  await p.locator('.seg[role]').nth(1).locator('button', { hasText: 'Cobrar' }).click();
+  await tom(p, 1, 'Cobrar');
   await p.locator('[data-prig$="|p"]').click();
   await naConta(c, k => Object.values(k.press || {})[0]?.ig === 1, 'coletiva na conta');
   await p.abrir();
   await p.locator('.scard[data-open]').click();
   assert.equal(await p.locator('.hcard.hot').count(), 0, 'a imprensa não chama de novo');
   await p.menu('press');
-  assert.equal(await p.locator('.seg[role] .on').count(), 2);
+  assert.equal(await p.locator('.cva .cvk').count(), 2);
   await p.locator('[data-prig$="|ver"]').click();
   await p.locator('.iga.e1, .iga.e2').first().waitFor();
 });
@@ -250,8 +269,17 @@ test('coletiva: outra resposta, resposta escrita à mão e outra fala do jogador
   await temporada(p, 'results'); await jogo(p, 'Athletico-PR', 0, 1);
   await p.menu('press');
   const q = p.locator('.cvi').nth(0), fala = q.locator('.cvr p');
-  assert.equal(await q.locator('.seg button').count(), 6);
-  for (const tom of ['Acalmar', 'Explicar', 'Assumir', 'Cobrar', 'Brincar', 'Rebater']) { await q.locator('.seg button', { hasText: tom }).click(); assert.ok((await fala.innerText()).length > 20, tom); }
+  /* na tela ficam poucas sugestões; a folha tem todos os tons, separados por sentimento */
+  assert.equal(await q.locator('.cvs [data-pr]').count(), 2);
+  await q.locator('.cvs .all').click();
+  const tons = [], abas = p.locator('.cvf button');
+  assert.equal(await abas.count(), 5);
+  for (let i = 0; i < 5; i++) { await abas.nth(i).click(); assert.equal(await abas.nth(i).getAttribute('aria-pressed'), 'true'); tons.push(...await p.locator('#prL b').allInnerTexts()); }
+  assert.ok(tons.length >= 16, tons.join());
+  await p.locator('#prL [data-prt]').first().click();
+  const falas = new Set();
+  for (const t of ['Acalmar', 'Desabafar', 'Provocar', 'Ironizar', 'Pedir desculpa', 'Sonhar', 'Rebater']) { await tom(p, 0, t); falas.add(await fala.innerText()); }
+  assert.equal(falas.size, 7);
   const antes = await fala.innerText();
   await q.locator('button', { hasText: 'Outra resposta' }).click();
   assert.notEqual(await fala.innerText(), antes);
@@ -273,7 +301,7 @@ test('coletiva: a imprensa só vem nos jogos importantes, e dá para pedir', asy
   assert.equal(await p.locator('.nxc [data-prm]').count(), 0);
   await p.locator('.nxc [data-act="nextMatch"]').click();
   await p.locator('#nxP').click();
-  await p.locator('.seg[role]').nth(1).waitFor();
+  await p.locator('.cvs').nth(1).waitFor();
 });
 
 test('próximo jogo: coletiva de antes, resultado já preenchido e a frase volta na coletiva de depois', async () => {
@@ -286,8 +314,14 @@ test('próximo jogo: coletiva de antes, resultado já preenchido e a frase volta
   assert.match(antes, /clássico/i);
   await q.locator('[data-prq]').click();
   assert.notEqual(await q.locator('.cvq p').innerText(), antes);
-  await q.locator('.seg button', { hasText: 'Assumir' }).click();
-  await p.locator('.seg[role]').nth(1).locator('button', { hasText: 'Brincar' }).click();
+  await tom(p, 0, 'Assumir');
+  await tom(p, 1, 'Brincar');
+  const jogador = p.locator('.cvo.j [data-prs]'), dele = p.locator('.cvr.j p'), disse = await dele.innerText();
+  await jogador.click(); await p.locator('.cvf button', { hasText: 'Humor' }).click(); await p.locator('#prL [data-prt]').click();
+  await p.locator('.cvo.j .cvk', { hasText: 'Brincalhão' }).waitFor();
+  await p.locator('[data-pv]').click();
+  await p.locator('[data-prw]').click();
+  assert.ok(disse && await dele.innerText());
   await p.locator('[data-prig$="|p"]').click();
   await naConta(c, k => k.next?.opp === 'Athletico-PR' && k.press?.[k.next.id]?.ig === 1, 'próximo jogo e coletiva na conta');
   await p.abrir(); await p.locator('.scard[data-open]').click();

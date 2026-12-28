@@ -922,6 +922,9 @@ h1+.strip,h1+.empty,h1+.ktb,h1+.plb{margin-top:12px}.sect+.card{margin-top:8px}
 .cvi{margin-top:20px}.cvq{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px}.cvq .hi{width:38px;height:38px;border-radius:12px}.cvq>div{padding:11px 14px 12px;border-radius:6px 20px 20px 20px;background:var(--card)}.cvi small{display:block;font-size:12.5px;color:var(--mut)}.cvi p{margin:2px 0 0;font-size:15px;line-height:1.5}.cvq p{font-weight:500}
 .cva{margin:10px 0 0 48px}.cvr{margin-top:8px;padding:11px 14px 12px;border-radius:20px 6px 20px 20px;background:var(--btn);color:var(--onBtn)}.cvr small{color:inherit;opacity:.85}.cvr.j{flex:1;margin:0;background:var(--cC);color:#fff}.cvp{display:flex;gap:10px;align-items:flex-start}.cvp .av{width:44px;height:44px;margin:0}
 .cvo{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:2px}.cvo.j{margin-left:48px}.cvo button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 13px Poppins,sans-serif;cursor:pointer}.cvo svg{width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cvo button:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}.cvmq{margin:0 0 12px;font-size:15px;line-height:1.5}
+.cvq .cvx{display:flex;align-items:center;gap:7px;min-height:44px;margin:2px 0 -10px;padding:0;border:0;background:none;color:var(--mut);font:600 13px Poppins,sans-serif;cursor:pointer}.cvx svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cvs{display:flex;gap:6px;flex-wrap:wrap}.cvs button,.cvo .cvk{min-height:44px;padding:0 12px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:600 13px Poppins,sans-serif;white-space:nowrap;cursor:pointer}.cvs i,.cvk i{display:inline-block;width:7px;height:7px;margin:0 2px 3px 8px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg)}.cvs .all{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.cva .cvo,.cvo.j{column-gap:14px}.cvo .cvk{min-height:44px;margin:4px 0;gap:0}.cvo .ed{justify-content:center;width:44px;margin-left:-8px}.cvs button:focus-visible,.cvx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg.cvf{display:flex}.cvf button{flex:1 1 auto;font-size:12.5px;padding:0 5px}.cvl{min-height:318px;margin-top:8px}.cvl.j{min-height:192px}@media(max-width:360px){.cvf{gap:2px}.seg.cvf button{font-size:12px;letter-spacing:-.02em;padding:0 2px}}.cvl .li{padding:10px 12px;border-radius:12px}.cvl .li.on{background:rgba(255,255,255,.08)}.cvl small{display:block;margin-top:1px;font-size:13.5px;line-height:1.4;color:var(--mut)}
 .cvn{margin-top:24px;padding:16px 18px 18px;border-radius:18px;background:#f4f1ea;color:#14171f}.cvn small{font-size:12.5px;color:#5a5f6b}.cvn b{display:block;margin-top:3px;font:700 28px/1.08 var(--num);text-wrap:balance}.cvn p{margin:8px 0 0;font-size:14px;line-height:1.45;color:#3b4150}
 .iga.fal{background:#f3efe4;color:var(--cC);--sa:"Inter Tight",Poppins,sans-serif}.iga.fal .bg{display:none}.iga .fac{left:6cqw;top:6cqw;width:11cqw;height:11cqw}.fac .cr{width:100%;height:100%;object-fit:contain}.iga .fac .cri,.iga .fag .cri{background:var(--cA);color:#fff}.iga .fat{left:20cqw;top:9.5cqw;font:400 4.6cqw/1 Marcellus,serif;letter-spacing:.06em;text-transform:uppercase}
 .iga .faq{z-index:2;left:6cqw;right:6cqw;top:22cqw;margin:0;font-family:var(--sa);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}.iga .fab{z-index:3;left:0;right:0;bottom:0;padding:4.4cqw 6cqw 5cqw;background:var(--cA);color:#fff}.fab b{display:block;font:800 6.4cqw/1.1 var(--sa);letter-spacing:-.02em}.fab small{display:block;margin-top:1cqw;font:500 3.6cqw/1.2 Poppins,sans-serif}.iga.fal .fig{z-index:1}.iga .fag{right:7cqw;bottom:26cqw;width:42cqw;height:42cqw;opacity:.9}.fag .cr{width:100%;height:100%;object-fit:contain}
@@ -3866,7 +3869,7 @@ function igPool(p){const fat=(a,b)=>{a=a.filter(Boolean);b=b.filter(Boolean);con
   return[.72,[p.rn?`Que bom que ${n} ficou`:`Boas-vindas, ${n}! ${H}`,f,hm&&'Empresa daqui apoiando o time daqui, é assim que tem que ser',pe&&'Patrocínio master fechado, agora dá para sonhar','Clube organizado atrai marca grande','Ficou bonito na camisa, não brigou com as cores',p.rn&&'Parceiro que fica é parceiro que acredita'],[pe&&'Tomara que esse dinheiro vire reforço','A camisa está virando outdoor',x.l==='Costas'&&'Quase não dá para ver o número','Prefiro a camisa limpa, mas sei que precisa',mau&&'Patrocínio novo e o futebol velho',p.rn&&'Podiam ter conseguido uma proposta maior'],['Quanto entrou nessa?','Quando chega na loja a camisa com a marca nova?','Vai ter promoção para sócio?']]}
  case'mes':{const c=p.x.C[0],r=p.x.C[1],z=p.x.C[2];return[.8,[`Merecido demais, ${pn}!`,'Votei e ganhei 😂',c.cs?'Paredão! Goleiro também ganha prêmio, sim':c.n>=4&&`${c.n} gols no mês, ia dar para quem?`,`Todo mês podia ser ${pn}`,'Esse joga com raça '+H],[r&&`Meu voto foi no ${r.p.name}`,z&&`${z.p.name} merecia mais votos`,r&&c.v-r.v<8&&'Essa votação foi apertada, quero recontagem'],['Onde vota no próximo mês?','Tem prêmio ou é só o post?']]}
  case'dia':{const o=p.g.opp,cl=igRiv(o);return[bom?.86:mau?.55:.72,['Bora, '+H,`Pra cima ${igDoc(o)}!`,'Já tô de camisa','Hoje eu não trabalho, hoje eu torço',bom&&'Do jeito que o time tá, confio demais',cl&&'Clássico a gente ganha na raça',cl&&'Não dormi essa noite','2 a 0, pode anotar'],[mau&&'Do jeito que tá jogando, dá até medo',mau&&'Hoje é obrigação ganhar','Professor, pelo amor, não inventa na escalação',cl&&'Perder clássico não tem desculpa'],['Que horas é?','Passa em qual canal?','Qual é o palpite de vocês?','Quem não pode jogar?']]}
- case'fala':{const c=igFala(p),f=c.f||{},on=f.on,w=f.win,z=c.pl;if(p.pm.pre){const cl=igRiv(p.pm.opp);return[.7,[`Bora pra cima ${igDoc(p.pm.opp)}!`,cl&&'Clássico não se joga, se ganha',on==='b'&&'KKKKK esse cara é demais',on==='s'&&'Colocou a cara antes do jogo. Respeito',on==='c'&&'É isso, quero esse time ligado',on==='r'&&'A imprensa ficou sem resposta',on==='e'&&'Treinador que explica o plano, coisa rara',on==='a'&&'Gosto dessa tranquilidade',z&&`${pn} tá pronto, dá pra ver`,'Já tô com a camisa separada','Confio, professor '+H],['Falar antes é fácil, quero ver em campo',on==='b'&&'Menos piada e mais treino',on==='s'&&'Vou cobrar essa frase depois do jogo',on==='e'&&'Entregou o plano todo pro adversário',on==='r'&&'Briga com repórter não ganha jogo','Só não inventa na escalação'],['Que horas é o jogo?','Já saiu a escalação?','Alguém vai ver o jogo onde?']]}return[w?.88:on==='s'?.66:.56,[!w&&on==='s'&&'Assumiu a culpa, isso é treinador',on==='b'&&'KKKKK esse cara é demais',on==='b'&&!w&&'Só rindo mesmo, professor',on==='r'&&'Falou o que a gente queria falar',on==='r'&&'A imprensa ficou sem resposta',on==='e'&&'Treinador que explica o jogo, coisa rara',on==='e'&&'Agora entendi o que ele quis fazer',!w&&on==='c'&&'Finalmente alguém cobrou esse elenco',!w&&on==='a'&&'Ele tem razão, calma que vai',w&&on==='a'&&'Pés no chão, é assim que se faz',w&&on==='s'&&'Esse grupo joga por ele, dá pra ver',w&&on==='c'&&'Ganhou e tá cobrando. Mentalidade vencedora',`Fala muito, ${k}!`,z&&`${pn} fala bem demais`,z&&z.g>=10&&z.k==='art'&&`${z.g} gols e essa humildade, ídolo`,'Gosto dessa sinceridade','Bora, professor '+H],['Falar é fácil, quero ver no próximo jogo',!w&&on==='s'&&'Assumir é bonito, corrigir é melhor',!w&&on==='b'&&'Perdeu e tá fazendo piada?',on==='r'&&'Menos briga com repórter e mais treino',on==='e'&&'Explicação bonita, mas eu quero é gol',!w&&on==='a'&&'Calma? A gente tá pedindo calma há quanto tempo?',!w&&on==='c'&&'Cobrar o elenco é fácil, e as escolhas dele?','Coletiva não ganha jogo'],['Que horas sai a coletiva completa?','Alguém tem o vídeo?']]}
+ case'fala':{const c=igFala(p),f=c.f||{},on=f.on,w=f.win,z=c.pl;if(p.pm.pre){const cl=igRiv(p.pm.opp);return[.7,[`Bora pra cima ${igDoc(p.pm.opp)}!`,cl&&'Clássico não se joga, se ganha',on==='b'&&'KKKKK esse cara é demais',on==='s'&&'Colocou a cara antes do jogo. Respeito',on==='c'&&'É isso, quero esse time ligado',on==='r'&&'A imprensa ficou sem resposta',on==='e'&&'Treinador que explica o plano, coisa rara',on==='a'&&'Gosto dessa tranquilidade',on==='p'&&'Provocou mesmo, adoro',on==='u'&&'Me arrepiei com essa resposta',on==='z'&&'Bora sonhar junto, professor',on==='t'&&'Depois dessa eu entro em campo também',on==='g'&&'A gente que agradece',on==='i'&&'A ironia dele é a melhor parte da coletiva',on==='v'&&'Falou com o coração',z&&`${pn} tá pronto, dá pra ver`,'Já tô com a camisa separada','Confio, professor '+H],['Falar antes é fácil, quero ver em campo',on==='b'&&'Menos piada e mais treino',on==='s'&&'Vou cobrar essa frase depois do jogo',on==='e'&&'Entregou o plano todo pro adversário',on==='r'&&'Briga com repórter não ganha jogo',on==='p'&&'Provocar antes do jogo dá azar',on==='f'&&'Prometeu, agora cumpre',on==='n'&&'Falou, falou e não respondeu nada','Só não inventa na escalação'],['Que horas é o jogo?','Já saiu a escalação?','Alguém vai ver o jogo onde?']]}return[w?.88:on==='s'?.66:.56,[!w&&on==='s'&&'Assumiu a culpa, isso é treinador',on==='b'&&'KKKKK esse cara é demais',on==='b'&&!w&&'Só rindo mesmo, professor',on==='r'&&'Falou o que a gente queria falar',on==='r'&&'A imprensa ficou sem resposta',on==='e'&&'Treinador que explica o jogo, coisa rara',on==='e'&&'Agora entendi o que ele quis fazer',!w&&on==='c'&&'Finalmente alguém cobrou esse elenco',!w&&on==='a'&&'Ele tem razão, calma que vai',w&&on==='a'&&'Pés no chão, é assim que se faz',w&&on==='s'&&'Esse grupo joga por ele, dá pra ver',w&&on==='c'&&'Ganhou e tá cobrando. Mentalidade vencedora',on==='p'&&'Provocou mesmo, adoro',on==='u'&&'Chorei junto com essa resposta',on==='z'&&'Bora sonhar junto, professor',on==='g'&&'A gente que agradece',on==='v'&&'Desabafo de quem se importa',on==='x'&&'Curto e grosso, do jeito que eu gosto',on==='i'&&'A ironia dele é a melhor parte da coletiva',on==='k'&&'Pedir desculpa é para poucos. Respeito',on==='j'&&'Olha a alegria do homem',on==='l'&&'O elenco merece esse elogio',`Fala muito, ${k}!`,z&&`${pn} fala bem demais`,z&&z.g>=10&&z.k==='art'&&`${z.g} gols e essa humildade, ídolo`,'Gosto dessa sinceridade','Bora, professor '+H],['Falar é fácil, quero ver no próximo jogo',!w&&on==='s'&&'Assumir é bonito, corrigir é melhor',!w&&on==='b'&&'Perdeu e tá fazendo piada?',on==='r'&&'Menos briga com repórter e mais treino',on==='e'&&'Explicação bonita, mas eu quero é gol',on==='n'&&'Falou, falou e não respondeu nada',on==='f'&&'Prometeu, agora cumpre',on==='k'&&'Desculpa não dá ponto',on==='p'&&'Menos provocação e mais bola',!w&&on==='i'&&'Ironia depois de um jogo desses?',!w&&on==='l'&&'Elogiar o quê, professor?',!w&&on==='a'&&'Calma? A gente tá pedindo calma há quanto tempo?',!w&&on==='c'&&'Cobrar o elenco é fácil, e as escolhas dele?','Coletiva não ganha jogo'],['Que horas sai a coletiva completa?','Alguém tem o vídeo?']]}
  case'up':return[.9,['SUBIMOOOOS','Quem duvidou, engole o choro','Voltamos pro nosso caminho!','Tô tremendo até agora','Que campanha, que grupo'],['Agora tem que reforçar, com esse time a gente cai','Comemora hoje, planeja amanhã, diretoria'],['Alguém já olhou os adversários do ano que vem?']];
  case'ann':case'tbt':case'hist':{const z=p.ty==='tbt'?num(IGC.now.slice(0,4))-num(t.year):p.n,y=z<=40;return[.8,[y&&'Lembro como se fosse hoje',y&&'Eu estava lá. Perdi a voz','Arrepia só de pensar '+H,y&&'Melhor dia da minha vida',z>=25&&'Meu avô conta essa história até hoje',y&&z>=3&&'Tenho a camisa desse ano guardada','Que time era aquele!',bom&&'E esse time de agora tá indo pelo mesmo caminho','História não se compra',!y&&'Queria ter vivido isso','Coisa linda de ver esse post','Clube gigante '+H],[!bom&&'Viver de passado é fácil, quero ver ganhar agora',mau&&'Aquele time tinha raça. O de hoje…',mau&&'Saudade de quando a gente ganhava',bom&&'Bonito, mas eu quero é a próxima taça'],['Quem era o técnico mesmo?',y&&'Alguém tem o jogo completo?']]}
  case'idol':return[.92,['Jogava demais','Esse honrava a camisa '+H,'Vi ao vivo e tenho orgulho de contar','Volta, craque!','Hoje valeria uma fortuna','Meu ídolo de infância'],[mau&&'Se tivesse metade desse no time atual…',mau&&'Hoje qualquer um veste essa camisa',!mau&&'Os mais novos nem sabem quem foi, uma pena'],['Por onde anda?']];
@@ -4100,10 +4103,12 @@ app.addEventListener('click',e=>{if(!cur||view.v!=='ig')return;const q=s=>e.targ
  else if(k==='dots')igMenu(id)});
 
 /* ---------- Entrevista coletiva ----------
-   As perguntas saem dos jogos já lançados. cur.press[jogo ou próximo jogo] = {q:[perguntas], a:{pergunta:tom+versão}, o:{pergunta:texto escrito pelo treinador}, p:'situação|jogador', pv:versão da fala do jogador, ig:1}.
-   Tom 'o' é a resposta escrita à mão, a única gravada por extenso. As outras nascem sempre iguais para o mesmo jogo. É só história, não muda moral nem resultado. */
+   As perguntas saem dos jogos já lançados. cur.press[jogo ou próximo jogo] = {q:[perguntas], a:{pergunta:tom+versão}, o:{pergunta:texto escrito pelo treinador}, p:'situação|jogador', pv:número da fala do jogador, ig:1}.
+   A versão é o número da fala em PTX/PNX/PXQ, ou 'g'+número em PXG. Tom 'o' é a resposta escrita à mão, a única gravada por extenso. As outras nascem sempre iguais para o mesmo jogo. É só história, não muda moral nem resultado. */
 const PRI=NAVI('<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>');
-const PRT=[['a','Acalmar'],['e','Explicar'],['s','Assumir'],['c','Cobrar'],['b','Brincar'],['r','Rebater']],PRV=['rádio','TV','site','jornal'];
+/* tons do treinador: [código, nome, sentimento]. O código vai para os dados salvos: não trocar; 'o' é da resposta escrita à mão */
+const PRS=['Calma','Confiança','Emoção','Firmeza','Humor'];
+const PRT=[['a','Acalmar',0],['e','Explicar',0],['g','Agradecer',0],['n','Desconversar',0],['s','Assumir',1],['l','Elogiar',1],['t','Motivar',1],['f','Prometer',1],['z','Sonhar',1],['j','Comemorar',2],['w','Lamentar',2],['u','Se emocionar',2],['v','Desabafar',2],['k','Pedir desculpa',2],['c','Cobrar',3],['r','Rebater',3],['p','Provocar',3],['x','Ser direto',3],['b','Brincar',4],['i','Ironizar',4]],PRV=['rádio','TV','site','jornal'];
 const PRR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4L21 14.500M21 20v-5.500h-5.500"/></svg>',PRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
 const prAll=()=>cur.press||{};
 const prPick=(m,k,a)=>{a=a.filter(Boolean);return a[Math.floor(mcRnd(cur.id+m.id+k)*a.length)%a.length]};
@@ -4247,7 +4252,7 @@ function pressNx(m,c){const O=igOc(m.opp),sum=(a,k)=>a.reduce((n,x)=>n+num(x[k])
   lga:sum(D,'ga'),lgf:sum(D,'gf'),wga:sum(W,'ga'),wgf:sum(W,'gf'),uga:sum(U,'ga'),ue:U.filter(x=>outcome(x)==='E').length,xe,xd,xt:[xe&&igPl(xe,'empate'),xd&&igPl(xd,'derrota')].filter(Boolean).join(' e '),
   gs:!G[0]?'':G[0].n>1?`${G[0].p.name} fez ${['dois','três','quatro','cinco'][G[0].n-2]||G[0].n}.`:G[1]?`${G[0].p.name} e ${G[1].p.name} apareceram bem.`:`${G[0].p.name} decidiu.`}}
 /* Perguntas para o treinador: [chave, vitória?, pergunta, respostas]. As primeiras são sobre o jogo, as outras sobre o momento. */
-function pressQs(m){if(m.pre)return preQs(m);const c=pressCtx(m),x=pressNx(m,c),k=igPro(),O=x.O,dO=igDoc(m.opp),da=igDa(m.comp),na=x.na,sc=x.sc,A=[],B=[],pr=c.H[c.H.length-2],onde=m.venue==='fora'?'fora de casa':m.venue==='casa'?'em casa':'em campo neutro',p=a=>prPick(m,'q',a),go=(L,key,win,q)=>L.push([key,win,q,PTX[key](x)]);
+function pressQs(m){if(m.pre)return preQs(m);const c=pressCtx(m),x=pressNx(m,c),k=igPro(),O=x.O,dO=igDoc(m.opp),da=igDa(m.comp),na=x.na,sc=x.sc,A=[],B=[],pr=c.H[c.H.length-2],onde=m.venue==='fora'?'fora de casa':m.venue==='casa'?'em casa':'em campo neutro',p=a=>prPick(m,'q',a),go=(L,key,win,q)=>L.push([key,win,q,prMix(key,x,PTX[key](x))]);
  /* o jogo */
  if(c.cl==='T')go(A,'tit',1,p([`${k}, você é campeão ${da}. O que passa pela cabeça agora?`,`Campeão ${da}, ${k}. O que você disse para o grupo depois do apito?`]));
  else if(c.cl==='F')go(A,'vice',0,`${k}, perder uma final dói mais. O que faltou para o título ${da}?`);
@@ -4267,7 +4272,8 @@ function pressQs(m){if(m.pre)return preQs(m);const c=pressCtx(m),x=pressNx(m,c),
  go(B,'tor',c.o==='V'?1:0,`Que recado você deixa para ${x.fan}?`);
  return[...A,...B]}
 /* Quem fala pelo elenco: quem decidiu o jogo, o goleiro que não sofreu gol ou o artilheiro da temporada */
-function pressWho(m){if(m.pre)return preWho(m)[0]||'';const c=pressCtx(m),O=[],bad=c.o==='D'||c.cl==='L'||c.cl==='F',here=id=>P(id)&&igHere(id,m.date)&&!injs().some(x=>x.pid===id&&x.date<=m.date&&injRet(x)>m.date),R=(IGC.rows[m.season]||{r:{}}).r,G=igGoals(m).filter(g=>g.id&&here(g.id));
+const pressWho=m=>(m.pre?preWho(m):postWho(m))[0]||'';
+function postWho(m){const c=pressCtx(m),O=[],bad=c.o==='D'||c.cl==='L'||c.cl==='F',here=id=>P(id)&&igHere(id,m.date)&&!injs().some(x=>x.pid===id&&x.date<=m.date&&injRet(x)>m.date),R=(IGC.rows[m.season]||{r:{}}).r,G=igGoals(m).filter(g=>g.id&&here(g.id));
  if(G[0]&&G[0].n>=3)O.push('hat|'+G[0].id);else if(G[0]&&!bad)O.push('fez|'+G[0].id);
  const gk=Object.values(R).filter(r=>(P(r.pid)||{}).pos==='GOL'&&here(r.pid)).sort((a,b)=>b.j-a.j)[0];
  if(!num(m.ga)&&gk)O.push('zero|'+gk.pid);
@@ -4275,7 +4281,9 @@ function pressWho(m){if(m.pre)return preWho(m)[0]||'';const c=pressCtx(m),O=[],b
  const top=Object.entries(n).filter(([id,q])=>q>=4&&here(id)).sort((a,b)=>b[1]-a[1])[0];if(top&&!O.some(x=>x.endsWith('|'+top[0])))O.push('art|'+top[0]);
  if(bad&&G[0]&&!O.length)O.push('fez|'+G[0].id);
  const cap=Object.values(R).filter(r=>here(r.pid)&&(P(r.pid)||{}).pos!=='GOL').sort((a,b)=>b.j-a.j)[0];if(!O.length&&cap)O.push('voz|'+cap.pid);if(!O.length&&gk)O.push('voz|'+gk.pid);
- return O[0]||''}
+ /* os outros da lista só entram em "Outro jogador" */
+ const add=id=>{if(id&&!O.some(x=>x.endsWith('|'+id)))O.push('voz|'+id)};for(const r of Object.values(R).filter(r=>here(r.pid)&&(P(r.pid)||{}).pos!=='GOL').sort((a,b)=>b.j-a.j).slice(0,3))add(r.pid);if(gk)add(gk.pid);
+ return O}
 /* Falas do jogador: situação → [resultado ruim, resultado bom] → [fala, frase da manchete] */
 const PPX={
 hat:x=>[[['Queria trocar esses gols por um resultado melhor. A bola vai para casa, a alegria não.','Trocava esses gols por um resultado melhor'],['Eu devia estar feliz e não estou. Amanhã talvez a ficha caia.','Eu devia estar feliz e não estou'],['Vou levar, mas hoje ela não vai para a estante. Fica no porta-malas até a gente ganhar.','Hoje a bola não vai para a estante']],
@@ -4290,6 +4298,476 @@ art:x=>[[[`Gol é bom quando o time ganha. ${x.mg?'Marquei hoje e mesmo assim sa
  [['Tenho um número na cabeça e não vou contar. Se eu falar, vocês me cobram.','Tenho um número e não vou contar'],[`Quero mais. O professor ${x.pro} pega no meu pé todo dia e eu gosto.`,'O professor pega no meu pé e eu gosto'],['Atacante que diz que não conta gol está mentindo. Eu conto, sim, e quero mais.','Atacante que diz que não conta está mentindo'],['Minha meta é fazer no próximo. Quando penso muito longe, a bola não entra.','Minha meta é fazer no próximo']]],
 voz:x=>[[['Quieto. Ninguém apontou o dedo para ninguém, e isso já vale para amanhã.','Ninguém apontou o dedo para ninguém'],[`Não coloquem essa na conta do professor ${x.pro}. Quem entrou em campo fomos nós.`,'Quem entrou em campo fomos nós'],['Está todo mundo de cabeça baixa, e hoje pode. Amanhã não pode mais.','Hoje pode, amanhã não pode mais'],['Teve cobrança entre a gente, e foi boa. Prefiro assim do que silêncio.','Teve cobrança, prefiro assim do que silêncio']],
  [['A gente briga muito no treino. Depois almoça junto como se nada tivesse acontecido.','A gente briga no treino e almoça junto'],['Quem está no banco torce de verdade. Já joguei em lugar que não era assim.','Quem está no banco torce de verdade'],['É um grupo chato, no bom sentido. Ninguém deixa ninguém relaxar.','É um grupo chato, no bom sentido'],['Não tem estrela, tem uns três que acham que são. A gente brinca com eles todo dia.','Não tem estrela aqui']]]};
+/* ---------- Mais tons e mais falas da coletiva ----------
+   Cada fala é um texto só. O trecho entre *asteriscos* vira a manchete; sem asteriscos, vale a primeira frase.
+   PXQ é de uma pergunta só. PXG serve a um grupo de perguntas (PXK) e fica gravado como tom+'g'+número.
+   Fala nova entra sempre no FIM da lista do tom: a posição é o que fica salvo na carreira. */
+const prA=s=>s.replace(/^a /,'à ').replace(/^o /,'ao '),prD=s=>s.replace(/^a /,'da '),prH=t=>{const h=(t.match(/\*(.+?)\*/)||[])[1],r=t.replace(/\*/g,'');return h?[r,h[0].toUpperCase()+h.slice(1)]:[r,prOwn(r)]};
+const PXK={vit:'W',ser:'W',gol1:'W',cla:'W',der:'L',seq:'L',gol0:'L',eli:'L',vice:'L',emp:'E',pcl:'P',prv:'P',pfr:'P',pvo:'P',pes:'P',pin:'P',pco:'P',pli:'P',pba:'P',pbo:'P',pma:'P',pge:'P'};
+const PXG={
+W:x=>({
+ a:['Vamos com calma. *Ganhar hoje não resolve o próximo*, só deixa a semana mais leve.','Eu gosto de vitória e gosto de silêncio depois dela. *Amanhã cedo tem treino*.'],
+ e:['A gente soube em que momento correr e em que momento esperar. *O jogo se ganha na escolha da hora*.','Eles tiveram os minutos deles. *O time não se partiu no meio*, e para mim a diferença foi essa.'],
+ s:['Eu escolhi esse time e vou defender essa escolha. *Hoje ela me defendeu também*.','Quando dá certo, todo mundo aparece na foto. *Quando der errado, me procurem do mesmo jeito*.'],
+ c:['Ganhamos e eu já anotei cinco coisas para corrigir. *Vitória não apaga erro*.','Não quero ninguém achando que chegou. *A gente ainda não chegou a lugar nenhum*.'],
+ b:['Só peço que ninguém me jogue água. *Essa é a única camisa social que eu trouxe*.','Eu ia fazer uma preleção bonita no intervalo. *Esqueci metade e deu certo assim mesmo*.'],
+ r:['Teve gente que já tinha a crítica escrita. *Vai ter que apagar o texto*.','Eu ouvi muita certeza sobre esse time antes do jogo. *Certeza dos outros não joga*.'],
+ g:[`Quero agradecer ${prA(x.fan)}. *Tem hora que a perna só vai porque alguém empurrou*.`,'Agradeço a quem não aparece: roupeiro, massagista, cozinheira, o pessoal do gramado. *Essa vitória tem muito dono*.','Obrigado aos jogadores, de verdade. *Eles correram por uma ideia que era minha*.'],
+ n:['Foi um bom jogo, a noite está agradável e o ônibus está esperando. *Próxima pergunta*.','Isso eu prefiro guardar para o grupo. *O que é do vestiário fica no vestiário*.','Você me pergunta uma coisa e eu respondo outra: *o gramado estava muito bom*.'],
+ l:['Eu queria que vocês vissem a semana desses jogadores. *Eles merecem mais elogio do que recebem*.',`${x.gs?x.gs+' ':''}Mas o que me encanta é *ver o time inteiro correndo pelo companheiro*.`,'Quem entrou do banco mudou o ritmo do treino a semana toda. *Elogio hoje é para quem quase não joga*.'],
+ t:['Eu disse para eles que dava, e agora eles sabem que dá. *Esse grupo não conhece o próprio limite*.','Guardem essa sensação e corram atrás dela de novo. *Quem prova quer mais*.','Falei no vestiário: *olhem para o lado, porque com esse grupo dá para ir longe*.'],
+ f:['*Prometo uma coisa só: esse time não vai se acomodar*.','A torcida pode contar com a mesma entrega na próxima. *Isso eu prometo e cumpro*.','Prometo que na próxima a gente vai errar menos. *Ganhar eu não prometo, trabalhar eu prometo*.'],
+ z:['Eu penso grande, sempre pensei. *Quero esse clube disputando tudo o que tiver para disputar*.','Tem noite que faz a gente imaginar coisa boa. *Hoje eu vou me deixar sonhar*.','Sonhar não ganha jogo, mas tira a gente da cama. *Eu quero muito mais do que isso*.'],
+ j:['Hoje pode sorrir, pode cantar, pode pedir a música alta no ônibus. *Vitória é para ser comemorada*.','*Eu gritei, pulei e quase perdi o sapato na beira do campo*. Estou feliz, não vou disfarçar.','Que noite boa! *Eu trabalho a semana inteira por esse apito final*.'],
+ u:['Quando o juiz apitou eu fiquei parado olhando para eles. *Me deu um nó na garganta*.','Tem jogador ali que passou por muita coisa calado. *Ver esse abraço no fim vale mais que a tabela*.','*Eu não sou de chorar, mas hoje chegou perto*.'],
+ v:['Ninguém sabe o que a gente ouve durante a semana. *Eu precisava dessa vitória para respirar*.','Vou falar uma coisa que estava presa: *esse grupo apanhou calado e respondeu jogando*.','A gente acorda cedo, dorme tarde e escuta que não trabalha. *Hoje eu durmo sem dever nada a ninguém*.'],
+ p:['*Avisem quem vem pela frente que a gente está gostando de ganhar*.',`Mandem um abraço para quem apostou ${x.c.riv?'no outro lado do clássico':'contra a gente'}. *Espero que não tenha sido muito dinheiro*.`,'Dizem que contra nós é jogo tranquilo. *Podem continuar dizendo*.'],
+ x:['Jogamos melhor e ganhamos. *É isso*.','Foi merecido. *Não precisa enfeitar*.','Gostei. *Quero de novo na próxima*.'],
+ i:['Que surpresa, né? *O time que treina ganhou o jogo*.','Imagino que agora eu tenha virado gênio. *Me avisem quando eu voltar a ser burro*.','Hoje ninguém pediu a minha substituição. *Devo estar ficando velho*.']}),
+L:x=>({
+ a:['Eu entendo a raiva e não vou alimentar a raiva. *Cabeça quente não corrige passe*.','A dor de hoje é real. *Decisão boa ninguém toma na noite da derrota*.'],
+ e:['Perdemos o meio do campo e, sem o meio, o resto do time ficou longe. *O jogo se perdeu ali*.','Quando a gente tinha a bola, faltava gente na frente. Quando perdia, faltava gente atrás. *O time jogou esticado demais*.'],
+ s:['Podem escrever o meu nome na derrota. *Eu assino essa*.','O jogador executa o que o treinador passa. *Hoje eu passei errado*.'],
+ c:['Todo mundo aqui sabe jogar. *Hoje faltou vontade de sofrer*.','Não quero ouvir pedido de desculpa no vestiário. *Quero ver a resposta no treino*.'],
+ b:['Me perguntaram se eu queria água ou café. *Pedi um jogo novo*.','*Se alguém tiver uma máquina do tempo, eu volto só até o hino*.'],
+ r:['Tem quem estivesse esperando essa noite há semanas. *Aproveitem, porque ela não vai se repetir tão cedo*.','Quando a gente ganha, a pergunta tem uma linha. *Hoje vocês trouxeram um parágrafo*.'],
+ g:[`Mesmo assim eu agradeço ${prA(x.fan)}. *Apoiar na vitória é fácil, hoje foi difícil*.`,'Obrigado a quem ficou até o fim. *A gente viu quem ficou*.','Agradeço aos jogadores que pediram a bola quando estava feio. *Isso eu não esqueço*.'],
+ n:['Prefiro não responder agora. *De cabeça quente eu falo demais*.','Essa eu vou deixar passar. *Amanhã eu respondo com a cabeça no lugar*.','Hoje eu respondo pouco, me desculpem. *O que tenho para dizer eu digo primeiro ao grupo*.'],
+ l:[`Tenho que dar mérito. *${x.T} jogou melhor do que a gente hoje*.`,'Perdemos, mas teve jogador meu que saiu de campo sem perna. *Desse eu tenho orgulho*.','Vou elogiar o meu grupo numa derrota, sim. *Ninguém se escondeu na hora ruim*.'],
+ t:['A gente já levantou de tombo pior. *Cabeça erguida, que tem jogo*.','Falei para eles que essa dor serve para alguma coisa. *Time forte se forma em noite assim*.','Quem acredita nesse grupo não vai parar hoje. *Eu não parei*.'],
+ f:['Prometo que vocês vão ver outro time na próxima. *Podem voltar aqui e me cobrar*.','A torcida merece uma resposta. *Ela vai ter essa resposta em campo*.','Prometo não inventar desculpa. *E prometo que esse erro não se repete*.'],
+ z:['Uma noite dessas não diminui o que eu quero para esse clube. *Continuo pensando grande*.','Ainda dá para fazer coisa bonita com esse time. *Eu não larguei o sonho no gramado*.','Sonho não acaba em derrota. *Acaba quando a gente para de tentar*.'],
+ w:['Dói. *Não tem jeito bonito de dizer isso*.','Fico triste por eles, porque eu vi o quanto treinaram. *Merecíamos uma noite melhor*.','A volta para casa hoje vai ser longa. *Vou ver esse jogo no teto do quarto*.'],
+ u:['Entrei no vestiário e vi homem feito chorando. *Isso mexe com qualquer treinador*.','Desculpem a voz. *Eu gosto demais desse grupo para falar disso friamente*.','Teve criança na arquibancada chorando com a nossa camisa. *Aquilo me acertou em cheio*.'],
+ v:['Estou cansado de perder do mesmo jeito. *Pronto, falei*.','Vocês acham que eu não sinto? *Eu carrego cada derrota para dentro de casa*.','Hoje eu queria sumir. *Mas quem senta nessa cadeira tem que aparecer na hora ruim*.'],
+ k:[`Peço desculpa ${prA(x.fan)}. *Ninguém paga ingresso para ver isso*.`,'Quero pedir desculpa aos jogadores também. *Eu podia ter ajudado mais*.','*Desculpa não muda placar, mas hoje ela é o mínimo que eu devo*.'],
+ p:[`Parabéns ${prA(x.O)}. *A gente se encontra de novo*.`,'Comemorem bastante. *O futebol gosta de devolver*.','Vi gente do outro lado rindo para o nosso banco. *Eu guardo rosto com facilidade*.'],
+ x:['Jogamos mal e perdemos. *Não tem segredo*.','Faltou futebol. *O resto é enrolação*.','Foi ruim. *Eu vi o mesmo jogo que vocês*.'],
+ i:['*Fora o resultado, o placar e o jogo, foi uma noite maravilhosa*.','Hoje eu tenho duzentos auxiliares nesta sala. *Pena que nenhum me ligou antes*.','Descobri que perder é ótimo para a audiência. *Nunca vi essa sala tão cheia*.']}),
+E:x=>({
+ a:['Não vou dormir pensando que o mundo acabou nem que está tudo certo. *Foi um empate*.'],
+ e:['Os dois times se respeitaram demais. *Faltou um passe corajoso no último terço*.'],
+ s:['Eu tinha o jogo na mão para mexer e esperei. *O empate passa pela minha espera*.'],
+ c:['Jogador meu não pode sair de campo aliviado com empate. *Quero cara de quem perdeu ponto*.'],
+ b:['Fiquei tão no meio do caminho que *não sei se peço salada ou sobremesa*.'],
+ r:['Se tivéssemos perdido, vocês diriam que faltou segurar. *Seguramos, e agora faltou atacar*.'],
+ g:['Agradeço ao time pela entrega até o fim. *Ninguém largou o jogo*.',`Obrigado ${prA(x.fan)}, que empurrou mesmo com o jogo amarrado. *A gente ouviu*.`],
+ n:['Tem coisa que eu vi e não vou contar. *Deixa eu conversar com o grupo primeiro*.','Empate já é um meio-termo. *Minha resposta também vai ser*.','Podemos falar do próximo? *Desse aqui o placar já falou*.'],
+ l:['O time não perdeu a organização em nenhum momento. *Tem mérito nisso, e eu vou elogiar*.',`${x.T} marcou muito bem. *Quando o outro lado é bom, eu reconheço*.`],
+ t:['Faltou pouco. *Quando esse pouco vier, ninguém segura*.','Falei para levantarem a cabeça. *Quem não desiste do jogo não desiste da temporada*.'],
+ f:['Prometo mais coragem na próxima. *Vamos buscar o segundo gol, custe o que custar*.','Ponto que ficou pelo caminho a gente vai buscar. *Prometo ir atrás dele*.'],
+ z:['Eu sonho com um time que não aceita empate. *Estamos a caminho dele*.','Quero mais do que isso para esse clube. *Empate não cabe no tamanho do meu sonho*.'],
+ w:['Fica um vazio. *Dava para ter saído daqui sorrindo*.','É ruim entrar no vestiário sem saber o que sentir. *Hoje todo mundo entrou calado*.','Lamento pelos jogadores. *Eles correram para ganhar*.'],
+ u:['No fim eles caíram no chão de cansaço, todos. *Ali eu me emocionei, com empate e tudo*.','Eu vivo tanto esses noventa minutos que *saio daqui sem forças para ficar bravo*.'],
+ v:['Vou desabafar: *não aguento mais jogo que a gente podia ganhar e não ganha*.','Me irrita sair daqui explicando empate. *Eu queria estar falando de vitória*.'],
+ p:[`Se ${x.O} gostou do empate, *isso diz muito sobre o nosso time*.`,'Eles comemoraram um ponto contra nós. *Obrigado pelo elogio*.'],
+ x:['Dava para ganhar. *Não ganhamos*.','Jogo igual, placar igual. *Justo*.','Um ponto. *Queria três e não joguei para três*.'].slice(0,x.pg?3:2),
+ i:['Emocionante, não? *Quase acordei no segundo tempo*.','Os dois treinadores vão dizer que mereciam ganhar. *Eu também, lógico*.','*Agradamos a todos: ninguém saiu feliz*.']}),
+P:x=>({
+ a:['O trabalho da semana está feito. *Agora é dormir bem e jogar*.','Ansiedade todo mundo tem, eu também. *A gente só não pode deixar ela escalar o time*.'],
+ e:['Vai ganhar quem errar menos na saída de bola. *A gente gastou a semana nisso*.','Tenho um time para começar e outro para terminar. *Jogo se prepara para noventa minutos*.'],
+ s:['Se der errado, venham falar comigo. *Os jogadores vão entrar em campo sem esse peso*.','O plano é meu e eu gosto dele. *Vou até o fim com o que treinei*.'],
+ c:['Quero onze jogadores com raiva de perder. *Se tiver dez, eu troco um*.','Quem precisar de motivação para esse jogo *está na profissão errada*.'],
+ b:['A estratégia é secreta. *Tão secreta que ainda falta contar para o meu auxiliar*.','*Fiz a prancheta à noite e de manhã não entendi a minha letra*.'],
+ r:['Já li por aí como o jogo vai terminar. *Vou jogar assim mesmo, se não se importam*.','Falam muito do que nos falta. *Eu prefiro falar do que a gente tem*.'],
+ g:['Agradeço ao grupo pela semana. *Treinaram como se o jogo fosse hoje*.',`Já quero agradecer ${prA(x.fan)}. *Sei que muita gente vai fazer sacrifício para acompanhar*.`,'Obrigado a quem prepara tudo antes de a gente chegar. *Quando a bola rola, metade do trabalho já foi feita*.'],
+ n:['Boa pergunta. *Me faça de novo depois do jogo*.','Eu poderia responder, mas *o treinador deles também assiste televisão*.','Sobre isso eu não falo. *Sobre o almoço do hotel eu falo o tempo que quiserem*.'],
+ l:[`${x.T} tem jogador para decidir de qualquer lugar. *Eu gosto de enfrentar time bom*.`,'Eu treino um grupo que pede para ficar mais tempo no campo. *Tenho sorte de estar com eles*.','O trabalho do outro lado é muito bom. *Elogiar não é ter medo*.'],
+ t:['*Falei para eles: entrem sabendo quem vocês são*.','Tem jogo que a gente lembra a vida toda. *Pedi para jogarem como se fosse esse*.','Ninguém corre por esse grupo como ele mesmo. *Confio neles de olhos fechados*.'],
+ f:['Prometo um time que vai olhar no olho do adversário. *De medo a gente não vai perder*.','Resultado eu não prometo. *Prometo que ninguém vai andar em campo*.','A torcida vai reconhecer o time dela. *Essa promessa eu faço tranquilo*.'],
+ z:['Se eu não acreditasse que dá, ficava em casa. *Eu entro para ganhar e já imagino a festa*.','Eu sonho com noite assim desde que comecei. *Agora quero um final bonito*.','Quero que esse jogo seja o começo de uma coisa grande. *Podem me chamar de sonhador*.'],
+ u:['Vou confessar que ainda me arrepio no túnel. *O dia em que não arrepiar, eu paro*.','Olhei para o grupo no último treino e fiquei quieto. *Deu orgulho antes de a bola rolar*.','Essa camisa mexe comigo. *Eu penso em quem está em casa com o rádio ligado*.'],
+ v:['Foi uma semana pesada, vou ser sincero. *A melhor parte dela vai ser o apito inicial*.','Eu durmo pouco antes de jogo assim. *Gosto do que faço, mas custa caro*.','Cansa ouvir que esse time não aguenta. *Eles também leem o que vocês escrevem*.'],
+ p:[`Espero que ${x.O} venha com tudo. *Depois não quero ouvir desculpa*.`,'Soube que estão tranquilos do lado de lá. *Vamos ver quanto tempo dura*.','*Se eles quiserem a bola, vão ter que pedir por favor*.'],
+ x:['Vamos para ganhar. *Só isso*.','Estamos prontos. *O resto é conversa*.','É jogo difícil. *E daí?*'],
+ i:['Pelo que eu li, a gente nem precisava aparecer. *Mandava o placar por mensagem e pronto*.','*Vocês já sabem o resultado, eu sou o último a descobrir*.','*Tenho uma arma secreta: vou colocar onze jogadores em campo*.']})};
+const PXQ={
+tit:x=>({
+ g:[`Essa taça é ${prD(x.fan)}. *Obrigado por não largarem a gente*.`,'Obrigado a cada jogador, a cada funcionário. *Ninguém ganha título sozinho, e eu menos ainda*.'],
+ l:['Esses jogadores acreditaram antes de todo mundo, inclusive de mim em alguns dias. *Eles são campeões de verdade*.','Olhem para quem jogou pouco e treinou muito. *Esse título tem a cara deles*.'],
+ t:['Eu disse a eles: *nunca mais deixem ninguém dizer que vocês não podem*.','Falei que campeão acorda no dia seguinte e continua. *Isso aqui é só o primeiro degrau*.'],
+ f:['Prometo que a gente vai defender essa taça até a última gota. *Ninguém tira daqui sem suar*.','A promessa era brigar até o fim. *Brigamos, e agora prometo querer mais*.'],
+ z:['Eu imaginei essa noite tantas vezes que *parece que já tinha vivido*.','Quero outra. *Já sonhei com a próxima no caminho para cá*.'],
+ j:['É campeão! *Hoje não me peçam análise tática*.','Vou cantar, vou abraçar todo mundo e *vou dormir com a medalha no pescoço*.','Que noite, meus amigos! *Podem fechar a cidade*.'],
+ u:['Eu não consigo falar direito. *Passou um filme inteiro na minha cabeça*.','Quando levantaram a taça, eu procurei um canto e chorei. *Chorei mesmo*.','Tem dia que explica por que a gente aguenta os outros. *Hoje é esse dia*.'],
+ v:['Foi difícil demais, e quase ninguém viu. *Agora eu posso soltar o ar*.','Teve noite em que eu duvidei de mim. *Essa taça responde para aquele sujeito*.'],
+ p:['Alguém quer me perguntar de novo se esse time tem tamanho? *A taça está ali, pode medir*.','*Para quem torceu contra: amanhã tem reprise*.'],
+ x:['Somos campeões. *Não tem mais nada para explicar*.','Fomos os melhores. *A taça diz isso*.'],
+ n:['*Desculpem, não ouvi a pergunta, estão cantando lá atrás*.','Pergunta de tática hoje não. *Me passem um copo*.'],
+ i:['Foi sorte. *Sorte em todos os jogos, incrível*.','Estou esperando a pergunta sobre crise. *Ninguém? Que pena*.']}),
+pesa:x=>({
+ g:['Agradeço a quem não largou o time depois daquela noite. *Isso ajudou a gente a levantar*.'],
+ n:['Esse assunto a gente já fechou. *Vamos falar de quem vem pela frente*.'],
+ l:['Me impressiona a força desse grupo. *Treinaram no dia seguinte como se nada tivesse acontecido*.'],
+ t:['Falei para eles usarem aquilo como combustível. *Quem caiu junto levanta junto*.'],
+ f:['Prometi ao grupo que aquela noite não ia definir a temporada. *Vou cumprir*.'],
+ z:['Aquela porta fechou, tem outras. *Ainda quero uma alegria grande nesta temporada*.'],
+ w:['Pesa. *Tem noite em que eu ainda jogo aquela partida*.','Dá tristeza quando vejo os outros jogando a fase seguinte. *Era para a gente estar lá*.'],
+ u:['Ainda me emociono quando lembro do vestiário naquele dia. *Ninguém queria ir embora*.'],
+ v:['Pesa em mim mais do que neles. *Eu ainda não me perdoei*.'],
+ k:[`Devo uma desculpa ${prA(x.fan)} por aquela noite. *Está dada*.`],
+ p:['Quem riu daquela eliminação pode ficar atento. *A temporada não acabou*.'],
+ x:['Pesa um pouco. *Treinar ajuda mais do que falar*.'],
+ i:['*Tinha esquecido, obrigado por lembrar com tanto carinho*.']}),
+les:x=>({
+ g:[`Obrigado ao departamento médico, que está cuidando bem de ${x.h}. *Eles trabalham em silêncio*.`],
+ n:['Isso é com o médico. *Eu só entendo de dor de cabeça*.'],
+ l:[`${x.h} faz falta em qualquer time. *É jogador que melhora quem está do lado*.`,'Quem está entrando treina muito bem. *Vocês vão se surpreender*.'],
+ t:['Um sai, dez correm por ele. *É assim que grupo fechado responde*.'],
+ f:['Prometo que ninguém vai jogar com dor para agradar treinador. *Primeiro a pessoa, depois o atleta*.'],
+ z:['Quero o time completo na hora que vale mais. *Já imagino essa volta*.'],
+ w:['É triste, porque o jogador sofre longe da gente. *Ninguém gosta de ver o companheiro na maca*.'],
+ u:[`Falei com ${x.h} e desliguei emocionado. *Só queria saber quando pode voltar*.`],
+ v:['Quando eu acerto o time, alguém se machuca. *Tem semana que dá vontade de gritar*.'],
+ p:['*Se estão animados com o desfalque, não conhecem o meu banco*.'],
+ x:['Faz falta. *Outro vai jogar*.'],
+ i:['O departamento médico já tem time para jogar o estadual. *Só falta treinador*.']}),
+inv:x=>({
+ g:['Agradeço à defesa, que ninguém entrevista. *Essa sequência começa lá atrás*.'],
+ n:['Conta, quem faz são vocês. *Eu nem sabia que eram tantos*.'],
+ l:['É um grupo que não gosta de perder nem no rachão. *Está aí a explicação*.'],
+ t:['Falei para eles que a sequência é deles e de mais ninguém. *Que briguem por ela*.'],
+ f:['Prometo que ninguém aqui vai jogar para proteger número. *Vamos continuar atacando*.'],
+ z:['Quero ver até onde isso vai. *Dá para sonhar com coisa grande*.'],
+ j:['Estou aproveitando cada dia. *É muito bom chegar ao treino e ver todo mundo rindo*.'],
+ u:['Lembro de como a gente estava antes disso. *Ver o grupo assim me emociona*.'],
+ v:['Ninguém falava da gente, e agora perguntam. *Que bom, porque deu um trabalho enorme*.'],
+ p:['Quem quiser acabar com a sequência, *a agenda dos próximos jogos é pública*.'],
+ x:['Sim, o momento é bom. *Amanhã pode mudar*.'],
+ i:[`Já são ${x.c.u}? *Pena que não dão taça por isso*.`]}),
+jej:x=>({
+ g:['Agradeço à diretoria e ao grupo pela confiança. *Vou devolver em resultado*.'],
+ n:['Pressão eu meço em pneu. *Vamos falar do jogo*.'],
+ l:['O grupo podia ter se dividido e não se dividiu. *Isso é caráter*.'],
+ t:['Uma vitória muda tudo, e ela está perto. *Ninguém aqui vai baixar a cabeça*.'],
+ f:['Prometo que vou sair dessa com esse grupo. *Não vou abandonar ninguém*.'],
+ z:['Até nessa fase eu continuo enxergando um time forte. *Quero estar aqui quando ele aparecer*.'],
+ w:['É triste trabalhar tanto e não ver o placar ajudar. *Mas a tristeza não entra em campo*.'],
+ u:['Outro dia um torcedor me abraçou no mercado e disse para eu aguentar. *Quase desabei ali*.'],
+ v:['Estou, e não é pouco. *Tem dia que eu fico no carro dez minutos antes de entrar em casa*.','É duro. *A gente vira o culpado até do tempo*.'],
+ k:[`Peço desculpa ${prA(x.fan)} pela fase. *Vocês não mereciam essa espera*.`],
+ p:['Já escolheram o meu substituto? *Mandem o nome, que eu passo o treino para ele*.'],
+ x:['Sim. *Futebol é vitória*.'],
+ i:['Pressão? *Eu achei que esse pessoal todo no portão era fã*.']}),
+cam:x=>x.ap>=.45?({
+ g:[`Esses pontos têm muito ${prD(x.fan)}. *Obrigado por empurrarem*.`],
+ n:['Não olhei a tabela hoje. *Quer dizer, olhei, mas não vou falar dela*.'],
+ l:['Eu elogio a regularidade. *Esse grupo aparece em campo toda semana*.'],
+ t:['Falei para eles não terem vergonha de olhar para cima. *Eles merecem estar onde estão*.'],
+ f:['Prometo brigar até a última rodada. *Se não der, vai ser por mérito de alguém*.'],
+ z:['Eu sonho, sim. *Já me peguei pensando na última rodada*.','Sonhar é de graça. *Então eu sonho alto*.'],
+ j:['Estou muito feliz com esses números. *Não vou pedir desculpa por sorrir*.'],
+ u:['Quando eu olho para esses pontos, lembro de cada treino na chuva. *Isso mexe comigo*.'],
+ v:['A gente rala, soma ponto e ainda escuta que é pouco. *Para mim é muito, e custou caro*.'],
+ p:['Quem está em volta da gente na tabela *que olhe para trás de vez em quando*.'],
+ x:['A meta é ganhar o próximo. *Depois o outro*.'],
+ i:['Pela conta de vocês a gente já caiu, já subiu e já foi campeão. *Que semana movimentada*.']})
+ :({
+ g:['Agradeço a quem continua indo ao estádio. *Com essa tabela, isso é amor*.'],
+ n:['Vocês têm a tabela aí na mão. *Eu tenho treino amanhã*.'],
+ l:['Mesmo ali embaixo, ninguém pediu para sair do time. *Tenho orgulho disso*.'],
+ t:['Falei para eles que ponto se busca um por um. *E nós vamos buscar*.'],
+ f:['Prometo lutar até a última rodada. *Esse time não vai se entregar*.'],
+ z:['Ainda quero terminar o ano olhando para cima. *Pode rir, eu acredito*.'],
+ w:['Me dói abrir a tabela e ver o clube ali. *Esse não é o nosso lugar*.'],
+ u:['Tem funcionário aqui que perde o sono por essa tabela. *Eu penso neles antes de cada jogo*.'],
+ v:['Estou cansado de fazer conta. *Queria só poder pensar em futebol*.'],
+ k:['Eu devo desculpa por esses pontos perdidos. *Agora devo também os que faltam ganhar*.'],
+ p:['*Quem já nos deu como caídos vai ter que nos enfrentar*.'],
+ x:['Preocupa. *A gente precisa ganhar*.'],
+ i:['Preocupação nenhuma. *Eu sempre tive essa olheira*.']}),
+tor:x=>({
+ g:['Obrigado. *Só isso, muito obrigado*.','Agradeço a quem pega ônibus, atravessa a cidade e chega antes da gente. *Vocês são a melhor parte disso aqui*.'],
+ n:['O recado eu dou pessoalmente. *Me encontrem na padaria*.'],
+ l:['Eu já trabalhei com barulho e nunca ouvi um assim. *Essa torcida joga*.'],
+ t:['Que acreditem até o último minuto. *Quando vocês acreditam, a gente corre mais*.'],
+ f:['Prometo um time que tenha a cara de vocês. *Suado e teimoso*.'],
+ z:['Que sonhem junto comigo. *Eu quero dar uma festa para essa gente*.'],
+ [x.c.o==='V'?'j':'w']:x.c.o==='V'?['Que façam a festa que eu não posso fazer aqui. *Cantem por mim*.']:['Eu também estou triste. *A gente vai para casa sentindo a mesma coisa*.'],
+ u:['Vi um senhor de cabeça branca cantando sozinho no fim. *Vou levar essa imagem comigo*.','Quando vocês cantam, eu esqueço que estou trabalhando. *Me emociona até hoje*.'],
+ v:['Que saibam que a gente sofre igual. *Ninguém aqui trata essa camisa como emprego*.'],
+ ...(x.c.o==='V'?{}:{k:['Me desculpem por hoje. *Vocês fizeram a parte de vocês*.']}),
+ p:['Que os vizinhos aguentem. *Essa torcida ainda vai fazer muito barulho*.'],
+ x:['Venham. *A gente precisa de vocês*.'],
+ i:['Li todas as cartas sobre a escalação. *As mais educadas eu até respondi*.']}),
+dis:x=>x.c.o==='V'?({
+ g:['Foi, e o agradecimento é para quem jogou. *Sem eles era só uma frase*.'],
+ n:['Eu falei isso? *Vocês guardam cada coisa*.'],
+ l:['Melhor do que eu esperava. *Os jogadores passaram da minha frase*.'],
+ t:['Foi, e que sirva de lição para eles: *quando a gente acredita, acontece*.'],
+ f:['Foi. *E a próxima eu já prometo também: a gente vai competir igual*.'],
+ z:['Falei pequeno. *Da próxima vez vou sonhar em voz alta*.'],
+ j:['Foi melhor! *Estou rindo desde o apito*.'],
+ u:['Quando saiu o apito eu lembrei dessa frase. *Arrepiou*.'],
+ v:['Vocês não sabem quanto me cobraram por essa frase. *Foi a semana mais longa do ano*.'],
+ p:['Anotaram? *Então deixem espaço para a próxima*.'],
+ x:['Foi. *Próxima*.'],
+ i:['Agora sou profeta. *Consultas às terças, com hora marcada*.']})
+ :({
+ g:['Agradeço por lembrarem. *Eu precisava ouvir de novo*.'],
+ n:['Frase de antes do jogo tem prazo de validade. *A minha venceu*.'],
+ l:['O jogador fez a parte dele. *A minha frase é que ficou maior do que o jogo*.'],
+ t:['Mantenho, porque eles precisam saber que eu acredito. *Não é um jogo que muda isso*.'],
+ f:['Mantenho e prometo de novo. *Teimoso eu sempre fui*.'],
+ z:['Continuo achando que dá. *O sonho não tinha data marcada*.'],
+ w:['Lembrei da frase no apito final. *Doeu mais por causa dela*.'],
+ u:['Eu falei com o coração. *Hoje ele está apertado*.'],
+ v:['Me dá raiva ter falado e não ter acontecido. *Estou bravo comigo*.'],
+ k:['Fiquei devendo. *Peço desculpa pela frase e pelo jogo*.'],
+ p:['Guardem essa gravação. *Vou precisar dela em breve*.'],
+ x:['Mantenho. *Não aconteceu hoje*.'],
+ i:[`Fui mal interpretado. *Principalmente pelos meus ${num(x.m.ga)?'zagueiros':'atacantes'}*.`]}),
+vice:x=>({
+ u:['*Vi os meninos olhando a outra festa e não achei palavra nenhuma*.'],
+ w:['Medalha de prata pesa mais do que parece. *Hoje ela pesou*.'],
+ z:['Eu vou voltar a uma final. *E vou voltar com esse grupo*.'],
+ l:['Orgulho, essa é a palavra. *Eles chegaram onde pouca gente chega*.']}),
+eli:x=>({
+ w:['Arrumar a mala dessa competição dói. *A gente queria muito ficar*.'],
+ u:['O silêncio do vestiário me pegou. *Tinha muito sonho ali dentro*.'],
+ k:['Peço desculpa a quem já tinha feito plano para a próxima fase. *Eu também tinha*.']}),
+seq:x=>({
+ v:['Eu olho para o teto de madrugada procurando a resposta. *Ainda não achei, mas não parei de procurar*.'],
+ f:['Prometo mexer no que precisar mexer. *Do jeito que está não fica*.'],
+ x:['Estamos jogando mal. *Temos que jogar melhor*.']}),
+gol0:x=>({
+ k:['Desculpa. *Um placar desses exige desculpa antes de explicação*.'],
+ x:['Não. *Não dá para explicar*.'],
+ w:['Foi humilhante, e eu uso essa palavra. *Doeu em todo mundo que veste essa camisa*.']}),
+cla:x=>({
+ z:['Até onde deixarem, e mais um pouco. *Eu já vejo a taça de longe*.'],
+ j:['Passamos! *Deixa eu aproveitar essa noite antes de olhar a próxima fase*.'],
+ p:['*Quem vier no próximo confronto que durma cedo*.']}),
+gol1:x=>({
+ j:['Foi uma delícia de assistir. *Paguei barato pelo melhor lugar do estádio*.'],
+ l:['Todos jogaram bem, todos. *Vai ser difícil escolher quem elogiar no almoço*.']}),
+ser:x=>({
+ z:[`São ${x.c.w} seguidas, e eu quero a próxima. *Deixa o torcedor sonhar, que eu sonho junto*.`],
+ n:['Que sequência? *Eu só vi o jogo de hoje*.']}),
+pcl:x=>({
+ u:['Clássico tem cheiro diferente. *Eu escuto a cidade pela janela e me arrepio*.'],
+ p:[`Pelo que ouvi, ${x.O} está com muita confiança. *Vamos ver se ela chega ao segundo tempo*.`],
+ v:['Em semana de clássico eu não como direito, não durmo direito. *E não trocaria por nada*.'],
+ n:['De clássico eu não falo na véspera. *Dá azar e dá manchete*.']}),
+prv:x=>({
+ w:['Aquela derrota ainda dói, não vou mentir. *Quero trocar essa lembrança por outra*.'],
+ p:['Eles comemoraram bastante naquele dia. *Eu assisti até o fim*.'],
+ x:['Tem. *Quem diz que não tem está mentindo*.']}),
+pvo:x=>({
+ t:['São noventa minutos para ficar na história desse ano. *Pedi para jogarem com o coração na mão e a cabeça no lugar*.'],
+ z:['Eu já imaginei essa classificação de todas as maneiras. *Aceito qualquer uma*.'],
+ x:[x.vo==='V'?'Dá. *Jogando sério, dá*.':x.vo==='D'?'Fazendo gol. *Não conheço outro jeito*.':'Quem fizer mais gols. *É simples e é difícil*.']}),
+pma:x=>({
+ v:['Está doendo ficar sem ganhar. *Eu preciso dessa vitória, e o grupo também*.'],
+ k:['Devo desculpa pela demora. *Quero pagar já nesse jogo*.'],
+ t:['Falei para eles que fase ruim acaba num jogo. *Pode ser esse*.']}),
+pes:x=>({
+ j:['Eu adoro estreia! *Parece primeiro dia de aula, com chuteira nova*.'],
+ z:['Quem estreia sonha com a final. *Eu não sou diferente*.']}),
+prn:x=>({
+ g:[`Sou grato por tudo o que ${x.r} ${x.foi?'fez aqui':'tem feito aqui'}. *Gratidão não sai no intervalo*.`],
+ n:['*Pergunta para o jogador, que ele fala melhor do que eu*.'],
+ l:[`${x.r} é um grande profissional. *Quem trabalhou junto sabe*.`],
+ t:[x.foi?'Pedi ao grupo para mostrar o que a gente virou desde então. *Que seja um belo reencontro*.':`Falei para ${x.r} jogar solto. *A torcida certa vai estar do nosso lado*.`],
+ f:[x.foi?'Prometo um abraço no fim. *Durante o jogo não prometo nada*.':'Prometo que ninguém vai usar isso como desculpa. *É só um jogo*.'],
+ u:[x.foi?'Vai ser estranho ver do outro lado quem dividiu tanta coisa com a gente. *Futebol faz isso*.':'Deve mexer por dentro voltar a encontrar gente que fez parte da vida. *Eu respeito esse sentimento*.'],
+ v:[x.foi?'Perder jogador bom sempre me incomoda. *Eu disfarço mal*.':'Me incomoda quando fazem disso um problema. *É um jogador trabalhando*.'],
+ p:[x.foi?`${x.r} sabe do que esse time é capaz. *Deve ter avisado os novos companheiros*.`:'Imagino que do lado de lá tenha saudade. *Problema deles*.'],
+ x:['É passado. *Bola para a frente*.'],
+ i:['Vou levar lenço para a beira do campo. *É muita emoção para um jogo só*.']}),
+ple:x=>({
+ g:['Agradeço a quem está fora e continua ajudando no vestiário. *Isso também ganha jogo*.'],
+ n:['Vocês querem a escalação disfarçada de pergunta. *Bonita tentativa*.'],
+ l:[`${x.h} faz muita falta, é jogador diferente. *E quem vai entrar também é bom*.`],
+ t:['Disse ao grupo para jogar por quem não pode jogar. *Eles entenderam na hora*.'],
+ f:['Prometo que ninguém vai notar buraco no time. *Trabalhamos para isso*.'],
+ z:['Quem entrar pode ganhar o jogo e a posição. *Muita história bonita começou assim*.'],
+ w:[`É uma pena não ter ${x.h}. *Jogo assim todo mundo quer jogar*.`],
+ u:[`${x.h} queria muito estar nesse jogo. *Me cortou o coração dizer que não dava*.`],
+ v:['Treino um time e escalo outro. *Tem semana que cansa*.'],
+ p:['*Se eles acham que ficou mais fácil, melhor para nós*.'],
+ x:['Joga outro. *Sem drama*.'],
+ i:['*Sem problema, vou jogar com dez e um cone*.']}),
+psc:x=>({
+ g:['Agradeço ao elenco por me complicar a vida. *Todos treinaram para jogar*.'],
+ n:['*Já dá, mas eu não quero*.','Vamos falar do tempo? *Dizem que não chove*.'],
+ l:['Está difícil escolher, porque a semana de treino foi excelente. *Ganhei uma dor de cabeça boa*.'],
+ t:['Quem começar joga por quem ficou no banco. *Foi o que eu pedi a eles*.'],
+ f:['Prometo que vai jogar quem merece. *Nome não me convence*.'],
+ z:['Tenho um time na cabeça que me deixa animado. *Quero muito ver isso em campo*.'],
+ u:['Dar a notícia para quem vai jogar é a melhor parte do trabalho. *Hoje teve abraço*.'],
+ v:['Deixar jogador bom fora me corrói. *Ninguém me ensinou a fazer isso sem sofrer*.'],
+ p:['Dá para adiantar o placar? *Não? Então a escalação também não*.'],
+ x:['Não. *Falo na hora do jogo*.'],
+ i:['*Claro, anotem aí: goleiro, defesa, meio e ataque*.']}),
+pto:x=>({
+ g:['Obrigado por virem com a gente até aqui. *Queremos devolver esse carinho em campo*.'],
+ n:['O recado vai ser dado com a bola. *Eu falo mal, eles jogam bem*.'],
+ l:['Não existe nada igual a essa torcida. *Adversário sente, e eu já vi sentir*.'],
+ t:['Venham, cantem, acreditem. *Esse jogo a gente joga com todo mundo junto*.'],
+ f:['Prometo que vocês vão sair com orgulho do time. *Pelo resultado eu luto*.'],
+ z:['Que imaginem uma noite linda. *Eu estou imaginando a mesma*.'],
+ u:['Quando o time sobe o túnel e escuta vocês, a perna treme. *A minha também*.'],
+ v:['Sei que vocês sofrem, e a gente sofre igual. *Vamos sofrer do mesmo lado*.'],
+ p:['*Façam tanto barulho que o outro time peça para baixar o volume*.'],
+ x:['Apoiem. *O resto é com a gente*.'],
+ i:['Podem trazer as escalações de vocês. *Eu tenho uma gaveta só para isso*.']})};
+/* Falas do jogador: situação → [resultado ruim, resultado bom] → tom → falas. Antes do jogo a situação já basta. PPB diz o tom das falas de PPX e PPN, na ordem delas. */
+const PPT=[['f','Focado',0],['m','Humilde',0],['x','Direto',0],['q','Confiante',1],['z','Sonhador',1],['h','Feliz',2],['g','Grato',2],['u','Emocionado',2],['d','Chateado',2],['k','Autocrítico',3],['c','Exigente',3],['p','Provocador',3],['b','Brincalhão',4]];
+const PPB={hat:['ddb','gmbh'],fez:['dmfk',['fmub','fgqb','hupu']],zero:['cmd','bmxf'],art:['dmc','bgqf'],voz:['xkdc','bgcb'],pex:'fgb',par:'qmf',pgk:'fbb',pvz:['qxc','chq']};
+const PPY={
+hat:[()=>({
+ x:['Fiz a minha parte. *Não bastou*.'],
+ k:['Fiz esses e perdi outros. *Um deles mudava o jogo*.'],
+ c:['Se tanto gol não ganha jogo, *tem alguma coisa para acertar entre a gente*.'],
+ u:['A torcida gritou o meu nome e eu não consegui sorrir. *Vou lembrar disso com um aperto*.'],
+ g:['Agradeço a quem me achou na área. *Queria retribuir com vitória*.'],
+ f:['Bola guardada, cabeça no próximo. *Não vou viver de um jogo*.']}),
+ x=>({
+ u:['Quando fiz o terceiro, pensei em quem me levava para o treino quando eu era criança. *Aí não segurei*.'],
+ q:['Vou, e já deixei espaço na prateleira. *Quero levar outra*.'],
+ z:['Sonhei com isso muitas vezes. *No sonho a bola era mais leve*.'],
+ p:['Vou, sim. *Se quiserem de volta, venham buscar*.'],
+ x:['Vou. *É minha*.'],
+ k:['Vou, mas perdi um gol que até agora não entendi. *Podiam ter sido mais*.'],
+ c:['Vou levar, e amanhã quero treinar finalização. *Dá para fazer melhor*.'],
+ f:['Hoje ela dorme comigo, amanhã volto a treinar. *O próximo jogo não sabe que eu fiz três*.']})],
+fez:[()=>({
+ x:['Gosto amargo. *Gol assim não se comemora*.'],
+ c:['Não dá para marcar e deixar o jogo ir embora desse jeito. *A gente tem que se cobrar mais*.'],
+ u:['Era um dia para eu guardar. *Agora não sei o que fazer com ele*.'],
+ g:['Obrigado a quem me deu o passe. *Merecia um resultado melhor também*.'],
+ q:['O gol mostra que a gente machuca qualquer um. *A vitória vem*.'],
+ b:['*Meu gol está lá no vídeo, só não assistam ao resto*.'],
+ z:['Quero fazer um gol que valha vitória. *Vou atrás dele no próximo*.']}),
+ x=>x.riv?({
+ z:['Eu sonhava com isso na escola, jogando com bola de meia. *Hoje foi com bola de verdade*.'],
+ g:['É diferente, e eu agradeço a quem confiou em mim para esse jogo. *Esse gol tem muita gente dentro*.'],
+ m:['É especial, mas qualquer um de nós podia ter feito. *O clássico é do grupo*.'],
+ q:['É para jogo assim que eu trabalho. *Jogo grande não me assusta*.'],
+ x:['É. *Muito*.'],
+ p:['O outro lado ficou bem quietinho. *Achei educado da parte deles*.'],
+ b:['É, porque amanhã eu não pago nada na padaria. *Clássico dá café de graça*.'],
+ c:['É bom, mas eu quero mais um no próximo clássico. *Um só é pouco*.'],
+ f:['Diferente é, mas vale os mesmos pontos. *Amanhã eu treino igual*.']})
+ :({
+ h:['Estou sorrindo até agora. *Fazer gol é a melhor coisa do mundo*.'],
+ g:['Agradeço aos companheiros, que me procuraram o jogo inteiro. *Sozinho eu não faço nada*.'],
+ q:['Eu sabia que ia ter a minha chance. *Quando ela vem, eu não tremo*.'],
+ u:['Passei um tempo ouvindo que não era para mim. *Esse gol me fez lembrar de onde eu vim*.'],
+ z:['Quero fazer história nesse clube. *Cada gol é um pedacinho*.'],
+ p:['O goleiro ainda deve estar procurando a bola. *Mandem um abraço*.'],
+ x:[x.mg>1?'Estou bem. *Quero continuar assim*.':'A bola veio e eu fiz. *É o meu trabalho*.'],
+ c:['Foi bom, só que eu perdi uma chance antes. *Tenho que matar na primeira*.'],
+ k:['Eu ainda erro muito passe. *Gol não esconde o que eu preciso melhorar*.'],
+ b:[x.mg>1?'Pode ser. *Só não me peçam para repetir no treino*.':'Se eu contar como foi, vou aumentar a história. *Daqui a um ano foi de bicicleta*.']})],
+zero:[()=>({
+ x:['Fechei o gol. *Faltou abrir o outro*.'],
+ q:['Se a gente continuar sem sofrer, uma hora ganha. *Eu garanto a minha parte*.'],
+ g:['A defesa trabalhou muito, e eu agradeço. *Eles me deram uma noite mais calma*.'],
+ b:['O segredo é gritar. *Pena que os atacantes não me escutam de lá*.'],
+ f:['Eu cuido do meu gol e já penso no próximo. *Repetir é o mais difícil*.'],
+ u:['Todo goleiro sonha em sair sem sofrer gol. *Queria que o abraço fosse mais apertado hoje*.']}),
+ ()=>({
+ h:['O segredo é gostar disso. *Eu saio de campo mais feliz do que atacante*.'],
+ g:['O segredo tem nome: o preparador de goleiros. *Tudo o que eu faço no jogo eu fiz com ele antes*.'],
+ q:['Trabalho e confiança. *Quando eu estou assim, a bola fica grande*.'],
+ z:['Quero passar muitos jogos assim. *Tem marca nesse clube que eu gostaria de alcançar*.'],
+ u:['A torcida cantou o meu nome depois de uma bola difícil. *Precisei respirar fundo*.'],
+ p:['O segredo é o atacante olhar para mim e pensar duas vezes. *Hoje pensaram bastante*.'],
+ c:['Não sofremos, mas teve bola solta na nossa área. *Isso a gente ainda vai acertar*.'],
+ k:['Saí mal em um cruzamento e ninguém percebeu. *Eu percebi*.']})],
+art:[()=>({
+ x:['Não. *Quero ganhar*.'],
+ k:['Fiz muitos, mas perdi os que faltavam. *Isso fica na minha conta*.'],
+ f:['Artilharia eu olho em dezembro. *Agora só quero ajudar o time a voltar*.'],
+ q:['Eu vou continuar marcando, disso eu tenho certeza. *E o time vai reagir junto*.'],
+ g:['Cada gol desses teve alguém me servindo. *Devo muito a eles, inclusive hoje*.'],
+ b:['Troco cinco gols por uma vitória. *Aceito parcelar*.'],
+ z:['Ainda quero terminar o ano com gols e com alegria. *As duas coisas juntas*.']}),
+ ()=>({
+ h:['Estou vivendo um momento lindo. *Nem quero saber de conta*.'],
+ m:['A bola chega bem em mim, por isso eu faço. *Artilheiro sem time não existe*.'],
+ z:['Quero ser lembrado aqui. *Gol é o jeito que eu tenho de ficar*.'],
+ u:['Quando criança eu contava os gols dos outros. *Hoje alguém conta os meus*.'],
+ p:['Minha meta é dar trabalho. *Pergunte aos zagueiros se estou conseguindo*.'],
+ x:['O próximo. *Sempre o próximo*.'],
+ c:['Mais do que eu tenho hoje. *Perco gol demais para estar satisfeito*.'],
+ k:['Preciso melhorar a perna ruim. *Com ela boa, a meta muda*.']})],
+voz:[()=>({
+ u:['Tem companheiro com olho vermelho lá dentro. *A gente se importa muito*.'],
+ g:['Agradeço a quem aplaudiu mesmo hoje. *O vestiário ouviu*.'],
+ q:['Machucado, mas inteiro. *Esse grupo vai responder*.'],
+ m:['Ninguém quer falar, estou falando porque sobrou para mim. *Todos sentem igual*.'],
+ z:['Triste, só que ninguém largou o que a gente quer nesse ano. *Ainda dá para virar*.'],
+ p:['Está ouvindo a festa do outro lado. *A gente não vai esquecer o barulho*.'],
+ f:['Já se fala do próximo jogo. *Foi o único assunto que ajudou*.'],
+ b:['Silencioso. *Até quem canta mal ficou quieto, e isso é grave*.']}),
+ ()=>({
+ h:['A gente ri muito. *É gostoso chegar para trabalhar aqui*.'],
+ q:['Ninguém entra em campo pensando em empatar. *Esse grupo acredita mesmo*.'],
+ z:['Todo mundo quer deixar o nome no clube. *Quando onze querem isso, anda*.'],
+ u:['Um dia um companheiro estava mal e o time inteiro foi à casa dele. *Ali eu entendi onde estava*.'],
+ m:['Não sei se é diferente. *A gente trabalha e se respeita, só isso*.'],
+ x:['Trabalho. *Muito*.'],
+ p:['Ele não gosta de perder nem par ou ímpar. *Azar de quem vem jogar com a gente*.'],
+ f:['A gente esquece a vitória rápido. *Amanhã já é o próximo jogo*.'],
+ k:['Cada um fala do próprio erro antes de falar do erro do outro. *Hoje eu já falei de dois meus*.']})],
+pex:()=>({
+ q:['Conheço cada canto daquele time. *Vou usar isso a nosso favor*.'],
+ u:['Vai passar muita coisa na cabeça no aquecimento. *Fui feliz lá, sou feliz aqui*.'],
+ x:['É mais um jogo. *Quero ganhar*.'],
+ p:['Eles sabem do que eu sou capaz. *Quem esqueceu vai lembrar*.'],
+ m:['Sou só mais um em campo. *Quem importa é o time*.'],
+ h:['Estou feliz de reencontrar tanta gente. *E mais feliz por estar deste lado*.'],
+ z:['Já imaginei esse jogo muitas vezes. *Em todas eu saio sorrindo*.'],
+ c:['Reencontro é bonito na foto. *Em campo eu quero o meu time mordendo*.']}),
+par:()=>({
+ h:['Tomara! *Estou jogando com um sorriso no rosto*.'],
+ g:['Se vier, é porque os companheiros me ajudaram. *Eles me acham até de olho fechado*.'],
+ u:['Quero fazer um e apontar para a arquibancada. *Tem gente minha lá*.'],
+ z:['Quero o gol que o torcedor conta para o filho. *Quem sabe é nesse*.'],
+ p:['O zagueiro deles que descanse bem. *Eu descansei*.'],
+ x:['Vai. *Estou trabalhando para isso*.'],
+ b:['Já ensaiei a comemoração. *Só falta combinar com a bola*.'],
+ c:['Tenho que fazer. *Quem não marca não pode reclamar de banco*.'],
+ k:['No último treino errei muito. *Fiquei depois da hora para corrigir*.']}),
+pgk:()=>({
+ q:['Espero trabalho, e eu gosto de trabalho. *Comigo ali não passa*.'],
+ m:['É um ataque forte. *Vou precisar muito da minha defesa*.'],
+ x:['Chute. *Eu defendo*.'],
+ z:['Quero uma defesa daquelas que passam na televisão a semana toda. *Já sei até a pose*.'],
+ u:['Goleiro fica sozinho com os pensamentos. *Nesses jogos eu canto baixinho para acalmar*.'],
+ g:['Os zagueiros treinaram muito para me proteger. *Agradeço antes, porque no jogo eu só grito*.'],
+ p:['Que chutem bastante. *Vão cansar a perna*.'],
+ c:['Não quero bola fácil na nossa área. *Já avisei a defesa inteira*.'],
+ h:['Vai ser bom de jogar. *Eu gosto quando a bola chega*.']}),
+pvz:x=>x.riv?({
+ u:['Quem é daqui cresce com esse jogo. *Eu vi a cidade parada e me arrepiei*.'],
+ z:['Todo mundo sonha com o gol do clássico. *Tem até zagueiro sonhando*.'],
+ f:['Celular desligado e cabeça no jogo. *Clássico se joga com a cabeça*.'],
+ g:['A torcida não para de mandar mensagem de apoio. *A gente quer retribuir*.'],
+ p:['Eles também devem estar nervosos. *Eu estaria, se fosse jogar contra a gente*.'],
+ m:['Com respeito. *Clássico já derrubou muito time que falou demais*.'],
+ x:['Quer ganhar. *Só isso*.'],
+ b:['Tem companheiro que não fala nem bom-dia. *Chegou a semana, muda o humor*.']})
+ :({
+ h:['Leve, rindo, com vontade. *Está bom de trabalhar aqui*.'],
+ f:['Concentrado. *Cada um já sabe o que tem que fazer*.'],
+ u:['*A gente fez uma roda no fim do treino e ninguém queria sair dela*.'],
+ z:['Sonhando alto e treinando forte. *Uma coisa puxa a outra*.'],
+ g:['Agradecido pelo apoio da semana. *A torcida faz a gente treinar melhor*.'],
+ m:['Pronto, mas com o pé no chão. *Ninguém ganhou nada ainda*.'],
+ p:['Doido para jogar. *Espero que o outro lado também esteja, senão perde a graça*.'],
+ k:['Atento, porque a gente sabe onde vem errando. *Eu mesmo tenho coisa para melhorar*.'],
+ b:['Bem, fora quem perdeu no videogame. *Esse está insuportável*.']})};
+/* Todas as falas possíveis de uma pergunta, por tom: [versão, fala, manchete] */
+function prMix(key,x,t){const q=PXQ[key]?PXQ[key](x):{},g=PXK[key]?PXG[PXK[key]](x):{},R={};
+ for(const[k]of PRT){const L=[...(t[k]||[]).map((v,i)=>[''+i,...v]),...(t[k]?[]:q[k]||[]).map((v,i)=>[''+i,...prH(v)]),...(g[k]||[]).map((v,i)=>['g'+i,...prH(v)])];if(L.length){L.b=(t[k]||[]).length||L.length;R[k]=L}}return R}
+/* Falas do jogador numa lista só: as primeiras são as de PPX/PPN, e pv é a posição. [fala, manchete, tom] */
+function plAll(V,tons,novas){const L=V.map((v,i)=>[...v,tons[i]||'x']);L.b=L.length;for(const[k]of PPT)for(const v of novas[k]||[])L.push([...prH(v),k]);return L}
+/* Sem fala escolhida, coletiva antiga fica na lista antiga; a nova sorteia entre todas */
+const plNow=(m,k,V,pv)=>{const n=prAll()[m.id]?V.b:V.length;return(pv==null?Math.floor(mcRnd(cur.id+m.id+'p'+k)*n):pv)%V.length};
 function pressPl(m,s,pv){if(m.pre)return prePl(m,s,pv);const[k,id]=String(s||'').split('|'),q=P(id);if(!q||!PPX[k])return null;const c=pressCtx(m),O=igOc(m.opp),pro=igPro(),bad=c.o!=='V'&&!['W','T'].includes(c.cl);
  let g=0;for(const x of c.H)for(const z of x.goals||[])if(z.who===id)g++;if(c.last){const r=((IGC.rows[m.season]||{r:{}}).r)[id];if(r)g=Math.max(g,r.G)}
  const mg=(m.goals||[]).filter(z=>z.who===id).length;
@@ -4298,8 +4776,8 @@ function pressPl(m,s,pv){if(m.pre)return prePl(m,s,pv);const[k,id]=String(s||'')
  :k==='zero'?'Jogo sem sofrer gol. Qual é o segredo?'
  :k==='art'?`Você já tem ${igPl(g,'gol')} na temporada. ${bad?c.l>=2?'Dá para pensar em artilharia com o time em queda?':'Dá para comemorar a marca depois de um resultado assim?':'Qual é a sua meta de gols?'}`
  :bad?'Como está o vestiário depois de hoje?':'O que esse grupo tem de diferente?';
- const V=PPX[k]({pro,mg,riv:c.riv,pg:RPH.includes(m.phase)})[bad?0:1],i=pv==null?Math.floor(mcRnd(cur.id+m.id+'p'+k)*V.length):pv,[r,h]=V[i%V.length];
- return{k,id,p:q,q:pg,r,h,g,i:i%V.length,n:V.length}}
+ const x={pro,mg,riv:c.riv,pg:RPH.includes(m.phase)},t=PPB[k][bad?0:1],V=plAll(PPX[k](x)[bad?0:1],Array.isArray(t)?t[c.riv?2:mg>1?1:0]:t,PPY[k][bad?0:1](x)),i=plNow(m,k,V,pv),[r,h,on]=V[i];
+ return{k,id,p:q,q:pg,r,h,g,i,V,on}}
 /* Resposta escrita à mão: a manchete usa a primeira frase, cortada numa palavra inteira se for longa */
 const prOwn=t=>{const f=(t.match(/^.*?[.!?…](?=\s|$)/s)||[t])[0].replace(/[.…]+$/,'').replace(/\s+/g,' ').trim();if(f.length<=64)return f;return f.slice(0,62).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…'};
 /* ---------- Próximo jogo e coletiva de antes do jogo ----------
@@ -4426,7 +4904,7 @@ pto:x=>({a:[['Que confie. A semana foi boa e o time está preparado.','A torcida
  b:[['Que cante alto, assim eu não escuto as sugestões de substituição.','Cantem alto, para eu não ouvir as sugestões'],['Que poupe a minha mãe. Ela não escalou ninguém.','Poupem a minha mãe']],
  r:[['Para quem apoia, obrigado. Para quem só torce contra, sinto informar que a gente vai jogar mesmo assim.','A gente vai jogar mesmo assim'],['Não acreditem em tudo o que leram essa semana. Quase nada saiu daqui.','Não acreditem em tudo o que leram']]})};
 /* Perguntas de antes do jogo. As da frente são sobre o adversário e o momento; "Outra pergunta" passa pelas demais. */
-function preQs(m){const c=preCtx(m),k=igPro(),O=igOc(m.opp),h=c.hurt[0]?c.hurt[0].name:'',l=c.last,r=c.foi||c.veio,f=IGC.K.fan,x={O,T:O[0].toUpperCase()+O.slice(1),na:igNa(m.comp),sc:c.vo||l?prSc(c.vo||l):'',vo:c.vo?outcome(c.vo):'',w:c.w,xn:c.x,h,H:h,r:r?r.name:'',foi:!!c.foi,fan:f?'a torcida '+(f.endsWith('o')&&!f.includes(' ')?f.slice(0,-1)+'a':f):'a torcida'},Q=[],go=(key,q)=>Q.push([key,0,q,PNX[key](x)]),p=a=>prPick(m,'q',a),am=/Amistoso|pré-temporada/i.test(m.comp),cont=/CONMEBOL|Champions|Europa|Conference|Mundial|Mundo/i.test(m.comp),lo=l&&outcome(l);
+function preQs(m){const c=preCtx(m),k=igPro(),O=igOc(m.opp),h=c.hurt[0]?c.hurt[0].name:'',l=c.last,r=c.foi||c.veio,f=IGC.K.fan,x={O,T:O[0].toUpperCase()+O.slice(1),na:igNa(m.comp),sc:c.vo||l?prSc(c.vo||l):'',vo:c.vo?outcome(c.vo):'',w:c.w,xn:c.x,h,H:h,r:r?r.name:'',foi:!!c.foi,fan:f?'a torcida '+(f.endsWith('o')&&!f.includes(' ')?f.slice(0,-1)+'a':f):'a torcida'},Q=[],go=(key,q)=>Q.push([key,0,q,prMix(key,x,PNX[key](x))]),p=a=>prPick(m,'q',a),am=/Amistoso|pré-temporada/i.test(m.comp),cont=/CONMEBOL|Champions|Europa|Conference|Mundial|Mundo/i.test(m.comp),lo=l&&outcome(l);
  if(c.vo)go('pvo',x.vo==='V'?`${k}, a ida foi ${x.sc} para vocês. Dá para segurar a vantagem contra ${O}?`:x.vo==='D'?`${k}, ${O} venceu a ida por ${x.sc}. Como virar esse confronto?`:`${k}, a ida terminou ${x.sc}. O que decide a vaga contra ${O}?`);
  if(c.riv)go('pcl',p([`${k}, é semana de clássico contra ${O}. O que muda na preparação?`,`Clássico contra ${O}, ${k}. Esse jogo tem outro peso?`]));
  if(!c.K.length&&!am)go('pes',`${k}, o time estreia ${x.na} contra ${O}. O que esperar?`);
@@ -4460,7 +4938,7 @@ pvz:x=>x.riv?[['Clássico a gente joga até no treino. Ninguém aqui aceita perd
  :[['O grupo está com fome. O treino foi tão forte que o professor teve que pedir calma.','O grupo está com fome'],[`A gente respeita ${x.O}, mas quer mandar no jogo.`,'A gente quer mandar no jogo'],['Todo mundo quer jogar, e quem fica fora reclama. Isso é sinal bom.','Todo mundo quer jogar, isso é sinal bom']]};
 function prePl(m,s,pv){const[k,id]=String(s||'').split('|'),q=P(id);if(!q||!PPN[k])return null;const c=preCtx(m),O=igOc(m.opp);let g=0;for(const x of c.H)for(const z of x.goals||[])if(z.who===id)g++;
  const pg=k==='pex'?`Você já jogou lá. Como é enfrentar ${O} agora?`:k==='par'?`${igPl(g,'gol')} na temporada. Vai ter mais contra ${O}?`:k==='pgk'?`O que você espera do ataque ${igDoc(m.opp)}?`:c.riv?'Como o elenco vive a semana do clássico?':'Como está o grupo para esse jogo?';
- const V=PPN[k]({O,g,riv:c.riv,pro:igPro()}),i=(pv==null?Math.floor(mcRnd(cur.id+m.id+'p'+k)*V.length):pv)%V.length,[r,h]=V[i];return{k,id,p:q,q:pg,r,h,g,i,n:V.length}}
+ const x={O,g,riv:c.riv,pro:igPro()},t=PPB[k],V=plAll(PPN[k](x),Array.isArray(t)?t[c.riv?1:0]:t,PPY[k](x)),i=plNow(m,k,V,pv),[r,h,on]=V[i];return{k,id,p:q,q:pg,r,h,g,i,V,on}}
 /* Depois do jogo, a imprensa lembra o que ele disse antes */
 const preSaid=m=>{const n=!m.pre&&m.nx&&prAll()[m.nx]&&prM(m.nx),f=n&&pressOf(n).f;return f?f.h:''};
 /* Cartão do Início: uma linha só. Tocar nele muda o jogo; a coletiva aparece ao lado quando o jogo é importante */
@@ -4480,44 +4958,59 @@ ${n&&!preBig(nxOf(n))?'<button class="btn s" id="nxP" style="width:100%;margin-b
   if(n)$('#nxX').onclick=()=>{drop();delete cur.next;view.pm='';save();close();render();toast('Próximo jogo tirado')}})}
 /* No topo da Coletiva: antes do próximo jogo ou depois do último */
 function preTabs(m,l){const n=nxGet(),b=n&&preBig(nxOf(n));return`<div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><button ${n&&!b?'data-act="askPress"':n?`data-prm="${n.id}" aria-pressed="${m.id===n.id}"${m.id===n.id?' class="on"':''}`:'data-act="nextMatch"'}>${n?(b?'Antes: ':'Pedir coletiva: ')+esc(n.opp):'Marcar próximo jogo'}</button><button ${l?`data-prm="${l.id}" aria-pressed="${m===l}"${m===l?' class="on"':''}`:'disabled'}>${l?'Depois: '+esc(l.opp):'Depois do jogo'}</button></div>`}
-/* Entre as versões de um tom, a que menos apareceu nas coletivas já respondidas: assim jogos parecidos não repetem a fala */
-function prNew(key,t,n){const u=Array(n).fill(0);for(const s of Object.values(prAll())){const v=((s||{}).a||{})[key];if(v&&v[0]===t&&v.length>1&&u[+v[1]]!==undefined)u[+v[1]]++}return t+u.indexOf(Math.min(...u))}
+/* Entre as versões de um tom, uma das que menos apareceram nas coletivas já respondidas: assim jogos parecidos não repetem a fala. As de PXG contam em todas as perguntas do grupo. */
+function prNew(m,key,t,L){const u=L.map(()=>0);for(const[id,s]of Object.entries(prAll()))for(const[k,v]of Object.entries((s||{}).a||{})){if(id===m.id&&k===key||v[0]!==t)continue;const g=v[1]==='g';if(g?PXK[k]===PXK[key]:k===key){const i=L.findIndex(x=>x[0]===v.slice(1));if(i>=0)u[i]++}}const n=Math.min(...u),B=L.filter((x,i)=>u[i]===n);return B[Math.floor(mcRnd(cur.id+m.id+key+t+'n')*B.length)]}
+/* Duas sugestões de tom, de sentimentos diferentes, que mudam de um jogo para o outro */
+function prSug(m,key,t){const r=k=>mcRnd(cur.id+m.id+key+k+'s'),S=[];for(const[k,n,s]of PRT.filter(x=>t[x[0]]).sort((a,b)=>r(a[0])-r(b[0])))if(S.length<2&&!S.some(x=>x[2]===s))S.push([k,n,s]);return S}
 /* Junta tudo. As duas perguntas ficam guardadas na primeira resposta, para não mudarem se depois entrar uma lesão ou outro jogo. */
 function pressOf(m){const s=prAll()[m.id]||{},Q=pressQs(m),B=Q.slice(1),d=[Q[0],B[B[0][0]==='dis'||B.length<3?0:Math.floor(mcRnd(cur.id+m.id+'q2')*2)]],S=(s.q||[]).map(k=>Q.find(q=>q[0]===k)).filter(Boolean),L=S.length===2?S:d,who=s.p&&P(s.p.split('|')[1])?s.p:pressWho(m),a=s.a||{},own=s.o||{};
  const k=igPro(),qs=L.map(([key,win,q,t],i)=>{const o={key,win,q,on:'',v:PRV[Math.floor(mcRnd(cur.id+m.id+'v'+i)*2)+i*2],r:'',h:'',n:0,t},w=String(a[key]||'');
-  if(w==='o'&&own[key])return{...o,on:'o',r:own[key],h:prOwn(own[key])};const T=t[w[0]];if(!T)return o;const j=w.length>1?+w[1]%T.length:Math.floor(mcRnd(cur.id+m.id+key+w)*T.length)%T.length;return{...o,on:w[0],r:T[j][0],h:T[j][1],n:T.length,j}});
- const jogo=x=>x.key!=='pto'&&x.key!=='tor'&&x.key!=='les'&&x.key!=='cam',H=x=>(m.pre?{a:`${k} pede calma`,s:`${k} chama a responsabilidade`,c:`${k} cobra o elenco`,e:jogo(x)?`${k} explica o plano`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} manda recado`}:{a:x.win?`${k} segura a empolgação`:`${k} pede calma`,s:jogo(x)?x.win?`${k} chama a responsabilidade`:`${k} assume a culpa`:'',c:x.win?`${k} quer mais`:`${k} cobra o elenco`,e:jogo(x)?`${k} explica ${x.win?'o bom momento':'o resultado'}`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} rebate as críticas`})[x.on]||k;
+  if(w==='o'&&own[key])return{...o,on:'o',r:own[key],h:prOwn(own[key])};const T=t[w[0]];if(!T)return o;const v=w.slice(1),j=v?Math.max(0,T.findIndex(y=>y[0]===v)):Math.floor(mcRnd(cur.id+m.id+key+w)*T.b)%T.b;return{...o,on:w[0],r:T[j][1],h:T[j][2],n:T.length,j}});
+ const HN={g:`${k} agradece`,n:`${k} desconversa`,l:`${k} faz elogios`,t:`${k} levanta o elenco`,f:`${k} faz promessa`,z:`${k} sonha alto`,j:`${k} comemora`,w:`${k} lamenta`,u:`${k} se emociona`,v:`${k} desabafa`,k:`${k} pede desculpa`,p:`${k} provoca`,x:`${k} vai direto ao ponto`,i:`${k} usa de ironia`};
+ const jogo=x=>x.key!=='pto'&&x.key!=='tor'&&x.key!=='les'&&x.key!=='cam',H=x=>(m.pre?{a:`${k} pede calma`,s:`${k} chama a responsabilidade`,c:`${k} cobra o elenco`,e:jogo(x)?`${k} explica o plano`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} manda recado`,...HN,l:x.key==='pto'?`${k} elogia a torcida`:`${k} faz elogios`}:{a:x.win?`${k} segura a empolgação`:`${k} pede calma`,s:jogo(x)?x.win?`${k} chama a responsabilidade`:`${k} assume a culpa`:'',c:x.win?`${k} quer mais`:`${k} cobra o elenco`,e:jogo(x)?`${k} explica ${x.win?'o bom momento':'o resultado'}`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} rebate as críticas`,...HN})[x.on]||k;
  const f=qs.find(x=>x.on);return{m,Q,qs,pl:who?pressPl(m,who,s.pv):null,who,ig:!!s.ig,done:qs.every(x=>x.on),any:!!f,head:f?`${H(f)}: “${f.h}”`:'',f}}
 const pressAll=()=>cur.matches.filter(m=>m.opp&&igOk(m.date)&&!/Amistoso|pré-temporada/i.test(m.comp||'')).sort(byDate),pressMs=()=>pressAll().filter(prBig);
 /* o Início chama quando o último jogo foi importante e ele ainda não falou */
 function pressPend(){const L=pressAll(),m=L[L.length-1];return m&&m.season===ctSid()&&!prAll()[m.id]&&prBig(m)?m:null}
 const pressWhy=m=>{const c=pressCtx(m),n=pressWho(m)?3:2,O=igDoc(m.opp);return`${n} perguntas sobre ${c.cl==='T'?'o título '+igDa(m.comp):c.cl==='L'?'a eliminação para '+igOc(m.opp):c.cl==='F'?'a final perdida':c.cl==='W'?'a classificação':c.o==='D'?'a derrota para '+igOc(m.opp):c.o==='E'?'o empate com '+igOc(m.opp):'a vitória contra '+igOc(m.opp)}`};
 V.press=()=>{const L=pressMs(),l=L[L.length-1],nx0=nxGet(),nx=nx0&&preBig(nxOf(nx0))?nx0:null;if(!l&&!nx)return`<h1>Coletiva</h1><div class="empty">A imprensa vem nos jogos importantes: clássico, gigante do país, mata-mata decisivo, reta final da liga, título ou eliminação.<br><br>${nx0?`O próximo jogo, contra ${esc(igOc(nx0.opp))}, não tem coletiva marcada.<br><br><button class="btn p" data-act="askPress">Pedir coletiva</button>`:'<button class="btn p" data-act="nextMatch">Marcar o próximo jogo</button>'}</div>`;
- const m=prM(view.pm)||(nx&&!(l&&pressPend()===l)?nxOf(nx):l),c=pressOf(m),fo=m.venue==='fora',bub=(v,t)=>`<div class="cvq"><span class="hi">${PRI}</span><div><small>Repórter de ${v}</small><p>${esc(t)}</p></div></div>`;
- const O=L.filter(x=>x!==m&&(x.season===ctSid()&&L.indexOf(x)>=L.length-10||prAll()[x.id])).reverse().slice(0,view.pmore?999:8),par=m.pre?nxLink(m.id):m.nx&&(prAll()[m.nx]||{}).pre&&prM(m.nx),W=m.pre?preWho(m):[];
+ const m=prM(view.pm)||(nx&&!(l&&pressPend()===l)?nxOf(nx):l),c=pressOf(m),fo=m.venue==='fora',bub=(v,t,b='')=>`<div class="cvq"><span class="hi">${PRI}</span><div><small>Repórter de ${v}</small><p>${esc(t)}</p>${b}</div></div>`,ton=(T,k)=>(T.find(x=>x[0]===k)||['','Do meu jeito'])[1];
+ const O=L.filter(x=>x!==m&&(x.season===ctSid()&&L.indexOf(x)>=L.length-10||prAll()[x.id])).reverse().slice(0,view.pmore?999:8),par=m.pre?nxLink(m.id):m.nx&&(prAll()[m.nx]||{}).pre&&prM(m.nx),W=m.pre?preWho(m):postWho(m);
  return`<h1>Coletiva</h1>${preTabs(m,l)}<section class="cvw"><div class="cvt"><div class="cvb" aria-hidden="true">${Array.from({length:10},(_,i)=>i%2?`<b>${esc(IGC.K.bare)}</b>`:crestOf(cur.club,'cr')).join('')}</div><div class="cvm"><span class="sp"><b>${m.pre?`${esc(cur.club)} x ${esc(m.opp)}`:esc(igLine(m))}</b><small>${esc(igComp(m.comp).replace('Brasileirão ',''))}${m.pre?' · antes do jogo':`${igPh(m)?', '+esc(igPh(m)):''} · ${fmtDate(m.date)}`}</small></span>${crestOf(m.opp,'cr')}</div></div>
 ${par?`<button class="btn s" data-prm="${par.id}" style="margin-top:10px">${m.pre?'Ver a coletiva de depois do jogo':'Ver a coletiva de antes do jogo'}</button>`:''}
-${c.qs.map((x,qi)=>`<div class="cvi">${bub(x.v,x.q)}<div class="cva"><div class="seg" role="group" aria-label="Tom da resposta">${PRT.map(([k,t])=>`<button data-pr="${m.id}|${x.key}|${k}" aria-pressed="${x.on===k}"${x.on===k?' class="on"':''}>${t}</button>`).join('')}</div>${x.on?`<div class="cvr"><small>${esc(igPro())}, treinador</small><p>${esc(x.r)}</p></div>`:''}<div class="cvo">${x.n>1?`<button data-pr="${m.id}|${x.key}|+">${PRR}Outra resposta</button>`:''}<button data-pro="${m.id}|${x.key}">${PRE}${x.on==='o'?'Editar a minha':x.on?'Mudar as palavras':'Escrever a minha'}</button>${(m.pre||qi)&&c.Q.length>(m.pre?2:3)?`<button data-prq="${m.id}|${qi}">${PRR}Outra pergunta</button>`:''}</div></div></div>`).join('')}
-${c.pl?`<div class="cvi">${bub(`site · para ${esc(c.pl.p.name)}`,c.pl.q)}<div class="cva cvp"><div class="cvr j"><small>${esc(c.pl.p.name)}, ${esc((IGPOS[c.pl.p.pos]||'jogador').toLowerCase())}</small><p>${esc(c.pl.r)}</p></div>${av(c.pl.p)}</div><div class="cvo j">${c.pl.n>1?`<button data-pv="${m.id}|${(c.pl.i+1)%c.pl.n}">${PRR}Outra fala</button>`:''}${W.length>1?`<button data-prw="${m.id}">${PRR}Outro jogador</button>`:''}</div></div>`:''}
+${c.qs.map((x,qi)=>`<div class="cvi">${bub(x.v,x.q,(m.pre||qi)&&c.Q.length>(m.pre?2:3)?`<button class="cvx" data-prq="${m.id}|${qi}">${PRR}Outra pergunta</button>`:'')}<div class="cva">${x.on?`<div class="cvr"><small>${esc(igPro())}, treinador</small><p>${esc(x.r)}</p></div><div class="cvo"><button class="cvk" data-prs="${m.id}|${x.key}" aria-label="Tom: ${ton(PRT,x.on)}. Mudar">${ton(PRT,x.on)}<i aria-hidden="true"></i></button>${x.n>1?`<button data-pr="${m.id}|${x.key}|+">${PRR}Outra resposta</button>`:''}<button class="ed" data-pro="${m.id}|${x.key}" aria-label="Editar a resposta">${PRE}</button></div>`
+:`<div class="cvs" role="group" aria-label="Tom da resposta">${prSug(m,x.key,x.t).map(([k,t])=>`<button data-pr="${m.id}|${x.key}|${k}">${t}</button>`).join('')}<button class="all" data-prs="${m.id}|${x.key}" aria-label="Todas as respostas">Todas<i aria-hidden="true"></i></button></div>`}</div></div>`).join('')}
+${c.pl?`<div class="cvi">${bub(`site · para ${esc(c.pl.p.name)}`,c.pl.q,W.length>1?`<button class="cvx" data-prw="${m.id}">${PRR}Outro jogador</button>`:'')}<div class="cva cvp"><div class="cvr j"><small>${esc(c.pl.p.name)}, ${esc((IGPOS[c.pl.p.pos]||'jogador').toLowerCase())}</small><p>${esc(c.pl.r)}</p></div>${av(c.pl.p)}</div><div class="cvo j"><button class="cvk" data-prs="${m.id}" aria-label="Sentimento do jogador: ${ton(PPT,c.pl.on)}. Mudar">${ton(PPT,c.pl.on)}<i aria-hidden="true"></i></button><button data-pv="${m.id}|${(c.pl.i+1)%c.pl.V.length}">${PRR}Outra fala</button></div></div>`:''}
 ${c.any?`<div class="cvn"><small>Manchete do dia</small><b>${esc(c.head)}</b>${c.pl?`<p>${esc(c.pl.p.name)} também falou: “${esc(c.pl.h)}”.</p>`:''}</div>
-${c.done?c.ig?`<div class="row" style="margin-top:12px"><button class="btn p sp" data-prig="${m.id}|ver">Ver no Instagram</button><button class="btn" data-prig="${m.id}|x">Tirar do feed</button></div>`:`<button class="btn p" style="width:100%;margin-top:12px" data-prig="${m.id}|p">Publicar no Instagram do clube</button>`:'<p class="mut small" style="margin:10px 4px 0">Responda às duas perguntas para poder publicar.</p>'}`:'<p class="mut small" style="margin:18px 4px 0">Escolha o tom da sua resposta ou escreva a sua. A manchete do dia muda com ela.</p>'}</section>
+${c.done?c.ig?`<div class="row" style="margin-top:12px"><button class="btn p sp" data-prig="${m.id}|ver">Ver no Instagram</button><button class="btn" data-prig="${m.id}|x">Tirar do feed</button></div>`:`<button class="btn p" style="width:100%;margin-top:12px" data-prig="${m.id}|p">Publicar no Instagram do clube</button>`:'<p class="mut small" style="margin:10px 4px 0">Responda às duas perguntas para poder publicar.</p>'}`:'<p class="mut small" style="margin:18px 4px 0">Escolha um tom, ou abra Todas para ler as opções e escrever a sua. A manchete do dia muda com a resposta.</p>'}</section>
 ${O.length?`<div class="sect" style="margin-top:28px">Outros jogos<span>toque para abrir</span></div><div class="list" style="max-height:none;margin-top:8px">${O.map(x=>`<button class="li" data-prm="${x.id}"><span class="res r${outcome(x)}">${outcome(x)}</span><span class="sp"><b>${esc(igLine(x))}</b><br><span class="small mut">${esc(igComp(x.comp))} · ${fmtDate(x.date)}</span></span>${prAll()[x.id]?'<span class="chip g">Respondida</span>':''}</button>`).join('')}</div>`:''}
 <p class="note">As perguntas vêm dos seus jogos e a resposta do jogador é escrita pelo app com os números dele. A imprensa só vem nos jogos importantes. É só história: não muda moral nem resultado.</p>`};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-pr],[data-prq],[data-prw],[data-pro],[data-pv],[data-prm],[data-prig],[data-pl],[data-pld]');if(!b||!cur)return;const d=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-pr],[data-prs],[data-prq],[data-prw],[data-pro],[data-pv],[data-prm],[data-prig],[data-pl],[data-pld]');if(!b||!cur)return;const d=b.dataset;
  if(d.pl!==undefined){view.pp=d.pl;entering=true;render();window.scrollTo(0,0);return}
  if(d.pld){const[id,k]=d.pld.split('|'),D=cur.plan=cur.plan||{};if(k==='m')delete D[id];else D[id]=k;for(const x of Object.keys(D))if(!cur.squad.some(p=>p.id===x))delete D[x];save();render();return}
  if(d.prm){go({v:'press',pm:d.prm});return}
  if(d.prig){const[id,k]=d.prig.split('|'),s=prAll()[id];if(!s)return;if(k==='ver'){go({v:'ig',igm:'feed',igs:'f'+id});const L=igList2(),i=L.findIndex(p=>p.id==='f'+id);if(i>=0){view.iga=i;view.igs='f'+id;render()}return}if(k==='x')delete s.ig;else s.ig=1;save();render();toast(k==='x'?'Tirada do Instagram':'Publicada no Instagram do clube');return}
- if(d.pr){const[id,key,k]=d.pr.split('|');prSet(id,(s,c)=>{const x=c.qs.find(q=>q.key===key);if(!x)return;s.a={...s.a,[key]:k==='+'?x.on+(x.j+1)%x.n:prNew(key,k,x.t[k].length)}});return}
+ if(d.prs){prSheet(...d.prs.split('|'));return}
+ if(d.pr){const[id,key,k]=d.pr.split('|');if(k==='+')prSet(id,(s,c)=>{const x=c.qs.find(q=>q.key===key),T=x&&x.t[x.on];if(T)s.a={...s.a,[key]:x.on+T[(x.j+1)%T.length][0]}});else prSay(id,key,k);return}
  /* troca a pergunta pela próxima que não está na tela */
  if(d.prq){const[id,i]=d.prq.split('|');prSet(id,(s,c)=>{const K=c.Q.map(q=>q[0]),o=c.qs[1-i].key,ini=c.m.pre?0:1;let n=K.indexOf(c.qs[i].key);do{n=n+1<K.length?n+1:ini}while(K[n]===o);s.q=[...s.q];s.q[i]=K[n]});return}
- if(d.prw){prSet(d.prw,(s,c)=>{const W=preWho(c.m);s.p=W[(W.indexOf(c.who)+1)%W.length];delete s.pv});return}
+ if(d.prw){prSet(d.prw,(s,c)=>{const W=c.m.pre?preWho(c.m):postWho(c.m);s.p=W[(W.indexOf(c.who)+1)%W.length];const z=pressPl(c.m,s.p,0);s.pv=z?Math.floor(mcRnd(cur.id+c.m.id+s.p)*z.V.length):0});return}
  if(d.pv){const[id,i]=d.pv.split('|');prSet(id,s=>{s.pv=+i});return}
- if(d.pro){const[id,key]=d.pro.split('|'),m=prM(id),x=m&&pressOf(m).qs.find(q=>q.key===key);if(!x)return;
+ if(d.pro)prWrite(...d.pro.split('|'))});
+function prWrite(id,key){const m=prM(id),x=m&&pressOf(m).qs.find(q=>q.key===key);if(!x)return;
   modal('Sua resposta',`<p class="cvmq">${esc(x.q)}</p><label for="prT">O que você diz</label><textarea id="prT" rows="5" maxlength="280" placeholder="Fale do seu jeito. A primeira frase vira manchete.">${esc(x.r)}</textarea><div class="mut small" id="prN" style="text-align:right;margin-top:4px"></div><button class="btn p" id="prOk" style="width:100%;margin-top:10px">Usar essa resposta</button>`,()=>{const t=$('#prT'),n=()=>{$('#prN').textContent=`${t.value.length} de 280`};n();t.oninput=n;t.focus();t.setSelectionRange(t.value.length,t.value.length);
-   $('#prOk').onclick=()=>{const v=t.value.trim();if(!v){toast('Escreva a sua resposta');return}close();prSet(id,s=>{s.o={...s.o,[key]:v};s.a={...s.a,[key]:'o'}})}})}});
+   $('#prOk').onclick=()=>{const v=t.value.trim();if(!v){toast('Escreva a sua resposta');return}close();prSet(id,s=>{s.o={...s.o,[key]:v};s.a={...s.a,[key]:'o'}})}})}
+/* Folha com todos os tons, uma aba por sentimento. Cada linha já mostra a frase que vai sair. Sem pergunta (key), é a fala do jogador. */
+function prSheet(id,key){const m=prM(id),c=m&&pressOf(m),x=key&&c&&c.qs.find(q=>q.key===key),z=c&&c.pl;if(!c||(key?!x:!z))return;
+ const on=key?x.on:z.on,T=key?PRT:PPT,H=k=>key?k===on?x.h:prNew(m,key,k,x.t[k])[2]:k===on?z.h:(z.V.find(v=>v[2]===k)||[])[1],L=T.map(t=>[...t,(key?x.t[t[0]]:z.V.some(v=>v[2]===t[0]))?H(t[0]):'']).filter(t=>t[3]),S=PRS.map((n,i)=>i).filter(i=>L.some(t=>t[2]===i));let s=(L.find(t=>t[0]===on)||L[0])[2];
+ modal(key?'Sua resposta':z.p.name,`<p class="cvmq">${esc(key?x.q:z.q)}</p><div class="seg cvf" role="group" aria-label="Sentimento">${S.map(i=>`<button data-prf="${i}">${PRS[i]}</button>`).join('')}</div><div class="cvl${key?'':' j'}" id="prL"></div>${key?`<button class="btn" id="prO" style="width:100%;margin-top:12px">${on==='o'?'Editar a minha resposta':'Escrever a minha resposta'}</button>`:''}`,()=>{
+  const B=$('#mBody'),draw=()=>{for(const b of B.querySelectorAll('[data-prf]')){const v=+b.dataset.prf===s;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)}$('#prL').innerHTML=L.filter(t=>t[2]===s).map(([k,n,,h])=>`<button class="li${k===on?' on':''}" aria-pressed="${k===on}" data-prt="${k}"><span class="sp"><b>${n}</b><small>“${esc(h)}”</small></span></button>`).join('')};draw();
+  B.querySelector('.cvf').onclick=e=>{const b=e.target.closest('[data-prf]');if(b){s=+b.dataset.prf;draw()}};
+  $('#prL').onclick=e=>{const b=e.target.closest('[data-prt]');if(!b)return;const k=b.dataset.prt;close();if(k===on)return;if(key)prSay(id,key,k);else prSet(id,s=>{s.pv=z.V.findIndex(v=>v[2]===k)})};
+  if(key)$('#prO').onclick=()=>prWrite(id,key)})}
+const prSay=(id,key,k)=>prSet(id,(s,c)=>{const x=c.qs.find(q=>q.key===key);if(x&&x.t[k])s.a={...s.a,[key]:k+prNew(c.m,key,k,x.t[k])[0]}});
 /* Toda mudança na coletiva passa por aqui: guarda as perguntas e quem falou, e limpa coletivas de jogos apagados */
-function prSet(id,f){const m=prM(id);if(!m)return;const c=pressOf(m),A=cur.press=cur.press||{},s=A[id]=A[id]||{};s.q=c.qs.map(x=>x.key);if(c.who)s.p=c.who;if(m.pre&&!s.pre)s.pre={opp:m.opp,comp:m.comp,season:m.season,date:m.date,d:m.d||'',tp:preTp(m)};f(s,c);view.pm=id;for(const x of Object.keys(A))if(!prM(x))delete A[x];save();render()}
+function prSet(id,f){const m=prM(id);if(!m)return;const c=pressOf(m),A=cur.press=cur.press||{},s=A[id]=A[id]||{};s.q=c.qs.map(x=>x.key);if(c.who)s.p=c.who;if(c.pl&&s.pv==null)s.pv=c.pl.i;if(m.pre&&!s.pre)s.pre={opp:m.opp,comp:m.comp,season:m.season,date:m.date,d:m.d||'',tp:preTp(m)};f(s,c);view.pm=id;for(const x of Object.keys(A))if(!prM(x))delete A[x];save();render()}
 /* ---------- Coletiva no Instagram ---------- */
 const igFala=p=>pressOf(p.pm);
 function igFalaCap(p,H,tag){const c=igFala(p),k=igPro(),m=p.pm;if(m.pre)return`${igV(p,'fp',['VÉSPERA DE JOGO 🎙️','ANTES DO JOGO 🎙️','COLETIVA 🎙️'])}\n\n${c.pl?`${k} e ${c.pl.p.name} falaram`:`${k} falou`} antes da partida contra ${igOc(m.opp)}${/Amistoso/.test(m.comp)?'':', '+igPela(m.comp)}.${c.f?` “${c.f.h}”, disse o professor.`:''} ${H}\n${tag}`;return`${igV(p,'fa',['DEPOIS DO JOGO 🎙️','COLETIVA 🎙️','FALOU E DISSE 🎙️'])}\n\n${c.pl?`${k} e ${c.pl.p.name} falaram`:`${k} falou`} depois da partida contra ${igOc(m.opp)}.${c.f?` “${c.f.h}”, disse o professor.`:''} ${H}\n${tag}`}
