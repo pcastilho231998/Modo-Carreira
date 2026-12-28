@@ -390,6 +390,23 @@ test('aniversário: quem está no elenco ganha post no dia em que nasceu', async
   assert.ok(nomes.length > 0); for (const x of certos) assert.ok(nomes.includes(x), 'faltou o post de ' + x);
 });
 
+test('aniversário: quem foi removido do elenco não ganha post depois', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'results');
+  await jogo(p, 'Santos', 1, 0);
+  const k0 = await naConta(c, k => k.matches.length === 1, 'jogo na conta'), nasc = nascimentos(), de = k0.matches[0].date.slice(5);
+  const dia = q => (nasc[q.foto] || '').slice(5), fora = k0.squad.filter(q => dia(q) > de && dia(q) < '12-20').sort((a, b) => dia(b).localeCompare(dia(a)))[0]; /* o mais novo: o feed carrega aos poucos */
+  await p.menu('squad'); await p.locator(`#app [data-player="${fora.id}"]`).first().click();
+  await p.locator('#pfDel').click(); await p.locator('#modal [data-x="yes"]').click();
+  await naConta(c, k => k.ex.some(q => q.id === fora.id && q.exd), 'removido na conta');
+  await temporada(p, 'results'); await p.locator('[data-act="addMatch"]').click();
+  await p.locator('#mfC').selectOption('Brasileirão Série A'); await p.locator('#mfO').fill('Bahia'); await p.locator('#mfO').blur();
+  await p.locator('#mfD').fill(`${k0.start}-12-20`); await p.locator('#mfGF').fill('1'); await p.locator('#mfGA').fill('0');
+  await p.locator('#mfS').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
+  await p.menu('ig'); await p.locator('.iga.anv').first().waitFor();
+  assert.ok(!(await p.locator('.iga.anv .eln b').allTextContents()).includes(fora.name));
+});
+
 test('clássico: a vitória ganha a segunda imagem e o torcedor rival aparece nos comentários', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);

@@ -2417,7 +2417,7 @@ ${p.id?f('pfL','Situação',`<select id="pfL">${opts([['','No elenco'],['out','S
     p.contract=end;p.wage=w;save();$('#pfCy').value=yrs;$('#pfSal').value=w;ctUp();$('#pfCtL').innerHTML=ctHistHtml(p);bindCth();$('#pfRnF').hidden=true;rn.hidden=false;$('#pfRo').value='';toast('Renovação registrada')}}
   b.querySelector('#pfS').onclick=()=>{const nm=$('#pfN').value.trim();if(!nm)return toast('Digite o nome');const nb=readNasc('#pfB',novo);if(nb===null)return;const v=id=>num($(id).value);
    onSave({...p,img,name:nm,nasc:nb===nascPatch(p)?'':nb,pos:$('#pfP').value,ovr:v('#pfO'),pot:v('#pfT'),age:v('#pfA'),nat:$('#pfX').value.trim(),num:$('#pfNum').value,foot:$('#pfFt').value,h:v('#pfH'),w:v('#pfW'),role:$('#pfR').value,wage:v('#pfSal'),value:v('#pfV'),captain:$('#pfC').checked,alt:$('#pfAlt').value.trim().toUpperCase(),contract:$('#pfCy').value===''?'':ctEndY()+Math.max(0,num($('#pfCy').value))-1,ir:v('#pfIr'),loan:$('#pfL')?$('#pfL').value:p.loan||''});close()};
-  const d=b.querySelector('#pfDel');if(d)d.onclick=()=>{close();ask(`Remover ${p.name} do elenco? Ele vai para a lista de ex-jogadores.`,()=>{cur.squad=cur.squad.filter(x=>x.id!==p.id);cur.ex.push(p);for(const k in cur.lineup.slots)if(cur.lineup.slots[k]===p.id)delete cur.lineup.slots[k];save();render()})}})}
+  const d=b.querySelector('#pfDel');if(d)d.onclick=()=>{close();ask(`Remover ${p.name} do elenco? Ele vai para a lista de ex-jogadores.`,()=>{p.exd=gameDate();cur.squad=cur.squad.filter(x=>x.id!==p.id);cur.ex.push(p);for(const k in cur.lineup.slots)if(cur.lineup.slots[k]===p.id)delete cur.lineup.slots[k];save();render()})}})}
 function pickFromDB(onPick,title,extra){let q='';
  const draw=()=>{const all=PLAYERS();const qq=q.toLowerCase();const exL=(extra||[]).filter(p=>!qq||p.name.toLowerCase().includes(qq));
   const l=all.filter(p=>!qq||p.name.toLowerCase().includes(qq)||p.club.toLowerCase().includes(qq)).sort((a,b)=>b.ovr-a.ovr).slice(0,100);
@@ -3719,7 +3719,12 @@ const igUser=(p,i)=>{const h=mcRnd(cur.id+p.id+'u'+i),K=IGC.K,a=IGC1[Math.floor(
 /* companheiros que mais jogaram naquela temporada */
 function igMt(p){const s=(p.t||p.m||{}).season||((p.x&&p.x.s)||p.s||cur.seasons.filter(s=>(seasonStart(s.id)||'9')<=p.d).pop()||cur.seasons[0]||{}).id,R=(IGC.rows[s]||{r:{}}).r,me=p.t&&p.t.pid,ot=new Set((p.ts||[]).map(t=>t.pid)),E=Object.entries(R),mn=E.some(([,r])=>r.j>=5)?5:1;return E.filter(([id,r])=>id!==me&&!ot.has(id)&&r.j>=mn&&igP(id).name&&igHere(id,p.d)).map(([id,r])=>({id,j:r.j,p:igP(id),h:mcRnd(p.id+id)})).sort((a,b)=>a.h-b.h)}
 /* já tinha chegado e ainda não tinha saído na data do post */
-function igHere(id,d){const T=cur.transfers.filter(t=>t.pid===id&&igOk(t.date)).sort((a,b)=>a.date.localeCompare(b.date)),x=T.filter(t=>t.date<=d).pop(),y=T.find(t=>t.date>d),inn=t=>IN.includes(t.type)||t.type==='retorno';return x?inn(x):!(y&&inn(y))}
+/* Dia em que saiu quem não tem saída em Transferências: removido na ficha (exd) ou levado numa troca.
+   Removido antes de a data ser guardada: vale até o fim da última temporada em que há número dele, e sem número nunca conta. */
+function igLeft(id){const q=(cur.ex||[]).find(x=>x.id===id);if(!q||cur.squad.some(x=>x.id===id))return'';const l=cur.transfers.filter(t=>t.pid===id&&igOk(t.date)).sort((a,b)=>a.date.localeCompare(b.date)).pop();if(l&&!IN.includes(l.type)&&l.type!=='retorno')return'';
+ const w=cur.transfers.filter(t=>t.swap&&t.swap.pid===id&&t.swap.out&&igOk(t.date)).map(t=>t.date).sort().pop();if(w)return w;if(igOk(q.exd))return q.exd;
+ let k=-1;cur.seasons.forEach((s,i)=>{if((cur.stats[s.id]||[]).some(r=>r.pid===id&&num(r.j))||cur.matches.some(m=>m.season===s.id&&(m.goals||[]).some(g=>g.who===id||g.ast===id)))k=i});return k<0?'0000':cur.seasons[k+1]?seasonStart(cur.seasons[k+1].id)||'9999':'9999'}
+function igHere(id,d){const lf=igLeft(id);if(lf&&d>=lf)return false;const T=cur.transfers.filter(t=>t.pid===id&&igOk(t.date)).sort((a,b)=>a.date.localeCompare(b.date)),x=T.filter(t=>t.date<=d).pop(),y=T.find(t=>t.date>d),inn=t=>IN.includes(t.type)||t.type==='retorno';return x?inn(x):!(y&&inn(y))}
 const igMates=(p,n)=>igMt(p).slice(0,n).map(x=>x.p.name);
 /* como a torcida sentiu o jogo: vaga na volta vale vitória, eliminação vale derrota */
 const igFeel=m=>{const t=tieInfo(m);return t&&t.cl==='w'?'V':t&&t.cl==='l'?'D':outcome(m)};
