@@ -306,7 +306,10 @@ test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar,
   assert.deepEqual(await lugar('Manga').locator('.spo b').allInnerTexts(), manga, 'escolher o master não troca as propostas da manga');
   for (const l of ['Manga', 'Costas']) await lugar(l).locator('[data-spk]').first().click();
   assert.equal(await p.locator('[data-spk]').count(), 0);
-  await p.locator('.ktb text', { hasText: master.toUpperCase() }).first().waitFor();
+  await p.locator(`.ktb [data-mk="${master}"] mask image`).first().waitFor({ state: 'attached' });
+  await p.menu('ig'); await p.locator('.iga.ptr').first().waitFor();
+  assert.equal(await p.locator('.iga.ptr').count(), 3, 'um post para cada patrocinador');
+  await p.menu('kit');
   let k = await naConta(c, k => (k.spon || []).length === 3, 'três patrocinadores na conta');
   assert.deepEqual(k.spon.map(x => x.v).sort((a, b) => b - a), [3500000, 1000000, 500000]);
   await lugar('Manga').locator('[data-spt]').click(); await lugar('Manga').locator('[data-spk]').nth(1).click();
@@ -316,6 +319,24 @@ test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar,
   assert.equal(k.seasons[0].budget, 20000000);
   await p.abrir(); await p.locator('.scard[data-open]').click(); await p.menu('kit');
   assert.equal(await p.locator('.spw').count(), 3);
+});
+
+test('aniversário: quem está no elenco ganha post no dia em que nasceu', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'results');
+  await jogo(p, 'Santos', 1, 0);
+  const ini = (await naConta(c, k => k.matches.length === 1, 'jogo na conta')).start, fim = `${ini}-12-20`;
+  await p.locator('[data-act="addMatch"]').click();
+  await p.locator('#mfC').selectOption('Brasileirão Série A'); await p.locator('#mfO').fill('Bahia'); await p.locator('#mfO').blur();
+  await p.locator('#mfD').fill(fim); await p.locator('#mfGF').fill('1'); await p.locator('#mfGA').fill('0');
+  await p.locator('#mfS').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const k = await naConta(c, k => k.matches.length === 2, 'dois jogos na conta'), base = require('../base.json'), f = base.cols.indexOf('foto'), n = base.cols.indexOf('nasc');
+  const dia = new Map(base.players.map(r => [r[f], new Date(r[n] * 864e5).toISOString().slice(5, 10)]));
+  const de = k.matches.map(m => m.date).sort()[0].slice(5), certos = k.squad.filter(q => dia.has(q.foto) && dia.get(q.foto) >= de && dia.get(q.foto) <= '12-20').sort((a, b) => dia.get(b.foto).localeCompare(dia.get(a.foto))).slice(0, 5).map(q => q.name); /* os mais novos: o feed carrega aos poucos */
+  assert.ok(certos.length > 0);
+  await p.menu('ig'); await p.locator('.iga.anv').first().waitFor();
+  const nomes = await p.locator('.iga.anv .eln b').allTextContents();
+  assert.ok(nomes.length > 0); for (const x of certos) assert.ok(nomes.includes(x), 'faltou o post de ' + x);
 });
 
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
