@@ -35,6 +35,9 @@ const renovar = async (p, i, anos, salario, antesDeSalvar) => {
 const linha = async (p, time) => p.locator('#app tbody tr', { hasText: time }).first();
 const naConta = (c, f, msg) => espera(() => { const k = c.carreira(); return k && f(k) && k; }, msg);
 
+/* foto do jogador -> data de nascimento, da base do patch */
+const nascimentos = () => { const b = require('../base.json'), f = b.cols.indexOf('foto'), n = b.cols.indexOf('nasc'); return Object.fromEntries(b.players.map(r => [r[f], new Date(r[n] * 864e5).toISOString().slice(0, 10)])); };
+
 /* ---------- Salvamento ---------- */
 test('salvamento: a carreira continua lá depois de recarregar, mesmo sem conta', async () => {
   const p = await novo();
@@ -348,11 +351,11 @@ test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e 
   await naConta(c, k => k.seasons.length === 1 && !Object.keys(k.goals || {}).length, 'metas apagadas com a temporada');
 });
 
-test('nova temporada pelo Início: cancelar não muda nada, confirmar abre a virada e envelhece o elenco uma vez', async () => {
+test('nova temporada pelo Início: cancelar não muda nada, confirmar abre a virada e a idade segue o aniversário', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
   await p.menu('dash');
-  const antes = await naConta(c, k => k.squad.length, 'carreira na conta'), idade = k => k.squad.reduce((a, j) => a + (+j.age || 0), 0);
+  const antes = await naConta(c, k => k.squad.length, 'carreira na conta'), ini = +antes.start;
   const de = antes.seasons[0].label;
   assert.match(await p.locator('.hsea').innerText(), new RegExp('Temporada ' + de));
   await p.locator('[data-act="newSeason"]').click();
@@ -364,9 +367,56 @@ test('nova temporada pelo Início: cancelar não muda nada, confirmar abre a vir
   await p.locator('#tnX').click(); await p.locator('#cmOk').click();
   await p.locator('.obj').first().waitFor();
   const k = await naConta(c, k => k.seasons.length === 2, 'temporada nova na conta');
-  assert.equal(idade(k), idade(antes) + antes.squad.filter(j => +j.age).length, 'um ano a mais, uma vez só');
+  const nasc = nascimentos();
+  /* no primeiro dia da temporada nova, só conta quem já fez aniversário no ano */
+  for (const j of k.squad) assert.equal(+j.age, ini + 1 - +nasc[j.foto].slice(0, 4) - (nasc[j.foto].slice(5) > (antes.fmt === 'ano' ? '01-01' : '07-01') ? 1 : 0), 'idade de ' + j.name);
+  assert.deepEqual(k.seasons[1].aged, [], 'ninguém com data soma na virada');
   await p.menu('dash');
   assert.equal(await p.locator('.hsea b').innerText(), k.seasons[1].label);
+});
+
+test('idade: soma no aniversário, e jogador sem data continua somando na virada', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const k0 = await naConta(c, k => k.squad.length, 'carreira na conta'), nasc = nascimentos(), ano = +k0.start;
+  /* alguém que nasceu no meio do ano, com um jogo na véspera e outro no dia do aniversário */
+  const j = k0.squad.find(x => /-(0[89]|1[01])-(0[2-9]|1\d|2[0-8])$/.test(nasc[x.foto])), md = nasc[j.foto].slice(5), faz = ano - +nasc[j.foto].slice(0, 4);
+  const vespera = new Date(Date.parse(ano + '-' + md + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+  const comJogoEm = async d => {
+    await p.evaluate(([d, semData]) => {
+      const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0];
+      c.matches = [{ id: 'jg', season: c.seasons[0].id, date: d, comp: 'Amistoso', opp: 'Bahia', home: true, gf: 1, ga: 0, period: 'reg', goals: [] }];
+      if (!c.squad.some(x => x.id === semData)) c.squad.push({ id: semData, name: 'Sem Data', pos: 'MC', ovr: 60, pot: 60, age: 20, nat: 'Brasil', loan: '' });
+      c.upd = Date.now() + 1000; localStorage.setItem('fc27_careers_v1', JSON.stringify(L));
+    }, [d, 'semdata']);
+    await p.abrir();
+  };
+  const idade = async id => { if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click(); await p.menu('squad'); await p.locator(`[data-player="${id}"]`).evaluate(b => b.click()); const v = +await p.locator('#pfA').inputValue(); await p.locator('#mClose').click(); return v; };
+  await comJogoEm(vespera); assert.equal(await idade(j.id), faz - 1, 'na véspera');
+  await comJogoEm(ano + '-' + md); assert.equal(await idade(j.id), faz, 'no dia');
+  await p.abrir();
+  assert.equal(await idade(j.id), faz, 'reabrir não soma de novo');
+  await p.menu('dash'); await p.locator('[data-act="newSeason"]').click(); await p.locator('#mBody [data-x="yes"]').click();
+  await p.locator('#tnX').click(); await p.locator('#cmOk').click();
+  const k = await naConta(c, k => k.seasons.length === 2, 'temporada nova na conta');
+  assert.equal(k.squad.find(x => x.id === 'semdata').age, 21);
+  assert.deepEqual(k.seasons[1].aged, ['semdata']);
+});
+
+test('criar jogador: pede a data de nascimento e calcula a idade', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const { start } = await naConta(c, k => k.squad.length, 'carreira na conta');
+  await p.menu('squad'); await p.locator('[data-act="newPlayer"]').click();
+  await p.locator('#pfN').fill('Criado na Mão');
+  await p.locator('#pfS').click();
+  assert.ok(await p.locator('#modal').isVisible(), 'sem a data não guarda');
+  await p.locator('#pfB').fill(`${start - 18}-01-01`);
+  assert.equal(await p.locator('#pfA').inputValue(), '18');
+  assert.ok(await p.locator('#pfA').isDisabled());
+  await p.locator('#pfS').click();
+  const k = await naConta(c, k => k.squad.some(x => x.name === 'Criado na Mão'), 'jogador na conta'), j = k.squad.find(x => x.name === 'Criado na Mão');
+  assert.equal(j.nasc, `${start - 18}-01-01`); assert.equal(j.age, 18);
 });
 
 test('mural: informar o campeão e depois o vice do ano, sem repetir o time', async () => {
