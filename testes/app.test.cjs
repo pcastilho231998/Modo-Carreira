@@ -335,3 +335,20 @@ test('nova temporada pelo Início: cancelar não muda nada, confirmar abre a vir
   await p.menu('dash');
   assert.equal(await p.locator('.hsea b').innerText(), k.seasons[1].label);
 });
+
+test('mural: informar o campeão e depois o vice do ano, sem repetir o time', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await p.menu('mural');
+  await p.locator('[data-mc="Copa do Brasil"]').click();
+  const ano = p.locator('.mct').first(), y = await ano.getAttribute('data-my');
+  await ano.click();
+  await p.locator('#mcL [data-ct="Fortaleza"]').click();
+  /* com o campeão definido, a janela abre direto no vice */
+  await ano.click();
+  await p.locator('[data-vi="1"].on').waitFor();
+  await p.locator('#mcL [data-ct="Fortaleza"]').click();
+  assert.equal(await p.locator('#modal').isVisible(), true, 'o campeão não pode ser vice');
+  await p.locator('#mcL [data-ct="Santos"]').click();
+  await ano.locator('.vc', { hasText: 'Santos' }).waitFor();
+  await naConta(c, k => k.champs?.['Copa do Brasil']?.[y] === 'Fortaleza' && k.vices?.['Copa do Brasil']?.[y] === 'Santos', 'campeão e vice na conta');
+});
