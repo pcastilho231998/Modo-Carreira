@@ -406,6 +406,8 @@ test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar,
 test('incentivo: soma na verba do ano em todas as telas, sem mexer na divisão dos patrocínios', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p); await temporada(p, 'transfers');
+  assert.equal(await p.locator('#bgIn').count(), 0, 'o orçamento começa recolhido');
+  await p.locator('[data-bgo]').click();
   await p.locator('#bgIn').fill('10000000'); await p.locator('#bgIn').blur();
   await p.locator('.inc .btn').click();
   await p.locator('#icO').click();
@@ -415,7 +417,8 @@ test('incentivo: soma na verba do ano em todas as telas, sem mexer na divisão d
   await p.locator('#icO').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
   let k = await naConta(c, k => k.seasons[0].inc, 'incentivo na conta');
   assert.equal(k.seasons[0].inc[0].n, marca); assert.equal(k.seasons[0].inc[0].v, 2500000); assert.equal(k.seasons[0].budget, 10000000);
-  assert.match(await p.locator('#app').innerText(), /Restante \(verba[^\n]*\s+US\$ 12,5 mi/);
+  assert.match(await p.locator('#app').innerText(), /Verba restante\s+Verba do ano: US\$ 12,5 mi\s+US\$ 12,5 mi/);
+  await p.locator('[data-bgo]').click(); assert.equal(await p.locator('#bgIn').count(), 0, 'toca de novo e recolhe');
   await p.menu('sim');
   assert.match(await p.locator('#app').textContent(), /Orçamento restante[^%]*12,5 mi/);
   await p.menu('kit');
