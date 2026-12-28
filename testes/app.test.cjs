@@ -20,11 +20,12 @@ const jogo = async (p, adv, gf, ga) => {
   await p.locator('#mfS').click();
   await p.locator('#modal').waitFor({ state: 'hidden' });
 };
-const proximo = async (p, adv) => {
+const proximo = async (p, adv, data) => {
   await p.locator('[data-act="nextMatch"]').click();
   await p.locator('#nxC').selectOption('Brasileirão Série A');
   await p.locator('#nxO').fill(adv);
   await p.locator('#nxOL [data-cn]').first().click();
+  if (data) await p.locator('#nxD').fill(data);
   await p.locator('#nxS').click();
   await p.locator('.nxc').waitFor();
 };
@@ -270,7 +271,8 @@ test('coletiva: a imprensa só vem nos jogos importantes, e dá para pedir', asy
   assert.equal(await p.locator('.hcard.hot').count(), 0, 'jogo comum não chama a imprensa');
   await proximo(p, 'Mirassol');
   assert.equal(await p.locator('.nxc [data-prm]').count(), 0);
-  await p.locator('.nxc [data-act="askPress"]').click();
+  await p.locator('.nxc [data-act="nextMatch"]').click();
+  await p.locator('#nxP').click();
   await p.locator('.seg[role]').nth(1).waitFor();
 });
 
@@ -300,6 +302,35 @@ test('próximo jogo: coletiva de antes, resultado já preenchido e a frase volta
   await p.locator('button', { hasText: 'Ver a coletiva de antes do jogo' }).click();
   await p.locator('[data-prig$="|ver"]').click();
   await p.locator('.iga.e1').first().waitFor();
+});
+
+test('próximo jogo: a data só vale para a temporada depois do resultado, e sai o post de Dia de jogo', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Mirassol', 1, 0);
+  const antes = (await naConta(c, k => k.matches.length === 1, 'primeiro jogo')).matches[0].date, dia = antes.slice(0, 5) + '11-20';
+  const sugerida = async () => { await p.menu('dash'); await p.locator('[data-act="addMatch"]').click(); const d = await p.locator('#mfD').inputValue(); return d; };
+  await p.menu('dash');
+  await proximo(p, 'Santos', dia);
+  await p.locator('.nxc [data-act="nextMatch"]').click(); await p.locator('#nxX').click();
+  await p.locator('.hcard:not(.nxc)[data-act="nextMatch"]').waitFor();
+  assert.equal(await sugerida(), antes, 'a data da carreira continua a do último jogo');
+  await p.abrir(); await p.locator('.scard[data-open]').click();
+  await proximo(p, 'Santos', dia);
+  const id = (await naConta(c, k => k.next?.d === dia, 'data do próximo jogo na conta')).next.id;
+  await p.menu('ig');
+  await p.locator('.iga.d1').first().waitFor();
+  assert.match(await p.locator('.iga.d1').first().innerText(), /20 de novembro/i);
+  await p.menu('dash');
+  await p.locator('.nxc [data-act="nextMatch"]').click();
+  await p.locator('#nxD').fill(antes.slice(0, 5) + '11-21'); await p.locator('#nxS').click();
+  assert.equal((await naConta(c, k => k.next?.d.endsWith('11-21'), 'data mudada')).next.id, id, 'mudar só a data não troca o jogo');
+  await p.abrir(); await p.locator('.scard[data-open]').click();
+  assert.equal(await sugerida(), antes.slice(0, 5) + '11-21');
+  await p.locator('#mfGF').fill('2'); await p.locator('#mfS').click();
+  await naConta(c, k => !k.next && k.matches.some(m => m.nx === id && m.date.endsWith('11-21')), 'resultado com a data marcada');
+  await p.menu('ig');
+  assert.equal(await p.locator('.iga.d1').count(), 1, 'o post continua no feed depois do jogo');
 });
 
 test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançados', async () => {
