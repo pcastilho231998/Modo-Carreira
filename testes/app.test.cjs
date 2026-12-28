@@ -152,7 +152,7 @@ test('tabela: editar pontos e marcar a rodada continuam depois de recarregar', a
 test('telas: todas abrem sem erro numa carreira nova', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
-  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'ig', 'public', 'trips', 'kit', 'month', 'trophies', 'ach', 'records', 'numbers', 'mural'];
+  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'goals', 'ig', 'public', 'trips', 'kit', 'month', 'trophies', 'ach', 'records', 'numbers', 'mural'];
   for (const m of menus) { await p.menu(m); await p.waitForTimeout(150); assert.ok((await p.locator('#app').innerText()).length > 20, 'tela vazia: ' + m); assert.doesNotMatch(await p.locator('#app').innerText(), /undefined|NaN/, m); assert.deepEqual(p.erros, [], m); }
 });
 
@@ -283,4 +283,34 @@ test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançad
   await p.locator('[data-mesig$="|p"]').click(); await p.locator('[data-mesig$="|ver"]').click();
   await p.locator('.igp', { hasText: 'CRAQUE DO MÊS' }).first().waitFor();
   assert.deepEqual(p.erros, []);
+});
+
+test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await p.menu('results'); await p.locator('#app [data-season=""]').click();
+  await p.locator('[data-act="addSeason"]').click(); await p.locator('#tnX').click();
+  await p.locator('.cchip input[value="Supercopa do Brasil"]').check({ force: true });
+  await p.locator('#cmOk').click();
+  const copa = p.locator('.obj', { hasText: 'Copa do Brasil' }).filter({ hasNotText: 'Supercopa' });
+  await copa.locator('[data-objt]').click();
+  await p.locator('.objo', { hasText: 'Ser campeão' }).click(); await p.locator('#obOk').click();
+  await copa.filter({ hasText: 'Ser campeão da Copa do Brasil' }).waitFor();
+  const k = await naConta(c, k => Object.values(k.goals || {})[0]?.c['Copa do Brasil'] >= 5, 'meta trocada na conta');
+  assert.equal(Object.keys(k.goals)[0], k.seasons[1].id, 'a meta fica na temporada nova');
+  /* tirar e trazer de volta */
+  const n = await p.locator('.obj').count();
+  await p.locator('[data-objt="Supercopa do Brasil"]').click(); await p.locator('#obX').click();
+  await espera(async () => await p.locator('.obj').count() === n - 1, 'objetivo tirado');
+  await p.locator('[data-obja="reset"]').click();
+  await espera(async () => await p.locator('.obj').count() === n, 'objetivo de volta');
+  /* primeiro jogo trava as metas */
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 1);
+  await p.menu('dash'); await p.locator('.objk').click();
+  await p.locator('.objb').waitFor();
+  assert.equal(await p.locator('[data-objt]').count(), 0, 'depois do primeiro jogo não troca mais');
+  /* excluir a temporada leva as metas junto */
+  await temporada(p, 'results'); await p.locator('[data-act="delSeason"]').click();
+  await p.locator('#modal button', { hasText: /Excluir|Confirmar|Sim/ }).last().click();
+  await naConta(c, k => k.seasons.length === 1 && !Object.keys(k.goals || {}).length, 'metas apagadas com a temporada');
 });
