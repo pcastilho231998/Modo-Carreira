@@ -20,7 +20,7 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
   `camisa.json` guarda só as dobras e a sombra de uma camisa (foto gratuita 673898607 do Adobe Stock); as cores e o desenho são feitos no app. `marcas.json` traz os logos dos patrocinadores, em cores e em uma cor só para a camisa. As marcas pertencem às empresas e os contratos do app são inventados.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
-- `testes/`: abre o app num navegador e confere salvamento, contratos, tabela, telas, fotos, menu, planejamento, escalação, coletiva e telas do clube, com uma carreira de exemplo.
+- `testes/`: abre o app num navegador e confere salvamento, contratos, idade, tabela, telas, fotos, menu, planejamento, escalação, coletiva e telas do clube, com uma carreira de exemplo.
 
 ## Testes
 
