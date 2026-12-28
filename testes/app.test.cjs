@@ -285,6 +285,39 @@ test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançad
   assert.deepEqual(p.erros, []);
 });
 
+test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar, e a escolha fica gravada', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await p.menu('kit');
+  assert.equal(await p.locator('[data-spk]').count(), 0, 'sem orçamento não há proposta');
+  await p.locator('#kbIn').fill('10000001'); await p.locator('#kbIn').blur();
+  await p.locator('[data-spk]').first().waitFor();
+  const nomes = () => p.locator('.spo b').allInnerTexts(), lugar = l => p.locator('.spc').nth(['Peito', 'Manga', 'Costas'].indexOf(l));
+  const n0 = await nomes();
+  assert.equal(n0.length, 9); assert.equal(new Set(n0).size, 9, 'nenhuma empresa repetida');
+  for (let i = 0; i < 12; i++) {
+    const antes = await lugar('Peito').locator('.spo b').allInnerTexts();
+    await lugar('Peito').locator('[data-spn]').click();
+    const depois = await lugar('Peito').locator('.spo b').allInnerTexts();
+    assert.equal(depois.length, 3); assert.notDeepEqual(depois, antes);
+  }
+  const master = await lugar('Peito').locator('.spo b').first().innerText();
+  const manga = await lugar('Manga').locator('.spo b').allInnerTexts();
+  await lugar('Peito').locator('[data-spk]').first().click();
+  assert.deepEqual(await lugar('Manga').locator('.spo b').allInnerTexts(), manga, 'escolher o master não troca as propostas da manga');
+  for (const l of ['Manga', 'Costas']) await lugar(l).locator('[data-spk]').first().click();
+  assert.equal(await p.locator('[data-spk]').count(), 0);
+  await p.locator('.ktb text', { hasText: master.toUpperCase() }).first().waitFor();
+  let k = await naConta(c, k => (k.spon || []).length === 3, 'três patrocinadores na conta');
+  assert.deepEqual(k.spon.map(x => x.v).sort((a, b) => b - a), [3500000, 1000000, 500000]);
+  await lugar('Manga').locator('[data-spt]').click(); await lugar('Manga').locator('[data-spk]').nth(1).click();
+  await p.locator('#kbIn').fill('20000000'); await p.locator('#kbIn').blur();
+  k = await naConta(c, k => k.spon.some(x => x.v === 7000000), 'valores acompanham o orçamento');
+  assert.deepEqual(k.spon.map(x => x.v).sort((a, b) => b - a), [7000000, 2000000, 1000000]);
+  assert.equal(k.seasons[0].budget, 20000000);
+  await p.abrir(); await p.locator('.scard[data-open]').click(); await p.menu('kit');
+  assert.equal(await p.locator('.spw').count(), 3);
+});
+
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
