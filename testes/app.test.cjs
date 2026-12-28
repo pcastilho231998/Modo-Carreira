@@ -152,7 +152,7 @@ test('tabela: editar pontos e marcar a rodada continuam depois de recarregar', a
 test('telas: todas abrem sem erro numa carreira nova', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
-  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'ig', 'trophies', 'ach', 'records', 'numbers', 'mural'];
+  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'ig', 'public', 'trips', 'kit', 'month', 'trophies', 'ach', 'records', 'numbers', 'mural'];
   for (const m of menus) { await p.menu(m); await p.waitForTimeout(150); assert.ok((await p.locator('#app').innerText()).length > 20, 'tela vazia: ' + m); assert.doesNotMatch(await p.locator('#app').innerText(), /undefined|NaN/, m); assert.deepEqual(p.erros, [], m); }
 });
 
@@ -230,4 +230,57 @@ test('coletiva: responder, publicar no Instagram e recarregar', async () => {
   assert.equal(await p.locator('.seg .on').count(), 2);
   await p.locator('[data-prig$="|ver"]').click();
   await p.locator('.iga.fal').first().waitFor();
+});
+
+test('coletiva: outra resposta, resposta escrita à mão e outra fala do jogador', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Santos', 0, 1);
+  await p.menu('press');
+  const q = p.locator('.cvi').nth(0), fala = q.locator('.cvr p');
+  assert.equal(await q.locator('.seg button').count(), 6);
+  for (const tom of ['Acalmar', 'Explicar', 'Assumir', 'Cobrar', 'Brincar', 'Rebater']) { await q.locator('.seg button', { hasText: tom }).click(); assert.ok((await fala.innerText()).length > 20, tom); }
+  const antes = await fala.innerText();
+  await q.locator('button', { hasText: 'Outra resposta' }).click();
+  assert.notEqual(await fala.innerText(), antes);
+  await q.locator('[data-pro]').click();
+  await p.locator('#prT').fill('Vamos trabalhar <calados>. O resto é conversa.');
+  await p.locator('#prOk').click();
+  await p.locator('.cvn b', { hasText: 'Vamos trabalhar <calados>' }).waitFor();
+  await naConta(c, k => Object.values(Object.values(k.press || {})[0]?.o || {})[0]?.startsWith('Vamos trabalhar'), 'resposta própria na conta');
+  assert.deepEqual(p.erros, []);
+});
+
+test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançados', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await p.evaluate(() => {
+    const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], s = c.seasons[0].id, [a, b] = c.squad.filter(x => x.pos !== 'GOL'), y = c.start;
+    const m = (id, d, opp, venue, gf, ga, goals) => ({ id, season: s, comp: 'Brasileirão Série A', phase: 'Regular', round: 1, date: y + '-' + d, opp, venue, gf, ga, goals: goals.map(who => ({ who })) });
+    c.matches = [m('j1', '09-02', 'Santos', 'casa', 2, 0, [a.id, a.id]), m('j2', '09-09', 'Flamengo', 'fora', 1, 1, [b.id]), m('j3', '09-16', 'Bahia', 'casa', 1, 0, [a.id]), m('j4', '10-03', 'Grêmio', 'fora', 0, 2, [])];
+    localStorage.setItem('fc27_careers_v1', JSON.stringify(L));
+  });
+  await p.abrir(); await p.locator('.scard[data-open]').click();
+  await p.menu('public');
+  assert.equal(await p.locator('.kygb button').count(), 2);
+  await p.locator('[data-est]').first().click();
+  await p.locator('#esC').fill('1000'); await p.locator('#esC2').fill(''); await p.locator('#esO').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+  assert.match(await p.locator('.kygb em').innerText(), /1\.000/);
+  await p.locator('.kygb button').first().click();
+  await p.locator('.kys1', { hasText: 'dos lugares' }).waitFor();
+  await p.menu('trips');
+  await p.locator('.kym svg').waitFor();
+  assert.match(await p.locator('.kyl').first().innerText(), /Rio de Janeiro[\s\S]*Porto Alegre|Porto Alegre[\s\S]*Rio de Janeiro/);
+  await p.menu('kit');
+  await p.locator('[data-spon=""]').click();
+  await p.locator('#spN').fill('Marca <b>'); await p.locator('#spO').click();
+  await p.locator('.ktb text', { hasText: 'MARCA <B>' }).waitFor();
+  await p.locator('[data-kitig$="|p"]').click(); await p.locator('[data-kitig$="|ver"]').click();
+  await p.locator('.iga .kta').first().waitFor();
+  await p.menu('month');
+  assert.match(await p.locator('.kyv').innerText(), /3 gols/);
+  await p.locator('[data-mesig$="|p"]').click(); await p.locator('[data-mesig$="|ver"]').click();
+  await p.locator('.igp', { hasText: 'CRAQUE DO MÊS' }).first().waitFor();
+  assert.deepEqual(p.erros, []);
 });
