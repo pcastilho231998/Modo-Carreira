@@ -229,7 +229,7 @@ test('coletiva: responder, publicar no Instagram e recarregar', async () => {
   await p.menu('press');
   assert.equal(await p.locator('.seg .on').count(), 2);
   await p.locator('[data-prig$="|ver"]').click();
-  await p.locator('.iga.fal').first().waitFor();
+  await p.locator('.iga.e1, .iga.e2').first().waitFor();
 });
 
 test('coletiva: outra resposta, resposta escrita à mão e outra fala do jogador', async () => {
