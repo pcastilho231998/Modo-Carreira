@@ -314,3 +314,24 @@ test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e 
   await p.locator('#modal button', { hasText: /Excluir|Confirmar|Sim/ }).last().click();
   await naConta(c, k => k.seasons.length === 1 && !Object.keys(k.goals || {}).length, 'metas apagadas com a temporada');
 });
+
+test('nova temporada pelo Início: cancelar não muda nada, confirmar abre a virada e envelhece o elenco uma vez', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await p.menu('dash');
+  const antes = await naConta(c, k => k.squad.length, 'carreira na conta'), idade = k => k.squad.reduce((a, j) => a + (+j.age || 0), 0);
+  const de = antes.seasons[0].label;
+  assert.match(await p.locator('.hsea').innerText(), new RegExp('Temporada ' + de));
+  await p.locator('[data-act="newSeason"]').click();
+  await p.locator('#mBody [data-x="no"]').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+  assert.equal((await p.locator('.hsea b').innerText()), de, 'cancelar mantém a temporada');
+  await p.locator('[data-act="newSeason"]').click();
+  await p.locator('#mBody [data-x="yes"]').click();
+  await p.locator('#tnX').click(); await p.locator('#cmOk').click();
+  await p.locator('.obj').first().waitFor();
+  const k = await naConta(c, k => k.seasons.length === 2, 'temporada nova na conta');
+  assert.equal(idade(k), idade(antes) + antes.squad.filter(j => +j.age).length, 'um ano a mais, uma vez só');
+  await p.menu('dash');
+  assert.equal(await p.locator('.hsea b').innerText(), k.seasons[1].label);
+});
