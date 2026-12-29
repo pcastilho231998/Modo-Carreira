@@ -1182,3 +1182,53 @@ test('pesquisa: se a busca do arquivo falhar, o pedido aparece do mesmo jeito', 
   const p = await novo(); await p.route('**/pesquisa/*.json', r => r.abort()); await p.abrir(); await csa(p);
   await p.locator('.hcard[data-nav="dos"]').click(); await p.locator('#dosT').waitFor();
 });
+
+/* ---------- Digitação no celular ---------- */
+/* teclado de mentira: cobre a parte de baixo sem mudar o tamanho da página, como no iPhone */
+const comTeclado = p => p.addInitScript(() => {
+  const v = new EventTarget(); let k = 0;
+  Object.defineProperties(v, { height: { get: () => innerHeight - k }, offsetTop: { get: () => 0 }, scale: { get: () => 1 } });
+  Object.defineProperty(window, 'visualViewport', { get: () => v });
+  window.__teclado = n => { k = n; v.dispatchEvent(new Event('resize')); };
+});
+const aVista = (p, sel) => p.waitForFunction(s => {
+  const e = document.querySelector(s); if (document.activeElement !== e) return false;
+  const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + 20, b.y + b.height / 2);
+  return b.top >= 0 && b.bottom <= visualViewport.height && t === e;
+}, sel, { timeout: 3000 });
+
+test('digitação: contrato, salário e valor ficam à vista acima do teclado, e a página de trás não anda', async () => {
+  const p = await novo(conta()); await comTeclado(p);
+  await p.abrir(); await criar(p); await p.menu('transfers');
+  await p.locator('[data-act="addTransfer"]').click();
+  for (const [s, v] of [['#tfY', '3'], ['#tfW', '50000'], ['#tfF', '12000000'], ['#tfXV', '1000'], ['#tfN', 'x']]) {
+    await p.locator(s).tap(); await p.evaluate(() => window.__teclado(336));
+    await aVista(p, s); await p.keyboard.type(v);
+    assert.equal(await p.locator(s).inputValue(), v);
+  }
+  assert.equal(await p.evaluate(() => scrollY), 0);
+  /* teclado fechado sem sair do campo: os botões fixos voltam */
+  await p.evaluate(() => window.__teclado(0));
+  await p.waitForFunction(() => !document.body.classList.contains('typing'));
+});
+
+test('digitação: tocar no campo seguinte não perde o toque nem o que já foi digitado', async () => {
+  const p = await novo(conta()); await porDentro(p);
+  await p.abrir(); await criar(p); await p.menu('market');
+  await p.dentro(() => { mk().cmp = ['x1', 'x2'].map((id, i) => ({ id, name: 'Jogador ' + id, club: 'Santos', pos: 'ATA', ovr: 70 + i, pot: 75, age: 24 })); render(); });
+  await p.locator('#mkFee_x1').tap(); await p.keyboard.press('Control+a'); await p.keyboard.type('700');
+  await p.locator('#mkFee_x2').tap(); await p.keyboard.press('Control+a'); await p.keyboard.type('12'); await p.waitForTimeout(400); await p.keyboard.type('3');
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400);
+  assert.deepEqual(await p.dentro(() => mk().cmp.map(c => c.fee)), [700, 123]);
+  await p.menu('contracts');
+  const a = p.locator('[data-ctp]').nth(0), b = p.locator('[data-ctp]').nth(1);
+  await a.locator('[data-cty]').tap(); await p.keyboard.press('Control+a'); await p.keyboard.type('4');
+  await b.locator('[data-ctw]').tap(); await p.keyboard.press('Control+a'); await p.keyboard.type('70');
+  /* chega uma foto ou um dado da conta no meio da digitação */
+  await p.dentro(() => { if (typeof bgRender === 'function') bgRender(); else render(); }); await p.waitForTimeout(500);
+  await p.keyboard.type('000');
+  assert.equal(await b.locator('[data-ctw]').inputValue(), '70000');
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400);
+  assert.equal(await a.locator('[data-cty]').inputValue(), '4');
+  assert.equal(await b.locator('[data-ctw]').inputValue(), '70000');
+});
