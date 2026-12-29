@@ -33,6 +33,8 @@ do que já sabia. Carreiras criadas antes disso só passam a usar se o treinador
 | `femininos` | clubes que pedem "a" e que o app ainda trata por "o", com o nome do patch (`["URT"]`). Vale só nas carreiras deste clube |
 | `estadio` | `[nome, capacidade, segundo estádio, capacidade]` (os dois últimos são opcionais) |
 | `socios` | número de sócios publicado na imprensa; sem fonte, não colocar |
+| `sociosIni` | número baixo para começar a carreira, quando não há número publicado. O app avisa que não é oficial |
+| `sem` | assunto que ele não usa no jogo: `["base"]` tira dos comentários prontos as falas sobre base |
 | `visual` | `e` emoji do mascote, `s` listras do perfil (`l` verticais, `h` horizontais), `l` lema em duas linhas curtas, `c` duas cores se as do patch estiverem erradas, `h` corações do time se os do patch não baterem com as cores do clube (`"💙🖤"`) |
 | `datas` | `[AAAA-MM-DD, manchete, complemento, texto, competição da taça]`. O texto completa "Há 9 anos, ..." e começa em minúscula. Só coisa boa de lembrar |
 | `imprensa` | `[tipo, nome do veículo]`, com tipo rádio, TV, site ou jornal |
@@ -66,7 +68,7 @@ Mesmos tipos, mais `V:cl`, `E:cl` e `D:cl`, `bday` (aniversário do clube) e `hi
 {"q": "{k}, pergunta?", "quando": ["depois", "D"], "r": {"a": ["Resposta. *Trecho que vira manchete*."]}}
 ```
 
-- `quando` (todas têm que valer): `antes`, `depois`, `V`, `E`, `D`, `casa`, `fora`, `classico`, `bom` (3 vitórias seguidas), `mau` (3 jogos sem vencer).
+- `quando` (todas têm que valer): `antes`, `depois`, `V`, `E`, `D`, `casa`, `fora`, `classico`, `bom` (3 vitórias seguidas), `mau` (3 jogos sem vencer), `nunca` (pergunta aposentada: fica na lista para não mudar a posição das outras).
 - `r`: pelo menos 4 tons por pergunta. a acalmar, e explicar, g agradecer, n desconversar, s assumir, l elogiar, t motivar, f prometer, z sonhar, j comemorar, w lamentar, u se emocionar, v desabafar, k pedir desculpa, c cobrar, r rebater, p provocar, x ser direto, b brincar, i ironizar.
 - Campos: `{k}`, `{O}`, `{dO}`, `{aO}`, `{fan}` ("a torcida azulina").
 - **A posição na lista é o que fica salvo na carreira. Depois de publicada, a lista só cresce no fim: nunca reordenar nem apagar.** O mesmo vale para as respostas de cada tom.
