@@ -897,3 +897,28 @@ test('moeda: digita em dólar, mostra em reais com o dólar pequeno, e a cotaç�
   await p.locator('[data-fx]').click(); await p.locator('#fxX').click();
   await naConta(c, k => !('fx' in k), 'volta à cotação original');
 });
+
+test('finalizar carreira: cancelar não muda nada, finalizar mostra o resumo e o post, e reabrir desfaz sem perder jogos', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'results');
+  await jogo(p, 'Santos', 3, 1); await jogo(p, 'Bahia', 0, 2);
+  await p.menu('club');
+  await p.locator('[data-act="endCareer"]').click(); await p.locator('#modal [data-x="no"]').click();
+  assert.equal((await p.local()).fim, undefined, 'cancelar não finaliza');
+  await p.locator('[data-act="endCareer"]').click(); await p.locator('#modal [data-x="yes"]').click();
+  await p.locator('.fimh').waitFor();
+  await naConta(c, k => k.fim && k.matches.length === 2, 'finalizada na conta');
+  assert.deepEqual((await p.locator('.fimk b').allInnerTexts()), ['2', '1', '50%', '3', '3', '0']);
+  await p.locator('[data-act="endPost"]').click();
+  assert.match(await p.locator('[data-igp="fim"] .igt').innerText(), /OBRIGADO, TREINADOR!/);
+  await p.menu('dash');
+  assert.equal(await p.locator('[data-act="newSeason"], [data-act="addMatch"]').count(), 0, 'Início sem lançar nem virar temporada');
+  await p.abrir(); await p.locator('.scard', { hasText: 'Finalizada' }).click();
+  await p.locator('.fimc').click();
+  await p.locator('[data-act="reopen"]').click(); await p.locator('#modal [data-x="yes"]').click();
+  await p.locator('[data-act="newSeason"]').waitFor();
+  const k = await naConta(c, k => !('fim' in k), 'reaberta na conta');
+  assert.equal(k.matches.length, 2, 'nenhum jogo se perde');
+  await p.menu('ig');
+  assert.equal(await p.locator('[data-igo="fim"]').count(), 0, 'o post sai do Instagram');
+});
