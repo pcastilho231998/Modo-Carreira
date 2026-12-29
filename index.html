@@ -950,6 +950,8 @@ small.us{font:500 .82em/1.3 Poppins,sans-serif;color:var(--mut);letter-spacing:0
 .objo{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;margin-top:9px;padding:11px 15px;border:0;border-radius:18px;background:var(--card2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .16s var(--ease)}.objo:active{transform:scale(.98)}.objo b{display:block;font-weight:600;line-height:1.3}.objo small{font-size:13px;color:var(--mut)}.objo i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mut)}.objo.on{background:var(--btn);color:var(--onBtn)}.objo.on small{color:inherit;opacity:.88}.objo.on i{border:7px solid var(--onBtn)}
 .objk:focus-visible,.objo:focus-visible,.objp:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .acu .objs{width:52px}.acu .objs i{width:40px;height:40px}.acu .objs svg{width:22px;height:22px}
+/* história e objetivos lado a lado no Início */
+.objq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.objq::before{content:"";grid-area:1/1;padding-top:100%}.objq .objk{grid-row:1;position:relative;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;min-width:0;margin:0;padding:14px}.objq .objk:first-of-type{grid-column:1}.objq .objk:last-of-type{grid-column:2}.objq .hi{align-self:flex-start}.objq .sp{flex:1 1 auto}.objq .hcard b,.objq .hcard small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:break-word}.objq .hcard small{-webkit-line-clamp:4}.objq .hcard b{line-height:1.25}.objq .go{position:absolute;top:22px;right:16px}.objq .objg{flex:none;gap:4px}.objq .objg i{height:7px}
 /* histórias da carreira */
 .stt{display:flex;align-items:center;gap:13px;font-size:14px;line-height:1.4}.stt .cr{flex:none;width:52px;height:52px;border-radius:0}.stt .cri{border-radius:14px}.stt.big{margin-bottom:16px}.stt.big .cr{width:62px;height:62px}.stt h1{min-width:0}.objb h1{margin:14px 0 10px;font-size:36px;line-height:1.05}
 .stc{display:inline-block;margin-right:8px;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;line-height:1.4}.stc.c{background:#14391f;color:#7be495}.stc.e{background:#40350d;color:#f4cf57}.stc.d{background:#48191a;color:#ff9b92}
@@ -2337,7 +2339,7 @@ V.dash=()=>{const s=cur.seasons[cur.seasons.length-1],ms=cur.matches.filter(m=>m
 ${Pd&&!cur.fim?`<button class="hcard hot" data-prm="${Pd.id}"><span class="hi">${PRI}</span><span class="sp"><b>A imprensa quer falar com você</b><small>${esc(pressWhy(Pd))}</small></span><span class="go" aria-hidden="true">›</span></button>`:''}
 ${dosCard()}${cur.fim?'':nxCard()}
 <div class="kpis hk"><div class="kpi">${me?`<b>${me.pts}</b><span>${me.pts===1?'ponto':'pontos'} em ${igPl(me.j,'jogo')}</span>`:`<b>${ms.length}</b><span>${ms.length===1?'jogo':'jogos'}</span>`}</div><div class="kpi"><b>${o.V}V ${o.E}E ${o.D}D</b><span>na temporada</span></div>${g&&g.G?`<div class="kpi"><b>${g.G}</b><span>${g.G===1?'gol':'gols'} de ${esc(lastNm(g.name))}</span></div>`:''}</div></div>
-<div>${cur.fim?'':storyCard()+objCard()}
+<div>${cur.fim?'':homeDuo()}
 ${inj.length&&!cur.fim?`<button class="hcard" data-nav="injuries">${av(injP(inj[0]))}<span class="sp"><b>${esc(injP(inj[0]).name)} está fora</b><small>${injLeft(inj[0])===1?'Volta amanhã':`Volta em ${injLeft(inj[0])} dias`}${inj.length>1?` · mais ${igPl(inj.length-1,'jogador','jogadores')} parado${inj.length>2?'s':''}`:''}</small></span><span class="go" aria-hidden="true">›</span></button>`:''}</div></div>
 ${cur.fim?'':'<button class="btn p cta" data-act="addMatch">Lançar resultado</button>'}`};
 
@@ -6952,6 +6954,8 @@ const stSeg=R=>`<span class="objg" aria-hidden="true">${R.L.map(x=>`<i class="${
 const stEnd=w=>w===STN?['História completa','Os oito capítulos, do primeiro ao último.']:w>=5?['História para contar',`${w} de ${STN} capítulos. O resto fica para a próxima carreira.`]:w>=3?['Ficou pela metade',`${w} de ${STN} capítulos cumpridos.`]:['Não era para ser',w?`Só ${plu(w,'capítulo cumprido','capítulos cumpridos')}.`:'Nenhum capítulo cumprido.'];
 /* resumo para as outras telas; null quando a carreira começou do zero */
 function hsState(){const R=storyRun();return R&&{t:cur.story.t,caps:R.L.map(x=>({t:x.t,ok:x.st==='w',s:x.s?x.s.label:''})),ok:R.w,fim:R.over,res:stEnd(R.w)[0]}}
+/* Início: história e objetivos em dois quadrados; com um só, ele fica na largura toda */
+function homeDuo(){const a=storyCard(),b=objCard();return a&&b?`<div class="objq">${a}${b}</div>`:a+b}
 function storyCard(){const H=cur.story,R=storyRun();if(!R)return'';const x=R.a[R.a.length-1];
  return`<button class="hcard objk" data-nav="story"><span class="hi">${STI}</span><span class="sp"><b>${esc(H.t)}</b><small>${R.over?`${stEnd(R.w)[0]}: ${R.w} de ${STN} capítulos`:x?`Capítulo ${x.i+1}: ${esc(meLc(x.t))}`:R.n<STN?`${R.w} de ${STN} capítulos. O próximo abre em ${esc(stLbl(R.n))}`:'Todos os capítulos cumpridos'}</small></span><span class="go" aria-hidden="true">›</span>${stSeg(R)}</button>`}
 /* nome da temporada de número i da história, já existente ou não */
