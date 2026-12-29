@@ -1025,6 +1025,32 @@ test('história: confere os capítulos pelos lançamentos e fecha depois da oita
   await p.locator('#app [data-nav="fim"]').first().click(); await p.locator('#app', { hasText: '1 de 8 capítulos cumprido' }).waitFor();
 });
 
+test('história do North: o capítulo que ficou para trás vira o degrau seguinte, e quem está no prazo segue igual', async () => {
+  const p = await novo(), H = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../historias.json'), 'utf8')).clubes['132902'].h.find(h => h.t === 'A cadeira de Michel Salgado');
+  await p.abrir(); await criar(p, 'North');
+  /* divs: a divisão de cada temporada, a partir de 2027 */
+  const caps = async (divs, viva = true) => {
+    await p.evaluate(([H, divs]) => {
+      const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], s0 = c.seasons[0].id;
+      c.seasons = divs.map((k, i) => ({ id: i ? 's' + i : s0, label: String(2027 + i), comps: ['Brasileirão Série ' + k, 'Copa do Brasil', 'Campeonato Mineiro'] }));
+      c.matches = []; c.story = H; c.upd = Date.now(); localStorage.setItem('fc27_careers_v1', JSON.stringify(L));
+    }, [{ ...H, k: viva ? 132902 : 1 }, [...divs]]);
+    await p.abrir(); await p.locator('[data-open]').first().click(); await p.menu('story');
+    return p.locator('.objl .obj .sp > b').allInnerTexts();
+  };
+  const escrita = H.c.map(c => c[0]);
+  assert.deepEqual(await caps('D'), escrita, 'no começo nada muda');
+  assert.deepEqual(await caps('DDDCCCB'), escrita, 'no ritmo da história nada muda');
+  assert.deepEqual(await caps('DDDDD'), escrita, 'atrasado também não');
+  /* Série A em 2032, um ano antes do capítulo dos 10 da Série B */
+  const a = await caps('DDCCBA');
+  assert.deepEqual(a.slice(5, 7), ['Permanecer na Série A', 'Terminar entre os 13 da Série A']);
+  await p.locator('.obj', { hasText: 'Terminar entre os 13 da Série A' }).locator('.stv', { hasText: 'Terminar entre os 10 primeiros da Série B' }).waitFor();
+  assert.equal(new Set(await caps('DCBAAAAA')).size, 8, 'sem meta repetida');
+  assert.deepEqual(await caps('DDCCBA', false), escrita, 'as outras histórias não mudam');
+  assert.deepEqual(p.erros, []);
+});
+
 test('finalizar carreira: cancelar não muda nada, finalizar mostra o resumo e o post, e reabrir desfaz sem perder jogos', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p); await temporada(p, 'results');

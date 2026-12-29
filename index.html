@@ -956,7 +956,7 @@ small.us{font:500 .82em/1.3 Poppins,sans-serif;color:var(--mut);letter-spacing:0
 .stt{display:flex;align-items:center;gap:13px;font-size:14px;line-height:1.4}.stt .cr{flex:none;width:52px;height:52px;border-radius:0}.stt .cri{border-radius:14px}.stt.big{margin-bottom:16px}.stt.big .cr{width:62px;height:62px}.stt h1{min-width:0}.objb h1{margin:14px 0 10px;font-size:36px;line-height:1.05}
 .stc{display:inline-block;margin-right:8px;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;line-height:1.4}.stc.c{background:#14391f;color:#7be495}.stc.e{background:#40350d;color:#f4cf57}.stc.d{background:#48191a;color:#ff9b92}
 .stk{display:block;width:100%;margin-bottom:11px;padding:16px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .16s var(--ease)}.stk:active{transform:scale(.98)}.stk b{display:block;font:700 25px/1.08 var(--num)}.stk span:not(.stc){display:block;margin:7px 0 11px;font-size:14.5px;line-height:1.45}.stk small{font-size:13.5px;color:var(--mut)}.stk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.dosf{margin:8px 4px 0;padding-left:18px;font-size:14px;line-height:1.5}.dosf li{margin:6px 0}.dosf a{color:inherit;overflow-wrap:anywhere}.stx{margin:16px 4px 20px;font-size:15.5px;line-height:1.6}.stn{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--cB);color:#fff;font:700 18px/1 var(--num)}.stf{opacity:.62}
+.obj p.stv{margin-top:6px;opacity:.85}.dosf{margin:8px 4px 0;padding-left:18px;font-size:14px;line-height:1.5}.dosf li{margin:6px 0}.dosf a{color:inherit;overflow-wrap:anywhere}.stx{margin:16px 4px 20px;font-size:15.5px;line-height:1.6}.stn{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--cB);color:#fff;font:700 18px/1 var(--num)}.stf{opacity:.62}
 .stm{min-height:44px;margin:2px 0 -10px;padding:0;border:0;background:none;color:var(--acc);font:600 13.5px Poppins,sans-serif;cursor:pointer}.objo:disabled{opacity:.5;cursor:default}
 .objg .f{margin:0;background:rgba(255,255,255,.1)}.sthas{color:var(--acc);font-weight:600}
 /* ---------- finalizar carreira: resumo e post de despedida ---------- */
@@ -6968,6 +6968,7 @@ function stOk(k,s,X){const[ty,a,b,c,d]=k,mk=myDivK(s),lg=()=>X['l'+s.id]||(X['l'
  case'cam':return mk===a?{ok:!!lg().champ,t:lg().pos&&lg().j?`${lg().pos}º lugar`:''}:{};
  case'copa':return{ok:ops.some(c=>{const o=objRun(s,c);return o.champ||o.n>0&&o.lv>=b})};
  case'tit':{const T=stTit(s);return{ok:a?ops.some(c=>T.includes(c)||(isLeagueComp(c)?mk&&DVN(mk)===c&&lg().champ:objRun(s,c).champ)):T.length>0}}
+ case'titn':{const i=cur.seasons.indexOf(s),B=new Set(cur.trophies.filter(t=>t.src==='historico').map(t=>t.comp));cur.seasons.slice(0,i).forEach(x=>stTit(x).forEach(c=>B.add(c)));return{ok:stTit(s).some(c=>!B.has(c))}}
  case'tits':return cnt(cur.seasons.slice(0,cur.seasons.indexOf(s)+1).reduce((n,x)=>n+stTit(x).length,0),a);
  case'venc':{const n=V(M().filter(m=>ops.includes(m.opp)&&(!c||m.comp===c)&&(!d||m.venue===d)));return{ok:n>=b,t:b>1&&n?`${n} de ${b}`:''}}
  case'vencT':return cnt(V(cur.matches.filter(m=>m.opp===a&&!OBNO.includes(m.comp)&&cur.seasons.findIndex(x=>x.id===m.season)<=cur.seasons.indexOf(s))),b);
@@ -6988,10 +6989,31 @@ function stOk(k,s,X){const[ty,a,b,c,d]=k,mk=myDivK(s),lg=()=>X['l'+s.id]||(X['l'
  return{}}
 /* gols por jogador na temporada, do maior para o menor */
 function stGoals(s){const g={...autoStats(s.id).g};for(const r of cur.stats[s.id]||[])g[r.pid]=num(g[r.pid])+num(r.ga);return Object.entries(g).map(([id,n])=>({p:P(id),n})).filter(x=>x.p&&x.n).sort((a,b)=>b.n-a.n)}
+/* Histórias que mudam com a carreira (STV: por enquanto só a que o Pedro joga). Quando a temporada de um capítulo chega e a meta já ficou para
+   trás, ele vira o degrau seguinte da mesma escada. Conta só o que aconteceu antes da temporada do capítulo, então capítulo aberto não muda mais;
+   os fechados são uma previsão com o que se sabe hoje. Quem está atrasado continua com as metas escritas. Nada é gravado. */
+const STV={'132902|A cadeira de Michel Salgado':1},stViva=H=>!!H&&!!STV[H.k+'|'+H.t];
+const STLG=[['Chegar ao mata-mata da Série D',['liga','D',8]],['Subir para a Série C',['sobe','C']],['Terminar no G-8 da Série C',['liga','C',8]],['Subir para a Série B',['sobe','B']],['Terminar entre os 10 primeiros da Série B',['liga','B',10]],['Subir para a Série A',['sobe','A']],['Permanecer na Série A',['liga','A',16]],['Terminar entre os 13 da Série A',['liga','A',13]],['Terminar no G-6 da Série A',['liga','A',6]],['Terminar no G-4 da Série A',['liga','A',4]],['Chegar às oitavas da Libertadores',['copa',LIBT,3]],['Ser campeão da Série A',['cam','A']],['Chegar à semifinal da Libertadores',['copa',LIBT,5]],['Ganhar a Libertadores',['tit',LIBT]]];
+const stCp=(c,L)=>L.map(([t,v])=>[t,v===7?['tit',c]:['copa',c,v]]);
+const STCP={'Campeonato Mineiro':stCp('Campeonato Mineiro',[['Chegar à semifinal do Mineiro',5],['Chegar à final do Mineiro',6],['Ganhar o Campeonato Mineiro',7]]),
+ [CDB]:stCp(CDB,[['Passar da segunda fase da Copa do Brasil',2],['Chegar às oitavas da Copa do Brasil',3],['Chegar às quartas da Copa do Brasil',4],['Chegar à semifinal da Copa do Brasil',5],['Chegar à final da Copa do Brasil',6],['Ganhar a Copa do Brasil',7]])};
+const STTT=[['Ganhar uma taça',['tit','']],['Ganhar uma taça que o clube ainda não tem',['titn']]];
+/* devolve os capítulos valendo hoje; o que mudou leva também o texto antigo e, se a meta foi para outro capítulo, o número dele */
+function stCaps(H,X){if(!stViva(H))return H.c;const SS=cur.seasons,n=Math.min(SS.length,STN),man=H.man||{},memo={},hit=(k,j)=>{const q=k.join()+'|'+j;if(memo[q]===undefined)try{memo[q]=!!stOk(k,SS[j],X).ok}catch(e){memo[q]=false}return memo[q]};
+ const last=SS[n-1],lk=myDivK(last),lL=lk?objLg(last,DVN(lk)):{},lx=DVK.indexOf(lk),fut=lk?DVK[Math.min(3,Math.max(0,lx+(lL.up?-1:lL.down?1:0)))]:'',out=[];
+ H.c.forEach((c,i)=>{const T=Math.min(i,n),K=i<n?myDivK(SS[i]):fut,key=k=>k.join(),done=k=>{for(let j=0;j<T;j++)if(hit(k,j))return true;return out.some((o,q)=>key(o[2])===key(k)&&man[q]&&SS.findIndex(x=>x.id===man[q])<T&&man[q])};
+  /* a mesma meta já está em um capítulo anterior que, até ali, não foi cumprido */
+  const dup=k=>out.findIndex((o,q)=>{if(key(o[2])!==key(k)||man[q]&&SS.findIndex(x=>x.id===man[q])<T)return false;for(let j=q;j<T;j++)if(hit(k,j))return false;return true});
+  const old=k=>k[0]==='sobe'?!!K&&K<=k[1]:k[0]==='liga'&&K&&K<k[1]?true:k[0]==='copa'&&k[1]===CDB&&k[2]<=2&&K==='A'?true:done(k);
+  if(!old(c[2])&&dup(c[2])<0)return out.push(c);
+  const k=c[2],E=k[0]==='tit'&&!k[1]?STTT:k[0]==='copa'?STCP[k[1]]:STLG;if(!E)return out.push(c);
+  const nx=E.find(([t,q])=>!old(q)&&dup(q)<0)||E[E.length-1];if(key(nx[1])===key(k))return out.push(c);
+  out.push([nx[1][0]==='sobe'&&done(nx[1])?nx[0].replace('Subir','Voltar'):nx[0],'',nx[1],c[0],old(k)?0:1+dup(k)])});
+ return out}
 /* situação da história: f fechado, a aberto, w cumprido, l perdido */
 let STM=null;
 function storyRun(){const H=cur.story,SS=cur.seasons;if(!H)return null;if(STM&&STM.c===cur&&STM.r===rev)return STM.o;const X={},n=Math.min(SS.length,STN),over=SS.length>STN||!!cur.fim;
- const L=H.c.map((c,i)=>{const o={i,t:c[0],d:c[1],st:'f'},mn=(H.man||{})[i];if(i>=n)return over?{...o,st:'l'}:o;const ms=mn&&SS.find(x=>x.id===mn);if(ms)return{...o,st:'w',s:ms,man:1};
+ const L=stCaps(H,X).map((c,i)=>{const o={i,t:c[0],d:c[1],st:'f',old:c[3]||'',mv:c[4]||0},mn=(H.man||{})[i];if(i>=n)return over?{...o,st:'l'}:o;const ms=mn&&SS.find(x=>x.id===mn);if(ms)return{...o,st:'w',s:ms,man:1};
   for(let k=i;k<n;k++){let r={};try{r=stOk(c[2],SS[k],X)}catch(e){}if(r.ok)return{...o,st:'w',s:SS[k]};o.p=r.t||''}
   o.st=over?'l':'a';return o});
  const o={L,n,over,w:L.filter(x=>x.st==='w').length,a:L.filter(x=>x.st==='a')};STM={c:cur,r:rev,o};return o}
@@ -7007,18 +7029,19 @@ function storyCard(){const H=cur.story,R=storyRun();if(!R)return'';const x=R.a[R
 const stLbl=i=>cur.seasons[i]?cur.seasons[i].label:seasonLabel(cur.start,cur.fmt,i);
 V.story=()=>{const H=cur.story,R=storyRun();if(!R)return`<h1>História</h1><div class="empty">Esta carreira começou do zero. ${talesOf(cur.club)&&cur.seasons.length===1?'Você ainda pode escolher uma.':'Dá para escolher uma história ao criar uma carreira nova.'}</div>${talePick()}`;const E=stEnd(R.w);
  return`<h1 style="margin-bottom:10px">História</h1><div class="objb"><div><span class="n">${R.w}<small> de ${STN}</small></span><p><strong>${esc(R.over?E[0]:H.t)}</strong><br>${R.over?esc(E[1]):`${R.n}ª de ${STN} temporadas`}</p></div>${stSeg(R)}</div>
-<div class="card objl">${R.L.map(x=>`<div class="obj${x.st==='f'?' stf':''}"><span class="stn">${x.i+1}</span><div class="sp"><b>${esc(x.t)}</b><p>${x.st==='w'?`Cumprido em ${esc(x.s.label)}${x.man?', marcado por você':''}`:x.st==='f'?`Abre em ${esc(stLbl(x.i))}`:x.st==='l'?'Não aconteceu a tempo':esc([x.d,x.p].filter(Boolean).join('. ')||'Em aberto')}</p>${x.st==='a'?`<button class="stm" data-stm="${x.i}">Já cumpri</button>`:x.man?`<button class="stm" data-stm="${x.i}">Desfazer</button>`:''}</div>${x.st==='f'?'':objSt(x.st)}</div>`).join('')}</div>
-<p class="stx">${esc(H.h)}</p>${stInfo(H)}<p class="note">O app confere os capítulos pelos resultados, pela Tabela, pelas Estatísticas, pelas Transferências e pelos troféus. A regra fica por sua conta.</p>`};
+<div class="card objl">${R.L.map(x=>`<div class="obj${x.st==='f'?' stf':''}"><span class="stn">${x.i+1}</span><div class="sp"><b>${esc(x.t)}</b><p>${x.st==='w'?`Cumprido em ${esc(x.s.label)}${x.man?', marcado por você':''}`:x.st==='f'?`Abre em ${esc(stLbl(x.i))}`:x.st==='l'?'Não aconteceu a tempo':esc([x.d,x.p].filter(Boolean).join('. ')||'Em aberto')}</p>${x.old?`<p class="stv">Era “${esc(x.old)}”. ${x.mv?`Essa meta foi para o capítulo ${x.mv}.`:'Você chegou lá antes da hora.'}</p>`:''}${x.st==='a'?`<button class="stm" data-stm="${x.i}">Já cumpri</button>`:x.man?`<button class="stm" data-stm="${x.i}">Desfazer</button>`:''}</div>${x.st==='f'?'':objSt(x.st)}</div>`).join('')}</div>
+<p class="stx">${esc(H.h)}</p>${stInfo(H)}${stViva(H)&&!R.over?'<p class="note">Esta história acompanha a carreira. Se você chegar a uma meta antes da temporada dela, o capítulo vira um desafio maior.</p>':''}<p class="note">O app confere os capítulos pelos resultados, pela Tabela, pelas Estatísticas, pelas Transferências e pelos troféus. A regra fica por sua conta.</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stw],[data-sti],[data-stb],[data-stm]');if(!b||b.disabled)return;const D=b.dataset;
- if(D.stm!==undefined){if(!cur||!cur.story)return;const i=D.stm,m=cur.story.man=cur.story.man||{};if(m[i]){delete m[i];save();render()}else ask(`Marcar "${cur.story.c[i][0]}" como cumprido?`,()=>{m[i]=ctSid();save();render()});return}
+ if(D.stm!==undefined){if(!cur||!cur.story)return;const i=D.stm,m=cur.story.man=cur.story.man||{};if(m[i]){delete m[i];save();render()}else ask(`Marcar "${storyRun().L[i].t}" como cumprido?`,()=>{m[i]=ctSid();save();render()});return}
  if(cur){if(cur.story||cur.seasons.length!==1)return;if(D.stb==='go'){const h=talesOf(cur.club).h[view.i];cur.story={...JSON.parse(JSON.stringify(h)),k:dosId()};save();go({v:'story'});toast('História escolhida');return}if(D.stb==='n')return go({v:'story'})}else if(!draft)return;
  if(D.stw!==undefined){draft.tale=D.stw==='1';return render()}
  if(D.sti!==undefined)return go({v:'tales',i:+D.sti});
  if(D.stb==='l')go({v:'tales'});else if(D.stb==='n')go('new');else if(D.stb==='d'){talesDraw();go({v:'tales'})}else if(D.stb==='go')ACT.create(b)});
 /* aviso quando um lançamento cumpre um capítulo; a primeira leitura da carreira é só base */
 let stB=null;
-function storyWatch(){if(!cur||!cur.story){stB=null;return}let R;try{R=storyRun()}catch(e){return}const m=R.L.map(x=>x.st),k=cur.seasons.length,nw=stB&&stB.c===cur&&stB.k<=k?R.L.filter((x,i)=>x.st==='w'&&!x.man&&stB.m[i]!=='w'):[];stB={c:cur,k,m};
- if(nw.length)setTimeout(()=>objPop(nw,'Capítulo '+(nw[0].i+1)+' cumprido','story'),300)}
+function storyWatch(){if(!cur||!cur.story){stB=null;return}let R;try{R=storyRun()}catch(e){return}const m=R.L.map(x=>x.st),k=cur.seasons.length,nw=stB&&stB.c===cur&&stB.k<=k?R.L.filter((x,i)=>x.st==='w'&&!x.man&&stB.m[i]!=='w'):[];const t=R.L.map(x=>x.t),mu=stB&&stB.c===cur&&stB.k<=k?R.L.filter((x,i)=>x.old&&stB.t[i]!==x.t):[];stB={c:cur,k,m,t};
+ if(nw.length)setTimeout(()=>objPop(nw,'Capítulo '+(nw[0].i+1)+' cumprido','story'),300);
+ if(mu.length)setTimeout(()=>objPop(mu,'Capítulo '+(mu[0].i+1)+' mudou','story'),nw.length?900:300)}
 
 /* ---------- Pesquisa do clube ----------
    pesquisa/<id do clube no patch>.json traz o que foi pesquisado sobre o clube: apelidos, imprensa da cidade, jeito da torcida, bordões, perguntas da
