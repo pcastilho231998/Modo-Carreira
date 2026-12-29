@@ -954,7 +954,7 @@ small.us{font:500 .82em/1.3 Poppins,sans-serif;color:var(--mut);letter-spacing:0
 .stt{display:flex;align-items:center;gap:13px;font-size:14px;line-height:1.4}.stt .cr{flex:none;width:52px;height:52px;border-radius:0}.stt .cri{border-radius:14px}.stt.big{margin-bottom:16px}.stt.big .cr{width:62px;height:62px}.stt h1{min-width:0}.objb h1{margin:14px 0 10px;font-size:36px;line-height:1.05}
 .stc{display:inline-block;margin-right:8px;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;line-height:1.4}.stc.c{background:#14391f;color:#7be495}.stc.e{background:#40350d;color:#f4cf57}.stc.d{background:#48191a;color:#ff9b92}
 .stk{display:block;width:100%;margin-bottom:11px;padding:16px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .16s var(--ease)}.stk:active{transform:scale(.98)}.stk b{display:block;font:700 25px/1.08 var(--num)}.stk span:not(.stc){display:block;margin:7px 0 11px;font-size:14.5px;line-height:1.45}.stk small{font-size:13.5px;color:var(--mut)}.stk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.stx{margin:16px 4px 20px;font-size:15.5px;line-height:1.6}.stn{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--cB);color:#fff;font:700 18px/1 var(--num)}.stf{opacity:.62}
+.dosf{margin:8px 4px 0;padding-left:18px;font-size:14px;line-height:1.5}.dosf li{margin:6px 0}.dosf a{color:inherit;overflow-wrap:anywhere}.stx{margin:16px 4px 20px;font-size:15.5px;line-height:1.6}.stn{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--cB);color:#fff;font:700 18px/1 var(--num)}.stf{opacity:.62}
 .stm{min-height:44px;margin:2px 0 -10px;padding:0;border:0;background:none;color:var(--acc);font:600 13.5px Poppins,sans-serif;cursor:pointer}.objo:disabled{opacity:.5;cursor:default}
 .objg .f{margin:0;background:rgba(255,255,255,.1)}.sthas{color:var(--acc);font-weight:600}
 /* ---------- finalizar carreira: resumo e post de despedida ---------- */
@@ -2295,7 +2295,7 @@ const NAVA=[['ini','Início',NAVI('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),[[
  ['ele','Elenco',NAVI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18.5 14.500c2 .8 3 2.700 3 5.500"/>'),[['squad','Equipe'],['lineup','Escalação'],['plan','Planejamento'],['contracts','Contratos'],['injuries','Lesões']]],
  ['jog','Jogos',NAVI('<circle cx="12" cy="12" r="9"/><path d="M12 7.500l4 3-1.500 4.700h-5L8 10.500z"/>'),[['results','Resultados'],['table','Tabela'],['stats','Estatísticas'],['press','Coletiva']]],
  ['mer','Mercado',NAVI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'),[['transfers','Transferências'],['market','Propostas'],['sim','Simulador']]],
- ['clu','Clube',NAVI('<path d="M12 3l7.500 2.800v5.400c0 4.600-3.100 8-7.500 9.800-4.400-1.800-7.500-5.200-7.500-9.800V5.800z"/>'),[['club','Clube'],['fim','Resumo da carreira'],['story','História'],['goals','Objetivos'],['ig','Instagram'],['public','Público e renda'],['trips','Viagens'],['kit','Uniforme'],['month','Craque do mês'],['trophies','Troféus'],['ach','Conquistas'],['records','Recordes'],['mural','Mural'],['numbers','Dashboard']]]];
+ ['clu','Clube',NAVI('<path d="M12 3l7.500 2.800v5.400c0 4.600-3.100 8-7.500 9.800-4.400-1.800-7.500-5.200-7.500-9.800V5.800z"/>'),[['club','Clube'],['fim','Resumo da carreira'],['story','História'],['tales','Histórias'],['dos','Pesquisa do clube'],['goals','Objetivos'],['ig','Instagram'],['public','Público e renda'],['trips','Viagens'],['kit','Uniforme'],['month','Craque do mês'],['trophies','Troféus'],['ach','Conquistas'],['records','Recordes'],['mural','Mural'],['numbers','Dashboard']]]];
 const NAVH={squad:'squad',lineup:'lineup',contracts:'contracts',trophies:'trophies',records:'records',numbers:'dash'},NAVS=['results','table','stats','transfers'];
 const navKey=()=>view.v==='hub'?Object.keys(NAVH).find(k=>NAVH[k]===(view.tab||'squad')):view.v;
 const navArea=k=>NAVA.find(a=>a[3].some(t=>t[0]===k))||NAVA[0];
@@ -2321,10 +2321,10 @@ function toSim({simp,ov}){const[a,z,r]=(ov||'').split('|');navGo('sim',{simPos:s
 V.club=()=>{const A=teamAch(),n=igFeed().length,tr=cur.trophies.filter(t=>t.src!=='historico').length,w=wdl(cur.matches);needB('img/trofeus.json','tr');
  const sid=ctSid(),pb=pubAll().filter(x=>x.m.season===sid),vg=vgFora().filter(m=>m.season===sid).length,ms=mesAll().filter(x=>x.C.length&&!x.open).pop(),sn=sponOf(sid).length;
  const D=[['ig','Instagram do clube','Reforços, resultados, despedidas e memórias',n,n===1?'post':'posts',' mw4',ICON.ig],['public','Público e renda','',pb.length?nInt(pbAvg(pb)/1e3)+' mil':'0',pb.length?'por jogo':'jogos','',PBI],['trips','Viagens','',vg,vg===1?'viagem':'viagens','',VGI],['kit','Uniforme e patrocínio','',sn||'3',sn?sn===1?'patrocinador':'patrocinadores':'camisas','',KTI],['month','Craque do mês','',ms?lastNm(ms.C[0].p.name):'0',ms?msNm(ms.ym).slice(0,3):'votações','',MSI]],
- H=[['trophies','Troféus','',tr,'na carreira','',ICON.mural],['ach','Conquistas','',A.filter(a=>a.ok).length,'de '+A.length,'',ICON.ach],['records','Recordes','','Top 10','','',NAVI('<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>')],['numbers','Dashboard','',w.j?pctV(w)+'%':'0',w.j?'vitórias':'jogos','',ICON.stats],['mural','Mural de campeões','Campeões e artilheiros desde 2010','','',' mw1',ICON.table]],
+ H=[['trophies','Troféus','',tr,'na carreira','',ICON.mural],['ach','Conquistas','',A.filter(a=>a.ok).length,'de '+A.length,'',ICON.ach],['records','Recordes','','Top 10','','',NAVI('<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>')],['numbers','Dashboard','',w.j?pctV(w)+'%':'0',w.j?'vitórias':'jogos','',ICON.stats],['mural','Mural de campeões','Campeões e artilheiros desde 2010','','',' mw1',ICON.table],...(dosId()?[['dos','Pesquisa do clube',dosOf()?'Imprensa, torcida, datas e fontes':'O pedido para deixar tudo com a cara do clube','','',' mw4',DSI]]:[])],
  tl=T=>T.map(([k,t,d,v,l,c,i])=>`<button class="mi${c}" data-nav="${k}"><span class="ic">${i}</span>${k==='mural'?`<span class="cups" aria-hidden="true">${['Brasileirão Série A','Copa do Brasil','CONMEBOL Libertadores'].map(mcCup).join('')}</span>`:k==='ig'?`<span class="igv" aria-hidden="true">${igFeed().slice(0,2).map(p=>igArts(p,1)[0]).join('')}</span>`:''}<span class="mt"><h3>${t}</h3>${d?`<p>${d}</p>`:''}</span>${v!==''?`<span class="k">${esc(v)}${l?`<small>${esc(l)}</small>`:''}</span>`:''}</button>`).join('');
  return`<div class="card clbt">${FOTO[cur.id]?`<button data-act="coachPhoto" aria-label="Ver foto do treinador" class="clbf">${coachAv('av lg')}</button>`:''}<span class="sp"><b>${esc(cur.coach)}</b><span class="mut small">${cur.fim?'Carreira finalizada · '+esc(fimYs()):'Treinador · '+esc(cur.name)}</span></span><button class="btn s" data-act="editCareer">Editar</button>${cur.fim?'<button class="btn p s clbe" data-nav="fim">Ver o resumo da carreira</button>':'<button class="btn s clbe" data-act="endCareer">Finalizar carreira</button>'}</div>
-${storyCard()}${cur.fim?'':objCard()}
+${storyCard()||talePick()}${cur.fim?'':objCard()}
 <div class="menu clb"><div class="sect">Dia a dia do clube</div>${tl(D)}<div class="sect">História</div>${tl(H)}</div>
 <button class="btn" data-go="home" style="width:100%;margin-top:14px">Trocar de carreira</button>`};
 
@@ -2335,7 +2335,7 @@ V.dash=()=>{const s=cur.seasons[cur.seasons.length-1],ms=cur.matches.filter(m=>m
  return`<div class="row hsea"><span class="sp">Temporada <b>${esc(s.label)}</b></span>${cur.fim?'':'<button class="btn s" data-act="newSeason">Nova temporada</button>'}</div>
 <div class="hgrid"><div>${cur.fim?fimCard():''}${m?`<button class="hlast" data-match="${m.id}"><small>Último jogo · ${esc(igComp(m.comp).replace('Brasileirão ',''))}${igPh(m)?', '+esc(igPh(m)):''}</small><span class="hsc">${crestOf(fo?m.opp:cur.club,'cr')}<b>${num(fo?m.ga:m.gf)}<i>x</i>${num(fo?m.gf:m.ga)}</b>${crestOf(fo?cur.club:m.opp,'cr')}</span><small>${esc(igLine(m).replace(/ \d+ x \d+ /,' x '))} · ${fmtDate(m.date)}</small></button>`:`<div class="hlast"><b style="font-size:17px">A temporada ${esc(s.label)} ainda não começou</b><small>Lance o primeiro resultado para o painel ganhar vida.</small></div>`}
 ${Pd&&!cur.fim?`<button class="hcard hot" data-prm="${Pd.id}"><span class="hi">${PRI}</span><span class="sp"><b>A imprensa quer falar com você</b><small>${esc(pressWhy(Pd))}</small></span><span class="go" aria-hidden="true">›</span></button>`:''}
-${cur.fim?'':nxCard()}
+${dosCard()}${cur.fim?'':nxCard()}
 <div class="kpis hk"><div class="kpi">${me?`<b>${me.pts}</b><span>${me.pts===1?'ponto':'pontos'} em ${igPl(me.j,'jogo')}</span>`:`<b>${ms.length}</b><span>${ms.length===1?'jogo':'jogos'}</span>`}</div><div class="kpi"><b>${o.V}V ${o.E}E ${o.D}D</b><span>na temporada</span></div>${g&&g.G?`<div class="kpi"><b>${g.G}</b><span>${g.G===1?'gol':'gols'} de ${esc(lastNm(g.name))}</span></div>`:''}</div></div>
 <div>${cur.fim?'':storyCard()+objCard()}
 ${inj.length&&!cur.fim?`<button class="hcard" data-nav="injuries">${av(injP(inj[0]))}<span class="sp"><b>${esc(injP(inj[0]).name)} está fora</b><small>${injLeft(inj[0])===1?'Volta amanhã':`Volta em ${injLeft(inj[0])} dias`}${inj.length>1?` · mais ${igPl(inj.length-1,'jogador','jogadores')} parado${inj.length>2?'s':''}`:''}</small></span><span class="go" aria-hidden="true">›</span></button>`:''}</div></div>
@@ -2415,7 +2415,7 @@ const ovrDelta=p=>{if(!p.ovrs||cur.seasons.length<2)return 0;const i=cur.seasons
 function cleanLineup(){if(!cur||!cur.lineup)return;const ok=id=>cur.squad.some(p=>p.id===id&&p.loan!=='out');const L=cur.lineup;let ch=0;
  for(const k in L.slots)if(!ok(L.slots[k])){delete L.slots[k];ch=1}if(Array.isArray(L.bench)){const xs=Object.values(L.slots),b=Array.from(L.bench,id=>id&&ok(id)&&!xs.includes(id)?id:'');if(b.some((id,i)=>id!==L.bench[i])){L.bench=b;ch=1}}if(ch)setTimeout(save,0)}
 function applyAgePend(){const a=cur&&cur.agePend;if(!a)return;const s=cur.seasons.find(x=>x.id===a.sid);if(s){const ids=new Set(a.ids||[]);for(const p of cur.squad)if(ids.has(p.id)&&num(p.age))p.age=num(p.age)+1;s.aged=(s.aged||[]).concat(a.ids||[])}delete cur.agePend;setTimeout(save,0)}
-function render(){igCorte();cleanLineup();applyAgePend();syncAges();trackOvr();applyTheme();crumbs();document.body.classList.toggle('incar',!!cur);const tabX=[...document.querySelectorAll('#app>.tabs,#app>.mcs')].map(t=>t.scrollLeft);$('#app').classList.toggle('enter',entering);entering=false;$('#app').innerHTML=(cur||['home','new','tales'].includes(view.v))?V[view.v]():V.home();
+function render(){dosSync();igCorte();cleanLineup();applyAgePend();syncAges();trackOvr();applyTheme();crumbs();document.body.classList.toggle('incar',!!cur);const tabX=[...document.querySelectorAll('#app>.tabs,#app>.mcs')].map(t=>t.scrollLeft);$('#app').classList.toggle('enter',entering);entering=false;$('#app').innerHTML=(cur||['home','new','tales'].includes(view.v))?V[view.v]():V.home();
  document.querySelectorAll('#app>.tabs,#app>.mcs').forEach((t,i)=>{const o=t.querySelector('.on');if(tabX[i])t.scrollLeft=tabX[i];if(!o)return;const a=o.offsetLeft-t.offsetLeft-28,z=a+o.offsetWidth+56;if(a<t.scrollLeft)t.scrollLeft=a;else if(z>t.scrollLeft+t.clientWidth)t.scrollLeft=z-t.clientWidth});fxHints($('#app'));achWatch();objWatch();storyWatch();igAfter()}
 /* Festa ao cadastrar um título conquistado na carreira */
 function champion(comp,year){const ti=(cur.tImg||{})[comp]||IMG.tr[comp];const el=document.createElement('button');el.className='champ';el.type='button';el.setAttribute('aria-label','Fechar');el.innerHTML=`<div class="cupw">${ti?`<img src="${esc(ti)}" alt="">`:cupSvg('#f7c948')}</div><b>Campeão!</b><span>${esc(comp)} · ${esc(year)}</span>`;document.body.append(el);
@@ -2748,7 +2748,7 @@ ${ctDf('crD')}<div class="f"><label for="crO">Observação (opcional)</label><in
  customClub:()=>{const v=$('#nCustom').value.trim();if(v){draft.club=v;draft.league='';render()}},
  create:()=>{if(!draft.club)return;const TL=draft.tale!==false&&talesOf(draft.club);if(TL&&(view.v!=='tales'||view.i==null))return go({v:'tales'});const c=blankCareer({name:draft.name.trim()||'Carreira '+draft.club,coach:draft.coach.trim()||COACH,club:draft.club,league:draft.league,start:num(draft.start)||2026,fmt:draft.fmt});
   const T0=TEAMN[draft.club];if(T0){c.clubId=T0.id;c.lineup.form=FORMS[T0.form]?T0.form:c.lineup.form}const roster=PLAYERS().filter(p=>T0?p.cid===T0.id:p.club===draft.club);c.squad=roster.map(p=>({...fromBase(p),id:uid()}));
-  if(TL)c.story={...JSON.parse(JSON.stringify(TL.h[view.i])),k:c.clubId};if(c.league)ensureTFor(c);S.careers.unshift(c);applyHist();cur=c;draft=null;save();go('dash');toast(roster.length?`${roster.length} jogadores carregados no elenco`:'Carreira criada')},
+  c.pq={on:1};if(TL)c.story={...JSON.parse(JSON.stringify(TL.h[view.i])),k:c.clubId};if(c.league)ensureTFor(c);S.careers.unshift(c);applyHist();cur=c;draft=null;save();go('dash');toast(roster.length?`${roster.length} jogadores carregados no elenco`:'Carreira criada')},
  coachPhoto:b=>{if(!FOTO[cur.id])return;const el=document.createElement('div');el.className='fotov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Foto do treinador');
   el.innerHTML=`<img src="${esc(FOTO[cur.id])}" alt="${esc(cur.coach)}"><div class="row"><button class="btn" type="button" data-e>Trocar foto</button><button class="btn" type="button" data-x>Fechar</button></div>`;
   const key=e=>{if(e.key==='Escape')bye()},bye=()=>{document.removeEventListener('keydown',key);el.remove();if(b&&b.isConnected)b.focus({preventScroll:true})};
@@ -3636,7 +3636,7 @@ function igFzCap(p,K,H,fan){const f=p.f,c=igComp(f.c).replace('Brasileirão Sér
   jj=!two?'':f.L.length>2||rs[0]!==rs[1]?`${cap(g(f.L[0]))}, ${g(f.L[1])}`:rs[0]>0?`Vencemos os dois jogos, ${pl(f.L[0])} e ${pl(f.L[1])},`:`Foram dois empates, ${pl(f.L[0])} e ${pl(f.L[1])},`,d=two?`${jj} e ${f.pen?`a vaga veio nos pênaltis: ${f.pen[0]} a ${f.pen[1]}`:`passamos ${igPelo(o)} com ${ag} no agregado`}.`:`${cap(g(f.m))} e ${f.pen?`a vaga veio nos pênaltis: ${f.pen[0]} a ${f.pen[1]}`:'deixamos '+igOc(o)+' pelo caminho'}.`;
  return v('fk',[`Estamos ${na} ${dc}! ✅`,'Classificados! ✅','A vaga é nossa! ✅',`Vamos ${pa}! ✅`])+`\n\n${d} ${f.pen?v('fk1',['Haja coração!','Sofrido, do jeito que a gente conhece.','Frieza de quem bateu e mão de quem pegou.']):v('fk2',igRiv(o)?[`E ${igOc(o)} fica pelo caminho. Boa viagem de volta. 👋`,`O ${igVz(o)} assiste ao resto pela TV. 📺`]:[`Seguimos vivos ${nc}.`,'O sonho continua.','Um passo de cada vez.','Grupo fechado e cabeça no próximo.'])}\n\n${v('fk3',['Quem foi o cara do confronto?','Obrigado pelo apoio nos '+(two?'dois jogos':'90 minutos')+', '+fan+'!','Quem você quer pegar agora?'])}${end}`}
 const igPelo=c=>(IGFE.test(c)?'pela ':'pelo ')+c;
-function igCap(p){const s=igCap0(p);if(!/^(res|new|stay|cup|up|ann|bday|mar|ren|num|anv|spo)$/.test(p.ty))return s;const i=s.indexOf('\n'),a=i<0?s:s.slice(0,i);return a.length<=50?a.toUpperCase()+(i<0?'':s.slice(i)):s}
+function igCap(p){const s=dosCap(p,igCap0(p));if(!/^(res|new|stay|cup|up|ann|bday|mar|ren|num|anv|spo)$/.test(p.ty))return s;const i=s.indexOf('\n'),a=i<0?s:s.slice(0,i);return a.length<=50?a.toUpperCase()+(i<0?'':s.slice(i)):s}
 /* Resultado: abertura + um detalhe verdadeiro do jogo */
 function igRes(p,K,H,fan){const m=p.m,o=outcome(m),G=igGoals(m),h=igHead(m),tie=tieInfo(m),gf=num(m.gf),ga=num(m.ga),df=gf-ga,fo=m.venue==='fora',cl=igRiv(m.opp),Q=IGC.sq[m.id]||{g:{}},lg=RPH.includes(m.phase),v=(k,a)=>igV(p,k,a),wh=igPela(m.comp)+(igPh(m)?' · '+igPh(m):''),A=G[0],an=A&&A.p.name;let a;
  if(h==='Campeão!')a='ACABOU! O TÍTULO É NOSSO! 🏆';
@@ -5445,7 +5445,7 @@ function pressNx(m,c){const O=igOc(m.opp),sum=(a,k)=>a.reduce((n,x)=>n+num(x[k])
   lga:sum(D,'ga'),lgf:sum(D,'gf'),wga:sum(W,'ga'),wgf:sum(W,'gf'),uga:sum(U,'ga'),ue:U.filter(x=>outcome(x)==='E').length,xe,xd,xt:[xe&&igPl(xe,'empate'),xd&&igPl(xd,'derrota')].filter(Boolean).join(' e '),
   gs:!G[0]?'':G[0].n>1?`${G[0].p.name} fez ${['dois','três','quatro','cinco'][G[0].n-2]||G[0].n}.`:G[1]?`${G[0].p.name} e ${G[1].p.name} apareceram bem.`:`${G[0].p.name} decidiu.`}}
 /* Perguntas para o treinador: [chave, vitória?, pergunta, respostas]. As primeiras são sobre o jogo, as outras sobre o momento. */
-function pressQs(m){return meMix(m,m.pre?preQs(m):postQs(m))}
+function pressQs(m){return dosQs(m,meMix(m,m.pre?preQs(m):postQs(m)))}
 function postQs(m){const c=pressCtx(m),x=pressNx(m,c),k=igPro(),O=x.O,dO=igDoc(m.opp),da=igDa(m.comp),na=x.na,sc=x.sc,A=[],B=[],pr=c.H[c.H.length-2],onde=m.venue==='fora'?'fora de casa':m.venue==='casa'?'em casa':'em campo neutro',p=a=>prPick(m,'q',a),go=(L,key,win,q)=>L.push([key,win,q,prMix(key,x,PTX[key](x))]);
  /* o jogo */
  if(c.cl==='T')go(A,'tit',1,p([`${k}, você é campeão ${da}. O que passa pela cabeça agora?`,`Campeão ${da}, ${k}. O que você disse para o grupo depois do apito?`]));
@@ -6186,23 +6186,23 @@ function prNew(m,key,t,L){const u=L.map(()=>0);for(const[id,s]of Object.entries(
 function prSug(m,key,t){const r=k=>mcRnd(cur.id+m.id+key+k+'s'),S=[],pm=k=>!!MEC[key]&&MEC[key].includes(k);for(const[k,n,s]of PRT.filter(x=>t[x[0]]).sort((a,b)=>pm(b[0])-pm(a[0])||r(a[0])-r(b[0])))if(!(S.length&&MEC[key]&&pm(k)))if(S.length<2&&!S.some(x=>x[2]===s))S.push([k,n,s]);return S}
 /* Junta tudo. As duas perguntas ficam guardadas na primeira resposta, para não mudarem se depois entrar uma lesão ou outro jogo. */
 function pressOf(m){const s=prAll()[m.id]||{},Q=pressQs(m),B=Q.slice(1),d=[Q[0],B[/^(cob|dis|met)$/.test(B[0][0])||B.length<3?0:Math.floor(mcRnd(cur.id+m.id+'q2')*2)]],S=(s.q||[]).map(k=>Q.find(q=>q[0]===k)).filter(Boolean),L=S.length===2?S:d,who=s.p&&P(s.p.split('|')[1])?s.p:pressWho(m),a=s.a||{},own=s.o||{};
- const k=igPro(),qs=L.map(([key,win,q,t],i)=>{const o={key,win,q,on:'',v:PRV[Math.floor(mcRnd(cur.id+m.id+'v'+i)*2)+i*2],r:'',h:'',n:0,t},w=String(a[key]||'');
+ const k=igPro(),qs=L.map(([key,win,q,t],i)=>{const o={key,win,q,on:'',v:dosV(m,i,PRV[Math.floor(mcRnd(cur.id+m.id+'v'+i)*2)+i*2]),r:'',h:'',n:0,t},w=String(a[key]||'');
   if(w==='o'&&own[key])return{...o,on:'o',r:own[key],h:prOwn(own[key])};const T=t[w[0]];if(!T)return o;const v=w.slice(1),j=v?Math.max(0,T.findIndex(y=>y[0]===v)):Math.floor(mcRnd(cur.id+m.id+key+w)*T.b)%T.b;return{...o,on:w[0],r:T[j][1],h:T[j][2],n:T.length,j}});
  const HN={g:`${k} agradece`,n:`${k} desconversa`,l:`${k} faz elogios`,t:`${k} levanta o elenco`,f:`${k} faz promessa`,z:`${k} sonha alto`,j:`${k} comemora`,w:`${k} lamenta`,u:`${k} se emociona`,v:`${k} desabafa`,k:`${k} pede desculpa`,p:`${k} provoca`,x:`${k} vai direto ao ponto`,i:`${k} usa de ironia`};
- const jogo=x=>!MEK.includes(x.key)&&x.key!=='pto'&&x.key!=='tor'&&x.key!=='les'&&x.key!=='cam',HM=x=>({...(x.key==='cob'?{s:x.win?`${k} lembra a promessa`:`${k} assume a culpa`,f:x.win?`${k} promete mais`:`${k} promete de novo`}:{}),...(x.key==='met'?{a:`${k} pede calma`,s:`${k} assume a meta`,c:`${k} cobra o elenco`}:x.key==='apo'?{a:`${k} pede calma`,s:`${k} banca jogador`,x:`${k} banca jogador`,c:`${k} cobra jogador`}:{})})[x.on],H=x=>HM(x)||(m.pre?{a:`${k} pede calma`,s:`${k} chama a responsabilidade`,c:`${k} cobra o elenco`,e:jogo(x)?`${k} explica o plano`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} manda recado`,...HN,l:x.key==='pto'?`${k} elogia a torcida`:`${k} faz elogios`}:{a:x.win?`${k} segura a empolgação`:`${k} pede calma`,s:jogo(x)?x.win?`${k} chama a responsabilidade`:`${k} assume a culpa`:'',c:x.win?`${k} quer mais`:`${k} cobra o elenco`,e:jogo(x)?`${k} explica ${x.win?'o bom momento':'o resultado'}`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} rebate as críticas`,...HN})[x.on]||k;
+ const jogo=x=>!MEK.includes(x.key)&&!/^dq/.test(x.key)&&x.key!=='pto'&&x.key!=='tor'&&x.key!=='les'&&x.key!=='cam',HM=x=>({...(x.key==='cob'?{s:x.win?`${k} lembra a promessa`:`${k} assume a culpa`,f:x.win?`${k} promete mais`:`${k} promete de novo`}:{}),...(x.key==='met'?{a:`${k} pede calma`,s:`${k} assume a meta`,c:`${k} cobra o elenco`}:x.key==='apo'?{a:`${k} pede calma`,s:`${k} banca jogador`,x:`${k} banca jogador`,c:`${k} cobra jogador`}:{})})[x.on],H=x=>HM(x)||(m.pre?{a:`${k} pede calma`,s:`${k} chama a responsabilidade`,c:`${k} cobra o elenco`,e:jogo(x)?`${k} explica o plano`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} manda recado`,...HN,l:x.key==='pto'?`${k} elogia a torcida`:`${k} faz elogios`}:{a:x.win?`${k} segura a empolgação`:`${k} pede calma`,s:jogo(x)?x.win?`${k} chama a responsabilidade`:`${k} assume a culpa`:'',c:x.win?`${k} quer mais`:`${k} cobra o elenco`,e:jogo(x)?`${k} explica ${x.win?'o bom momento':'o resultado'}`:`${k} abre o jogo`,b:`${k} brinca na coletiva`,r:`${k} rebate as críticas`,...HN})[x.on]||k;
  const f=qs.find(x=>x.on);return{m,Q,qs,pl:who?pressPl(m,who,s.pv):null,who,ig:!!s.ig,done:qs.every(x=>x.on),any:!!f,head:f?`${H(f)}: “${f.h}”`:'',f}}
 const pressAll=()=>cur.matches.filter(m=>m.opp&&igOk(m.date)&&!/Amistoso|pré-temporada/i.test(m.comp||'')).sort(byDate),pressMs=()=>pressAll().filter(prBig);
 /* o Início chama quando o último jogo foi importante e ele ainda não falou */
 function pressPend(){const L=pressAll(),m=L[L.length-1];return m&&m.season===ctSid()&&!prAll()[m.id]&&prBig(m)?m:null}
 const pressWhy=m=>{const c=pressCtx(m),n=pressWho(m)?3:2,O=igDoc(m.opp);return`${n} perguntas sobre ${c.cl==='T'?'o título '+igDa(m.comp):c.cl==='L'?'a eliminação para '+igOc(m.opp):c.cl==='F'?'a final perdida':c.cl==='W'?'a classificação':c.o==='D'?'a derrota para '+igOc(m.opp):c.o==='E'?'o empate com '+igOc(m.opp):'a vitória contra '+igOc(m.opp)}`};
 V.press=()=>{const L=pressMs(),l=L[L.length-1],nx0=nxGet(),nx=nx0&&preBig(nxOf(nx0))?nx0:null;if(!l&&!nx)return`<h1>Coletiva</h1><div class="empty">A imprensa vem nos jogos importantes: clássico, gigante do país, mata-mata decisivo, reta final da liga, título ou eliminação.<br><br>${nx0?`O próximo jogo, contra ${esc(igOc(nx0.opp))}, não tem coletiva marcada.<br><br><button class="btn p" data-act="askPress">Pedir coletiva</button>`:'<button class="btn p" data-act="nextMatch">Marcar o próximo jogo</button>'}</div>`;
- const m=prM(view.pm)||(nx&&!(l&&pressPend()===l)?nxOf(nx):l),c=pressOf(m),fo=m.venue==='fora',bub=(v,t,b='')=>`<div class="cvq"><span class="hi">${PRI}</span><div><small>Repórter de ${v}</small><p>${esc(t)}</p>${b}</div></div>`,ton=(T,k)=>(T.find(x=>x[0]===k)||['','Do meu jeito'])[1];
+ const m=prM(view.pm)||(nx&&!(l&&pressPend()===l)?nxOf(nx):l),c=pressOf(m),fo=m.venue==='fora',bub=(v,t,b='')=>`<div class="cvq"><span class="hi">${PRI}</span><div><small>${prVe(v)}</small><p>${esc(t)}</p>${b}</div></div>`,ton=(T,k)=>(T.find(x=>x[0]===k)||['','Do meu jeito'])[1];
  const O=L.filter(x=>x!==m&&(x.season===ctSid()&&L.indexOf(x)>=L.length-10||prAll()[x.id])).reverse().slice(0,view.pmore?999:8),par=m.pre?nxLink(m.id):m.nx&&(prAll()[m.nx]||{}).pre&&prM(m.nx),W=m.pre?preWho(m):postWho(m);
  return`<h1>Coletiva</h1>${preTabs(m,l)}<section class="cvw"><div class="cvt"><div class="cvb" aria-hidden="true">${Array.from({length:10},(_,i)=>i%2?`<b>${esc(IGC.K.bare)}</b>`:crestOf(cur.club,'cr')).join('')}</div><div class="cvm"><span class="sp"><b>${m.pre?`${esc(cur.club)} x ${esc(m.opp)}`:esc(igLine(m))}</b><small>${esc(igComp(m.comp).replace('Brasileirão ',''))}${m.pre?`${igPh(m)?', '+esc(igPh(m)):''} · antes do jogo`:`${igPh(m)?', '+esc(igPh(m)):''} · ${fmtDate(m.date)}`}</small></span>${crestOf(m.opp,'cr')}</div></div>
 ${par?`<button class="btn s" data-prm="${par.id}" style="margin-top:10px">${m.pre?'Ver a coletiva de depois do jogo':'Ver a coletiva de antes do jogo'}</button>`:''}
 ${c.qs.map((x,qi)=>`<div class="cvi">${bub(x.v,x.q,(m.pre||qi)&&c.Q.length>(m.pre?2:3)?`<button class="cvx" data-prq="${m.id}|${qi}">${PRR}Outra pergunta</button>`:'')}<div class="cva">${x.on?`<div class="cvr"><small>${esc(igPro())}, treinador</small><p>${esc(x.r)}</p></div><div class="cvo"><button class="cvk" data-prs="${m.id}|${x.key}" aria-label="Tom: ${ton(PRT,x.on)}. Mudar">${ton(PRT,x.on)}<i aria-hidden="true"></i></button>${x.n>1?`<button data-pr="${m.id}|${x.key}|+">${PRR}Outra resposta</button>`:''}<button class="ed" data-pro="${m.id}|${x.key}" aria-label="Editar a resposta">${PRE}</button></div>${meTag(m,x)}`
 :`<div class="cvs" role="group" aria-label="Tom da resposta">${prSug(m,x.key,x.t).map(([k,t])=>`<button data-pr="${m.id}|${x.key}|${k}">${t}</button>`).join('')}<button class="all" data-prs="${m.id}|${x.key}" aria-label="Todas as respostas">Todas<i aria-hidden="true"></i></button></div>`}</div></div>`).join('')}
-${c.pl?`<div class="cvi">${bub(`site · para ${esc(c.pl.p.name)}`,c.pl.q,W.length>1?`<button class="cvx" data-prw="${m.id}">${PRR}Outro jogador</button>`:'')}<div class="cva cvp"><div class="cvr j"><small>${esc(c.pl.p.name)}, ${esc((IGPOS[c.pl.p.pos]||'jogador').toLowerCase())}</small><p>${esc(c.pl.r)}</p></div>${av(c.pl.p)}</div><div class="cvo j"><button class="cvk" data-prs="${m.id}" aria-label="Sentimento do jogador: ${ton(PPT,c.pl.on)}. Mudar">${ton(PPT,c.pl.on)}<i aria-hidden="true"></i></button><button data-pv="${m.id}|${(c.pl.i+1)%c.pl.V.length}">${PRR}Outra fala</button></div></div>`:''}
+${c.pl?`<div class="cvi">${bub(dosV(m,2,'site')+' · para '+c.pl.p.name,c.pl.q,W.length>1?`<button class="cvx" data-prw="${m.id}">${PRR}Outro jogador</button>`:'')}<div class="cva cvp"><div class="cvr j"><small>${esc(c.pl.p.name)}, ${esc((IGPOS[c.pl.p.pos]||'jogador').toLowerCase())}</small><p>${esc(c.pl.r)}</p></div>${av(c.pl.p)}</div><div class="cvo j"><button class="cvk" data-prs="${m.id}" aria-label="Sentimento do jogador: ${ton(PPT,c.pl.on)}. Mudar">${ton(PPT,c.pl.on)}<i aria-hidden="true"></i></button><button data-pv="${m.id}|${(c.pl.i+1)%c.pl.V.length}">${PRR}Outra fala</button></div></div>`:''}
 ${c.any?`<div class="cvn"><small>Manchete do dia</small><b>${esc(c.head)}</b>${c.pl?`<p>${esc(c.pl.p.name)} também falou: “${esc(c.pl.h)}”.</p>`:''}</div>
 ${c.done?c.ig?`<div class="row" style="margin-top:12px"><button class="btn p sp" data-prig="${m.id}|ver">Ver no Instagram</button><button class="btn" data-prig="${m.id}|x">Tirar do feed</button></div>`:`<button class="btn p" style="width:100%;margin-top:12px" data-prig="${m.id}|p">Publicar no Instagram do clube</button>`:'<p class="mut small" style="margin:10px 4px 0">Responda às duas perguntas para poder publicar.</p>'}`:'<p class="mut small" style="margin:18px 4px 0">Escolha um tom, ou abra Todas para ler as opções e escrever a sua. A manchete do dia muda com a resposta.</p>'}</section>
 ${meCard()}
@@ -6876,23 +6876,25 @@ function objPop(L,tx,to){if(!cur)return;if(document.querySelector('.champ,.acu')
    como em Objetivos. A exceção é cur.story.man = {capítulo: temporada}, marcado à mão. */
 const STN=8,STI=NAVI('<path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/>');
 let STX=null;
-function loadTales(){if(STX||LB.tales)return;LB.tales=fetch('historias.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>{if(!o)throw 0;STX=o.clubes||{};if(!cur)reRender()}).catch(()=>{setTimeout(()=>{delete LB.tales},4000)})}
+function loadTales(){if(STX||LB.tales)return;LB.tales=fetch('historias.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>{if(!o)throw 0;STX=o.clubes||{};if(!cur||!cur.story)reRender()}).catch(()=>{setTimeout(()=>{delete LB.tales},4000)})}
+/* a escolha serve à carreira nova (draft) e à que começou do zero (STD) */
+let STD=null;const stD=()=>cur?STD&&STD.id===cur.id?STD:STD={id:cur.id,club:cur.club}:draft;
 const talesOf=n=>{const t=TEAMN[n];return STX&&t&&STX[t.id]||null};
 const stShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* passa por todas antes de repetir */
-function talesDraw(){const T=talesOf(draft.club),n=T.h.length;if(!draft.tq||draft.tc!==draft.club){draft.tc=draft.club;draft.tq=stShuf([...Array(n).keys()]);draft.tp=0;return}
+function talesDraw(){const draft=stD();const T=talesOf(draft.club),n=T.h.length;if(!draft.tq||draft.tc!==draft.club){draft.tc=draft.club;draft.tq=stShuf([...Array(n).keys()]);draft.tp=0;return}
  draft.tp+=3;if(draft.tp+3>n){const old=draft.tq.slice(-3).join();do draft.tq=stShuf(draft.tq);while(n>3&&draft.tq.slice(0,3).sort().join()===old.split(',').sort().join());draft.tp=0}}
 const stChip=d=>`<span class="stc ${d==='Difícil'?'d':d==='Equilibrado'?'e':'c'}">${esc(d)}</span>`;
 /* escolha na tela Nova carreira */
 function taleOpt(){loadTales();const T=talesOf(draft.club),on=!!T&&draft.tale!==false,o=(v,b,s,dis)=>`<button type="button" class="objo${v===on?' on':''}" data-stw="${v?1:0}" aria-pressed="${v===on}"${dis?' disabled':''}><i></i><span><b>${b}</b><small>${s}</small></span></button>`;
  if(!draft.club||!/^Brasileirão/.test((TEAMN[draft.club]||{}).liga||''))return'';
  return`<div class="card" style="margin-top:16px" id="stBox"><h2>Como começa</h2>${o(true,'Com uma história',T?'O app sorteia três campanhas feitas para o clube e você fica com uma. São 8 temporadas.':'Ainda não há histórias para este clube.',!T)}${o(false,'Do zero','Só com os objetivos de cada temporada.')}</div>`}
-V.tales=()=>{const T=talesOf(draft&&draft.club);if(!T)return V.new();if(!draft.tq||draft.tc!==draft.club)talesDraw();const n=draft.club;
+V.tales=()=>{const draft=stD(),T=talesOf(draft&&draft.club);if(!T)return cur?V.story():V.new();if(!draft.tq||draft.tc!==draft.club)talesDraw();const n=draft.club;
  if(view.i!=null){const h=T.h[view.i];return`<button class="btn s" data-stb="l" style="margin-bottom:12px">‹ As três histórias</button><div class="objb"><div class="stt">${crestOf(n,'cr')}<span>${esc(n)}<br>${esc(TEAMN[n].liga.replace('Brasileirão ',''))}</span></div><h1>${esc(h.t)}</h1><p>${stChip(h.d)} ${STN} temporadas</p></div>
 <p class="stx">${esc(h.h)}</p><div class="sect">Capítulos</div><p class="mut small" style="margin:4px 4px 8px">Um abre a cada temporada. Quem não for cumprido na hora continua valendo até o fim da oitava.</p>
 <div class="card objl">${h.c.map((c,i)=>`<div class="obj"><span class="stn">${i+1}</span><div class="sp"><b>${esc(c[0])}</b>${c[1]?`<p>${esc(c[1])}</p>`:''}</div></div>`).join('')}</div>
 ${stInfo(h)}<button class="btn p" data-stb="go" style="width:100%;margin-top:18px;min-height:54px">Começar com esta história</button>`}
- return`<button class="btn s" data-stb="n" style="margin-bottom:12px">‹ Nova carreira</button><div class="stt big">${crestOf(n,'cr')}<h1>Três histórias ${esc(T.de)}</h1></div>
+ return`<button class="btn s" data-stb="n" style="margin-bottom:12px">‹ ${cur?'História':'Nova carreira'}</button><div class="stt big">${crestOf(n,'cr')}<h1>Três histórias ${esc(T.de)}</h1></div>
 ${draft.tq.slice(draft.tp,draft.tp+3).map(i=>{const h=T.h[i];return`<button class="card stk" data-sti="${i}"><b>${esc(h.t)}</b><span>${esc(h.g)}</span><small>${stChip(h.d)} ${STN} temporadas</small></button>`}).join('')}
 <button class="btn" data-stb="d" style="width:100%;margin-top:6px;min-height:52px">Sortear outras três</button>`};
 const stInfo=h=>`<div class="sect" style="margin-top:22px">Regra da história</div><p class="stx" style="margin-top:4px">${esc(h.r)}</p><div class="sect" style="margin-top:18px">O que é real</div><p class="stx mut" style="margin-top:4px;font-size:14px">${esc(h.v)}</p>`;
@@ -6949,13 +6951,13 @@ function storyCard(){const H=cur.story,R=storyRun();if(!R)return'';const x=R.a[R
  return`<button class="hcard objk" data-nav="story"><span class="hi">${STI}</span><span class="sp"><b>${esc(H.t)}</b><small>${R.over?`${stEnd(R.w)[0]}: ${R.w} de ${STN} capítulos`:x?`Capítulo ${x.i+1}: ${esc(meLc(x.t))}`:R.n<STN?`${R.w} de ${STN} capítulos. O próximo abre em ${esc(stLbl(R.n))}`:'Todos os capítulos cumpridos'}</small></span><span class="go" aria-hidden="true">›</span>${stSeg(R)}</button>`}
 /* nome da temporada de número i da história, já existente ou não */
 const stLbl=i=>cur.seasons[i]?cur.seasons[i].label:seasonLabel(cur.start,cur.fmt,i);
-V.story=()=>{const H=cur.story,R=storyRun();if(!R)return'<h1>História</h1><div class="empty">Esta carreira começou do zero. Dá para escolher uma história ao criar uma carreira nova.</div>';const E=stEnd(R.w);
+V.story=()=>{const H=cur.story,R=storyRun();if(!R)return`<h1>História</h1><div class="empty">Esta carreira começou do zero. ${talesOf(cur.club)&&cur.seasons.length===1?'Você ainda pode escolher uma.':'Dá para escolher uma história ao criar uma carreira nova.'}</div>${talePick()}`;const E=stEnd(R.w);
  return`<h1 style="margin-bottom:10px">História</h1><div class="objb"><div><span class="n">${R.w}<small> de ${STN}</small></span><p><strong>${esc(R.over?E[0]:H.t)}</strong><br>${R.over?esc(E[1]):`${R.n}ª de ${STN} temporadas`}</p></div>${stSeg(R)}</div>
 <div class="card objl">${R.L.map(x=>`<div class="obj${x.st==='f'?' stf':''}"><span class="stn">${x.i+1}</span><div class="sp"><b>${esc(x.t)}</b><p>${x.st==='w'?`Cumprido em ${esc(x.s.label)}${x.man?', marcado por você':''}`:x.st==='f'?`Abre em ${esc(stLbl(x.i))}`:x.st==='l'?'Não aconteceu a tempo':esc([x.d,x.p].filter(Boolean).join('. ')||'Em aberto')}</p>${x.st==='a'?`<button class="stm" data-stm="${x.i}">Já cumpri</button>`:x.man?`<button class="stm" data-stm="${x.i}">Desfazer</button>`:''}</div>${x.st==='f'?'':objSt(x.st)}</div>`).join('')}</div>
 <p class="stx">${esc(H.h)}</p>${stInfo(H)}<p class="note">O app confere os capítulos pelos resultados, pela Tabela, pelas Estatísticas, pelas Transferências e pelos troféus. A regra fica por sua conta.</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stw],[data-sti],[data-stb],[data-stm]');if(!b||b.disabled)return;const D=b.dataset;
  if(D.stm!==undefined){if(!cur||!cur.story)return;const i=D.stm,m=cur.story.man=cur.story.man||{};if(m[i]){delete m[i];save();render()}else ask(`Marcar "${cur.story.c[i][0]}" como cumprido?`,()=>{m[i]=ctSid();save();render()});return}
- if(!draft||cur)return;
+ if(cur){if(cur.story||cur.seasons.length!==1)return;if(D.stb==='go'){const h=talesOf(cur.club).h[view.i];cur.story={...JSON.parse(JSON.stringify(h)),k:dosId()};save();go({v:'story'});toast('História escolhida');return}if(D.stb==='n')return go({v:'story'})}else if(!draft)return;
  if(D.stw!==undefined){draft.tale=D.stw==='1';return render()}
  if(D.sti!==undefined)return go({v:'tales',i:+D.sti});
  if(D.stb==='l')go({v:'tales'});else if(D.stb==='n')go('new');else if(D.stb==='d'){talesDraw();go({v:'tales'})}else if(D.stb==='go')ACT.create(b)});
@@ -6963,6 +6965,101 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let stB=null;
 function storyWatch(){if(!cur||!cur.story){stB=null;return}let R;try{R=storyRun()}catch(e){return}const m=R.L.map(x=>x.st),k=cur.seasons.length,nw=stB&&stB.c===cur&&stB.k<=k?R.L.filter((x,i)=>x.st==='w'&&!x.man&&stB.m[i]!=='w'):[];stB={c:cur,k,m};
  if(nw.length)setTimeout(()=>objPop(nw,'Capítulo '+(nw[0].i+1)+' cumprido','story'),300)}
+
+/* ---------- Pesquisa do clube ----------
+   pesquisa/<id do clube no patch>.json traz o que foi pesquisado sobre o clube: apelidos, imprensa da cidade, jeito da torcida, bordões, perguntas da
+   coletiva e datas. O formato está em ferramentas/pesquisa/LEIA.md. O arquivo só nasce quando o treinador começa uma carreira e manda o pedido (dosPrompt).
+   cur.pq = {on:1, x: escondeu o aviso, v: data da pesquisa que ele já abriu}; sem cur.pq.on a carreira segue como era. */
+const DSI=NAVI('<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>');
+let DOS={},DOSU=[],DOSK='',DOSF={};
+const dosId=()=>cur&&(cur.clubId||(TEAMN[cur.club]||{}).id)||0;
+/* null = ainda não existe; undefined = ainda não sei */
+function loadDos(id){if(!id||DOS[id]!==undefined||DOSF[id]>3||LB['dos'+id])return;LB['dos'+id]=fetch(`pesquisa/${id}.json`,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{let o=null;try{o=JSON.parse(t)}catch(e){}DOS[id]=o&&o.clube?o:null;reRender()}).catch(()=>{DOSF[id]=(DOSF[id]||0)+1;setTimeout(()=>{delete LB['dos'+id];if(dosId()===id)loadDos(id)},4000)})}
+const dosHas=()=>DOS[dosId()]||null,dosOf=()=>cur&&cur.pq&&cur.pq.on?dosHas():null;
+/* condição das falas: "a:cl" só entra em clássico, e assim por diante */
+const DOSC={cl:x=>x.cl,casa:x=>x.ca,fora:x=>x.fo,gol:x=>x.df>=3,bom:x=>x.bom,mau:x=>x.mau};
+/* Põe a pesquisa por cima do que o app já sabia do clube, e tira quando a carreira aberta muda */
+function dosSync(){const id=dosId();if(id)loadDos(id);const D=dosOf(),k=D?id+'|'+D.em:'';if(k===DOSK)return;DOSK=k;for(const f of DOSU.reverse())f();DOSU=[];IGC={};PBC={};if(!D)return;const n=cur.club;
+ const put=(o,v)=>{if(v===undefined||v===null)return;const h=Object.prototype.hasOwnProperty.call(o,n),a=o[n];o[n]=v;DOSU.push(()=>{if(h)o[n]=a;else delete o[n]})};
+ put(IGK,D.apelido);put(IGNM,D.nome);put(IGCT,D.cidade);put(IGRV,D.rivais);put(ESTD,D.estadio);put(SOCD,D.socios);if(D.visual)put(IGX,{...(IGX[n]||{}),...D.visual});
+ if(D.datas)put(IGH,[...(IGH[n]||[]).filter(h=>!D.datas.some(z=>z[0]===h[0])),...D.datas]);
+ for(const g in D.falas||{}){const S=IGF[g]||IGG[g];if(!S)continue;for(const q in D.falas[g]){const[l,c]=q.split(':'),A=D.falas[g][q].map(t=>{const[a,b]=t.split(' ~ '),s=a.trim();if(b)IGRL[igSlug(s)||s]=b.split(' ; ').map(z=>z.split(' > ').map(w=>w.trim()));return s}),e=[c?DOSC[c]||(()=>false):()=>true,A.join('|')];if(!A.length)continue;const nv=!S[l];(S[l]=S[l]||[]).push(e);DOSU.push(()=>{S[l]=S[l].filter(z=>z!==e);if(nv&&!S[l].length)delete S[l]})}}}
+/* Frase da casa na legenda, antes da #: em parte dos posts, rodando para não repetir */
+function dosCap(p,s){const D=dosOf(),L=D&&D.legendas;if(!L)return s;const o=p.m?igFeel(p.m):'',A=p.m&&igRiv(p.m.opp)&&L[o+':cl']||L[o||p.ty];if(!A||!A.length||mcRnd(cur.id+p.id+'dc')>(p.m?.45:.7))return s;const f=igV(p,'dc',A),i=s.search(/\n#[^\n]*$/);return i<0?s+'\n\n'+f:s.slice(0,i)+'\n\n'+f+s.slice(i)}
+/* Perguntas que só a imprensa daquela cidade faria. Entram como segundo assunto; a chave é a posição na lista, então a lista só cresce no fim. */
+function dosQs(m,Q){const D=dosOf(),P0=D&&D.perguntas;if(!P0||!Q.length)return Q;const c=m.pre?preCtx(m):pressCtx(m),f=IGC.K.fan,F={k:igPro(),O:igOc(m.opp),dO:igDoc(m.opp),aO:igAoc(m.opp),fan:f?'a torcida '+(f.endsWith('o')&&!f.includes(' ')?f.slice(0,-1)+'a':f):'a torcida'},
+ is={antes:!!m.pre,depois:!m.pre,V:!m.pre&&c.o==='V',E:!m.pre&&c.o==='E',D:!m.pre&&c.o==='D',casa:m.venue==='casa',fora:m.venue==='fora',classico:!!c.riv,bom:c.w>=3,mau:c.x>=3},n={};
+ for(const[id,s]of Object.entries(prAll()))if(id!==m.id)for(const k of(s||{}).q||[])n[k]=(n[k]||0)+1;
+ const L=P0.map((q,i)=>{const T={};for(const[k]of PRT){const A=((q.r||{})[k]||[]).map((v,j)=>[''+j,...prH(igFil(v,F))]);if(A.length){A.b=A.length;T[k]=A}}return[(q.quando||[]).every(z=>is[z]),['dq'+i,!m.pre&&c.o==='V'?1:0,igFil(q.q,F),T],i]}).filter(x=>(x[0]||((prAll()[m.id]||{}).q||[]).includes(x[1][0]))&&x[1][2]&&Object.keys(x[1][3]).length>1).sort((a,b)=>(n[a[1][0]]||0)-(n[b[1][0]]||0)||mcRnd(cur.id+m.id+a[2])-mcRnd(cur.id+m.id+b[2])).map(x=>x[1]);
+ if(!L.length)return Q;const v=/^(cob|dis|met)$/.test((Q[1]||[])[0]||'');return v?[...Q,...L]:[Q[0],L[0],...Q.slice(1),...L.slice(1)]}
+/* veículo de cada pergunta: "=nome · tipo" quando a cidade foi pesquisada */
+const dosV=(m,i,v)=>{const D=dosOf(),L=D&&D.imprensa;if(!L||!L.length)return v;const x=L[(Math.floor(mcRnd(cur.id+m.id+'im')*L.length)+i)%L.length];return'='+x[1]+' · '+x[0]};
+const prVe=v=>v[0]==='='?esc(v.slice(1)):'Repórter de '+esc(v);
+/* cartão do Início: só em carreira criada depois desta tela, até a pesquisa chegar ou ele esconder */
+function dosCard(){const q=cur.pq,D=dosOf();if(!q||!q.on||cur.fim)return'';if(D)return q.v===D.em?'':`<button class="hcard" data-nav="dos"><span class="hi">${DSI}</span><span class="sp"><b>A pesquisa ${esc(igDoc(cur.club))} chegou</b><small>Imprensa, torcida e posts já falam do clube</small></span><span class="go" aria-hidden="true">›</span></button>`;
+ return q.x||DOS[dosId()]!==null?'':`<button class="hcard" data-nav="dos"><span class="hi">${DSI}</span><span class="sp"><b>Deixar a carreira com a cara ${esc(igDoc(cur.club))}</b><small>Copie o pedido de pesquisa e cole no chat do projeto</small></span><span class="go" aria-hidden="true">›</span></button>`}
+/* história para quem começou do zero, enquanto está na primeira temporada */
+const talePick=()=>!cur.story&&!cur.fim&&cur.seasons.length===1&&(loadTales(),talesOf(cur.club))?`<button class="hcard" data-nav="tales" style="margin-bottom:12px"><span class="hi">${STI}</span><span class="sp"><b>Escolher uma história</b><small>Vale enquanto você está na primeira temporada</small></span><span class="go" aria-hidden="true">›</span></button>`:'';
+/* O pedido, já com o que o app sabe da carreira e com o que falta para este clube */
+function dosPrompt(){const T=TEAMN[cur.club]||{},n=cur.club,id=dosId(),d=igDoc(n),nm=IGNM[n],H=histOf(n),st=cur.story,tl=talesOf(n),E=ESTD[n],s=cur.seasons[0]||{label:cur.start},liga=(T.liga||cur.league||'').replace('Brasileirão ',''),
+ top=cur.squad.slice().sort((a,b)=>num(b.ovr)-num(a.ovr)).slice(0,8).map(p=>`${p.name} (${p.pos}, ${p.ovr})`).join(', ');
+ return`Comecei uma carreira nova com ${igOc(n)} no app Carreira FC 27. Faça a pesquisa completa do clube e coloque no app, para a imprensa, a torcida, os posts e a história ficarem com a cara dele.${dosHas()?`
+
+Já existe uma pesquisa de ${fmtDate(dosHas().em)}. Atualize o que mudou e acrescente o que falta, sem apagar nem trocar a ordem das perguntas da coletiva.`:''}
+
+A CARREIRA
+- Clube no patch: ${n}${nm?` (${nm.replace(/^[oa] /,'')})`:''}, id ${id}
+- Divisão: ${liga||'não informada'}
+- Começa em: ${s.label}
+- Treinador: ${cur.coach} (nos posts e na coletiva, só "${igPro()}")
+- Principais jogadores: ${top||'elenco ainda vazio'}
+- ${st?`História escolhida: "${st.t}". ${st.g||''} Regra: ${st.r||'nenhuma'}`:'Comecei do zero, sem história escolhida'}
+
+ANTES DE COMEÇAR
+Leia a memória do projeto (pesquisa-clube.md) e o guia ferramentas/pesquisa/LEIA.md no repositório. Ele explica cada campo do arquivo e como conferir. Pode usar a skill de pesquisa profunda e dividir o trabalho em partes.
+
+O QUE PESQUISAR
+1. O momento: como terminou a última temporada, técnico, diretoria, dinheiro, dívidas, SAF, crise ou embalo, o que a torcida espera do próximo ano.
+2. A identidade: nome completo, fundação, apelidos usados de verdade, mascote, cores, lema, trechos curtos de gritos, estádio e capacidade, sócios.
+3. A torcida: como ela fala do time, do que se orgulha, do que reclama sempre, traumas, ídolos, superstições, gírias da cidade, lugares e costumes de dia de jogo.
+4. Os rivais: quem é rival de verdade, nome do clássico, jogos marcantes, provocações dos dois lados, retrospecto recente.
+5. A imprensa local: rádios, TVs, sites e jornais que cobrem o clube, os assuntos que sempre voltam e o tipo de pergunta que fazem.
+6. A história: datas marcantes com dia, mês, ano e placar, acessos, quedas, títulos, viradas e vexames.
+7. Os posts oficiais: jeito das legendas, frases que o clube repete, # usada, tom na vitória e na derrota.
+
+O QUE ENTREGAR NO APP
+- pesquisa/${id}.json completo: apelidos, rivais, imprensa, datas, falas da torcida, frases das legendas, perguntas da coletiva com respostas, resumo e fontes.
+- ${tl?`${igOc(n)[0].toUpperCase()+igOc(n).slice(1)} já tem histórias. ${st?'Não mude a que eu escolhi; use a pesquisa para a imprensa e a torcida falarem dela.':'Confira se continuam certas com o que você encontrou.'}`:'Seis histórias de oito temporadas em historias.json, no formato que o app já usa. Eu escolho uma depois, ainda na primeira temporada.'}
+- ${H?'Títulos e recordes já estão no app. Só corrija se achar erro.':'Títulos e maiores jogadores do clube em hist/, porque ainda não estão no app.'}${E?'':'\n- Nome e capacidade do estádio, que o app ainda não tem.'}
+
+REGRAS
+- Fato só entra com fonte. Data, placar, título e capacidade precisam de duas fontes que concordem; se discordarem, deixe de fora e me avise.
+- Vice não é título. Confira isso em cada competição.
+- Falas de torcedor são inventadas, mas têm que soar como gente de lá. Nada que serviria para qualquer clube.
+- Use nomes de veículos reais. Não use nome de jornalista real nem ponha frase inventada na boca de pessoa real.
+- Nada de ofensa, preconceito, briga de torcida ou tragédia como piada.
+- Não mude nada nas minhas outras carreiras.
+
+NO FIM
+Rode a conferência e os testes. Se passarem, publique no app e abra o pull request. Depois me conte em poucas linhas o que você achou de mais interessante, o que não conseguiu confirmar e onde vou ver as mudanças.${H?'':'\n\nOs recordes vêm do Transfermarkt. Se ele não abrir na nuvem, me avise para eu deixar o computador ligado com o app do Claude aberto.'}`}
+V.dos=()=>{const D=dosHas(),on=!!(cur.pq&&cur.pq.on),d=igDoc(cur.club);if(!dosId())return'<h1>Pesquisa do clube</h1><div class="empty">A pesquisa vale para clubes que estão no patch.</div>';
+ if(DOS[dosId()]===undefined)return`<h1>Pesquisa do clube</h1><div class="empty">${DOSF[dosId()]?'Não consegui conferir se já existe uma pesquisa. Confira a internet.':'Procurando a pesquisa…'}</div>`;
+ if(D&&on){if(cur.pq.v!==D.em){cur.pq.v=D.em;save()}
+  return`<h1>Pesquisa ${esc(d)}</h1><p class="stx" style="margin-top:8px">Feita em ${fmtDate(D.em)}. Vale para a imprensa, a torcida, o Instagram e as datas do clube nesta carreira.</p>${talePick()}
+${(D.resumo||[]).map(([t,x])=>`<div class="sect">${esc(t)}</div><p class="stx" style="margin-top:4px">${esc(x)}</p>`).join('')}
+${(D.imprensa||[]).length?`<div class="sect">Quem cobre o clube</div><div class="card objl">${D.imprensa.map(([t,x])=>`<div class="obj"><div class="sp"><b>${esc(x)}</b><p>${esc(t[0].toUpperCase()+t.slice(1))}</p></div></div>`).join('')}</div>`:''}
+${(D.fontes||[]).length?`<div class="sect" style="margin-top:22px">De onde veio</div><ul class="dosf">${D.fontes.map(([t,u])=>`<li>${/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul>`:''}
+<button class="btn" data-dos="c" style="width:100%;margin-top:18px">Copiar o pedido para atualizar</button>`}
+ if(D)return`<h1>Pesquisa ${esc(d)}</h1><p class="stx">Já existe uma pesquisa deste clube, feita em ${fmtDate(D.em)}. Se você usar, os comentários e as datas dos posts antigos desta carreira também podem mudar.</p><button class="btn p" data-dos="on" style="width:100%">Usar nesta carreira</button>`;
+ return`<h1>Pesquisa ${esc(d)}</h1><p class="stx" style="margin-top:8px">Copie este pedido e cole no chat do projeto. Quando a pesquisa ficar pronta, ela entra sozinha nesta carreira: imprensa da cidade, comentários, posts, datas e história.</p>
+<button class="btn p" data-dos="c" style="width:100%;min-height:54px">Copiar o pedido</button>
+<textarea id="dosT" readonly rows="14" aria-label="Pedido de pesquisa" style="margin-top:12px;font-size:14px;line-height:1.5">${esc(dosPrompt())}</textarea>
+${on&&!cur.pq.x?'<button class="btn" data-dos="x" style="width:100%;margin-top:12px">Tirar o aviso do Início</button>':''}`};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-dos]');if(!b||!cur)return;const k=b.dataset.dos;
+ if(k==='c'){const t=dosPrompt();if(!dosHas()&&!(cur.pq&&cur.pq.on)){cur.pq={on:1};save()}let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(y){}a.remove()}
+  if(!ok&&$('#dosT')){$('#dosT').focus();$('#dosT').select()}toast(ok?'Copiado. Agora cole no chat do projeto':'Selecione o texto e copie')}
+ else if(k==='on'){cur.pq={on:1};save();render();toast('Pesquisa ligada nesta carreira')}
+ else if(k==='x'){cur.pq={...cur.pq,x:1};save();render();toast('O pedido continua em Clube')}});
 
 /* ---------- Finalizar carreira ----------
    cur.fim = {at: quando foi finalizada}. Nada é apagado: o resumo e o post são calculados na hora, e reabrir só tira a marca.
