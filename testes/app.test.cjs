@@ -898,6 +898,86 @@ test('moeda: digita em dólar, mostra em reais com o dólar pequeno, e a cotaç�
   await naConta(c, k => !('fx' in k), 'volta à cotação original');
 });
 
+test('história: três sorteadas, sem repetir até ver as seis, e fica guardada na carreira', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir();
+  await p.locator('[data-go="new"]').click(); await p.locator('#nQ').fill('Guarani');
+  await p.locator('[data-club="Guarani"]').click();
+  await p.locator('#stBox .objo.on', { hasText: 'Com uma história' }).waitFor();
+  await p.locator('[data-act="create"]').click();
+  const vistas = () => p.locator('.stk').evaluateAll(L => L.map(x => +x.dataset.sti));
+  await p.locator('.stk').first().waitFor();
+  const a = await vistas(); await p.locator('[data-stb="d"]').click(); const b = await vistas();
+  assert.deepEqual([...a, ...b].sort(), [0, 1, 2, 3, 4, 5]);
+  await p.locator('.stk').first().click();
+  assert.equal(await p.locator('.objl .obj').count(), 8);
+  const t = await p.locator('.objb h1').innerText();
+  await p.locator('[data-stb="go"]').click(); await p.locator('#navB button').first().waitFor();
+  await p.locator('.objk[data-nav="story"]', { hasText: t }).waitFor();
+  const k = await naConta(c, k => k.story && k.story.t === t, 'história na conta');
+  assert.equal(k.story.c.length, 8);
+  await p.menu('story');
+  assert.equal(await p.locator('.obj.stf').count(), 7, 'só o primeiro capítulo aberto');
+  await p.locator('[data-stm="0"]').click(); await p.locator('#mBody [data-x="yes"]').click();
+  await p.locator('.obj', { hasText: 'marcado por você' }).waitFor();
+  await naConta(c, k => k.story.man && k.story.man[0] === k.seasons[0].id, 'marcação na conta');
+  await p.locator('[data-stm="0"]', { hasText: 'Desfazer' }).click();
+  await naConta(c, k => !k.story.man[0], 'marcação desfeita');
+});
+
+test('história: do zero cria direto e o clube sem história avisa', async () => {
+  const p = await novo();
+  await p.abrir();
+  await p.locator('[data-go="new"]').click(); await p.locator('#nQ').fill('Guarani');
+  await p.locator('[data-club="Guarani"]').click(); await p.locator('[data-stw="0"]').click();
+  await p.locator('[data-act="create"]', { hasText: 'Criar carreira' }).click();
+  await p.locator('#navB button').first().waitFor();
+  assert.equal(await p.locator('[data-nav="story"]').count(), 0);
+  assert.equal((await p.local()).story, undefined);
+  const q = await novo(); await q.abrir();
+  await q.locator('[data-go="new"]').click(); await q.locator('#nQ').fill('Coritiba'); await q.locator('[data-club="Coritiba"]').click();
+  await q.locator('#stBox', { hasText: 'Ainda não há histórias' }).waitFor();
+  assert.equal(await q.locator('[data-stw="1"]').isDisabled(), true);
+});
+
+test('história: confere os capítulos pelos lançamentos e fecha depois da oitava temporada', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  /* uma carreira pronta, com um capítulo de cada tipo de conferência */
+  const monta = (caps, n) => p.evaluate(([caps, n]) => {
+    const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], s0 = c.seasons[0].id, A = 'Brasileirão Série A';
+    c.seasons = Array.from({ length: n }, (_, i) => ({ id: i ? 's' + i : s0, label: String(2026 + i), comps: [A, 'Copa do Brasil', 'CONMEBOL Libertadores'] }));
+    const g = c.squad.filter(x => x.pos === 'ATA')[0]; g.nasc = '2007-01-10'; g.ovrs = { [s0]: 60, s1: 66 };
+    c.matches = []; const m = (s, comp, opp, venue, gf, ga, x) => c.matches.push({ id: 'm' + c.matches.length, season: s, comp, opp, venue, gf, ga, date: '2026-05-10', phase: '', goals: Array.from({ length: gf }, () => ({ who: g.id })), ...x });
+    m(s0, A, 'Flamengo', 'casa', 3, 0); m(s0, A, 'Flamengo', 'fora', 2, 1); m(s0, 'CONMEBOL Libertadores', 'River Plate', 'fora', 1, 0, { phase: 'Fase de Grupos' }); m(s0, 'Amistoso', 'Santos', 'casa', 4, 0);
+    c.stats = { [s0]: [{ pid: g.id, name: g.name, j: 12 }] };
+    c.transfers = [{ id: 't1', season: s0, type: 'venda', name: 'Garoto', age: 20, fee: 900000, date: '2026-07-01', club: 'Santos', wage: 0, yrs: null, inst: 'vista', note: '', swap: null, foto: '', pos: 'ATA', ovr: 62 }];
+    c.trophies = c.trophies.filter(t => t.src === 'historico'); c.trophies.push({ id: 'x1', comp: 'Copa do Brasil', year: '2026', src: 'carreira' });
+    c.story = { t: 'Teste', d: 'Difícil', g: 'g', h: 'h', r: 'r', v: 'v', c: caps.map((k, i) => ['Capítulo ' + i, '', k]) };
+    c.upd = Date.now(); localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); return g.name;
+  }, [caps, n]);
+  const estado = async () => { await p.abrir(); await p.locator('[data-open]').first().click(); await p.menu('story'); return p.locator('.obj .objs').evaluateAll(L => L.map(x => x.classList[1]).join('')); };
+  const nome = await monta([], 1);
+  const sim = [['venc', 'Flamengo|Santos', 2], ['arg'], ['fora'], ['joga', 'CONMEBOL Libertadores'], ['gol', nome, 10], ['tit', 'Copa do Brasil'], ['jov', 1, 10], ['casa', 1]];
+  /* todos abertos: a história repetida em cada posição seria fechada, então conta desde a primeira temporada */
+  for (let i = 0; i < sim.length; i++) { await monta([sim[i], ...Array(7).fill(['tits', 99])], 1); assert.equal((await estado())[0], 'w', JSON.stringify(sim[i])); }
+  const nao = [['venc', 'Santos', 1], ['venc', 'Flamengo', 3], ['gol', nome, 11], ['tit', 'CONMEBOL Libertadores'], ['jov', 1, 13], ['casa', 2], ['lucro'], ['cam', 'A']];
+  for (const k of nao) { await monta([k, ...Array(7).fill(['tits', 99])], 1); assert.equal((await estado())[0], 'a', JSON.stringify(k)); }
+  /* com a temporada encerrada, o lucro e o artilheiro contam; a venda vale na hora */
+  for (const k of [['lucro'], ['art', 21], ['vende', 21, 1], ['evo', 5]]) { await monta([k, ...Array(7).fill(['tits', 99])], 2); assert.equal((await estado()).slice(0, 2), 'wa', JSON.stringify(k)); }
+  /* nove temporadas: o que não aconteceu está perdido, e um capítulo não vale antes de abrir */
+  await monta([['arg'], ['arg'], ...Array(6).fill(['tits', 99])], 9);
+  assert.equal(await estado(), 'wlllllll');
+  await p.locator('.objb', { hasText: 'Não era para ser' }).waitFor();
+  /* carreira finalizada antes da hora: a história fecha junto e aparece no resumo */
+  await monta([['arg'], ...Array(7).fill(['tits', 99])], 2);
+  await p.evaluate(() => { const L = JSON.parse(localStorage.getItem('fc27_careers_v1')); L[0].fim = { at: Date.now() }; localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); });
+  assert.equal(await estado(), 'wlllllll');
+  await p.locator('#navB button', { hasText: 'Início' }).click(); assert.equal(await p.locator('.objk').count(), 0);
+  await p.locator('#navB button', { hasText: 'Clube' }).click(); await p.locator('.objk[data-nav="story"]').waitFor();
+  await p.locator('#app [data-nav="fim"]').first().click(); await p.locator('#app', { hasText: '1 de 8 capítulos cumprido' }).waitFor();
+});
+
 test('finalizar carreira: cancelar não muda nada, finalizar mostra o resumo e o post, e reabrir desfaz sem perder jogos', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p); await temporada(p, 'results');
