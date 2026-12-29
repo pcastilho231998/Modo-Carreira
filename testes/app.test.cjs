@@ -192,6 +192,8 @@ test('menu: as cinco áreas marcam onde a pessoa está e a temporada escolhida v
   assert.equal(await p.locator('#navB').isVisible(), false, 'sem carreira aberta não há menu');
   await criar(p);
   assert.equal(await p.locator('#navB button').count(), 5);
+  await p.menu('squad');
+  assert.deepEqual((await p.locator('#navT button').allInnerTexts()).map(x => x.trim()), ['Equipe', 'Escalação', 'Lesões', 'Contratos', 'Planejamento']);
   await p.menu('table');
   assert.equal((await p.locator('#navB .on').innerText()).trim(), 'Jogos');
   assert.equal((await p.locator('#navT .on').innerText()).trim(), 'Tabela');
