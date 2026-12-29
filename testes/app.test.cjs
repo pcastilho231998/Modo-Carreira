@@ -483,6 +483,47 @@ test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançad
   assert.deepEqual(p.erros, []);
 });
 
+test('melhor em campo: votar no post do último jogo, trocar o voto, e a votação fecha no jogo seguinte', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 0);
+  await p.menu('dash'); await p.locator('[data-vtgo]').click();
+  const caixa = p.locator('[data-igp] .vt').first(), soma = async () => (await caixa.locator('.vto > b').allInnerTexts()).reduce((a, x) => a + parseInt(x), 0);
+  await caixa.locator('button.vto').first().waitFor();
+  assert.equal(await caixa.locator('button.vto').count(), 4);
+  assert.doesNotMatch(await caixa.innerText(), /%/, 'sem parcial antes do voto');
+  await caixa.locator('button.vto').first().click();
+  await caixa.getByText('seu voto').waitFor(); assert.equal(await soma(), 100);
+  await caixa.locator('[data-ig="vtc"]').click(); await caixa.locator('[data-ig="vtx"]').click();
+  const outro = p.locator('#mBody [data-v]').first(), id = await outro.getAttribute('data-v'); await outro.click();
+  await caixa.getByText('seu voto').waitFor();
+  assert.equal(await soma(), 100); assert.equal((await p.local()).matches[0].vt.v, id);
+  await p.menu('dash'); assert.equal(await p.locator('[data-vtgo]').count(), 0, 'já votou');
+  await temporada(p, 'results'); await jogo(p, 'Bahia', 0, 1);
+  const k = await p.local(); assert.equal(k.matches[0].vt.v, id); assert.ok(k.matches[1].vt.f.length);
+  await p.menu('ig'); await p.locator('[data-igm="feed"]').click();
+  await p.locator('.vt', { hasText: 'Quem se salvou em campo?' }).waitFor();
+  const fim = p.locator('.vt', { hasText: 'votação encerrada' });
+  assert.equal(await fim.count(), 1); assert.equal(await fim.locator('button').count(), 0);
+});
+
+test('melhor em campo: jogo antigo fica sem votação e quem vence conta para o craque do mês', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  const nome = await p.evaluate(() => {
+    const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], s = c.seasons[0].id, [a, b, x] = c.squad.filter(q => q.pos !== 'GOL'), y = c.start;
+    const m = (id, d, gf, goals, o) => ({ id, season: s, comp: 'Brasileirão Série A', phase: 'Regular', round: 1, date: y + '-' + d, opp: 'Santos', venue: 'casa', gf, ga: 1, goals: goals.map(who => ({ who })), ...o });
+    /* x não marcou: escolhido no jogo j2 (motm pesa) */
+    c.matches = [m('j1', '09-02', 1, [a.id]), m('j2', '09-09', 0, [], { motm: x.id, vt: { f: [a.id, b.id] } }), m('j3', '09-16', 1, [b.id]), m('j4', '10-03', 0, [])];
+    localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); return x.name;
+  });
+  await p.abrir(); await p.locator('.scard[data-open]').click();
+  await p.menu('month');
+  assert.match(await p.locator('.kyv').innerText(), /Melhor em campo em 1 jogo/); assert.ok((await p.locator('.kyv').innerText()).includes(nome));
+  await p.menu('ig'); await p.locator('[data-igm="feed"]').click(); await p.locator('.vt').first().waitFor();
+  assert.equal(await p.evaluate(() => igFeed().filter(q => q.ty === 'res' && vtBox(q)).length), 2, 'só o j2 e o último');
+});
+
 test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar, e a escolha fica gravada', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p); await p.menu('kit');
