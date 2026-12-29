@@ -11,7 +11,7 @@ const campos = (s, ok, onde) => { for (const m of s.matchAll(/\{(\w+)\}/g)) erro
 erro(D.v === 1, 'v tem que ser 1'); erro(T, `id ${D.id} não está no patch`); erro(T && T[1] === D.clube, `clube tem que ser "${T && T[1]}"`);
 aviso(path.basename(arq) === D.id + '.json', `no app, o arquivo se chama pesquisa/${D.id}.json`);
 erro(dia(D.em || ''), 'em: data da pesquisa inválida');
-erro(Array.isArray(D.apelido) && D.apelido.length === 4 && /^[oa] /.test(D.apelido[0]) && !/[#\s]/.test(D.apelido[2]) && dia('2024-' + D.apelido[3]), 'apelido: [com artigo, torcedor, # sem sinal nem espaço, MM-DD]');
+erro(Array.isArray(D.apelido) && D.apelido.length === 4 && /^[oa] /.test(D.apelido[0]) && !/[#\s]/.test(D.apelido[2]) && dia('2024-' + D.apelido[3]), 'apelido: [com artigo, torcedor, # sem sinal nem espaço (ou vazio), MM-DD]');
 erro(/^[oa] /.test(D.nome || ''), 'nome: começa com artigo'); erro(D.cidade, 'falta cidade');
 erro((D.rivais || []).length, 'falta rival'); for (const r of D.rivais || []) erro(nomes.has(r), `rival "${r}" não está no patch com esse nome`);
 for (const r of D.femininos || []) erro(nomes.has(r), `femininos: "${r}" não está no patch com esse nome`);
