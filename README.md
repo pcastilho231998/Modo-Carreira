@@ -19,6 +19,7 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
   Em `trofeus.json`, as taças da Libertadores ([foto de Phill ad](https://commons.wikimedia.org/wiki/File:Ta%C3%A7aLibertadores2024.jpg)) e da Sul-Americana ([foto de ChapeTerror](https://commons.wikimedia.org/wiki/File:Ta%C3%A7a_da_Copa_Sul-Americana_de_2016.jpg)) vêm do Wikimedia Commons, licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt), com o fundo retirado e a cor ajustada.
   `camisa.json` guarda só as dobras e a sombra de uma camisa (foto gratuita 673898607 do Adobe Stock); as cores e o desenho são feitos no app. `marcas.json` traz os logos dos patrocinadores, em cores e em uma cor só para a camisa. As marcas pertencem às empresas e os contratos do app são inventados.
 - `historias.json`: histórias para começar uma carreira, por clube (gerado por `ferramentas/historias/gera.js`).
+- `pesquisa/`: um arquivo por clube, com imprensa, torcida, datas e perguntas da coletiva. Nasce quando uma carreira começa e o pedido do app é enviado; formato e conferência em `ferramentas/pesquisa/`.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
 - `testes/`: abre o app num navegador e confere salvamento, contratos, idade, tabela, telas, fotos, menu, planejamento, escalação, coletiva, próximo jogo e telas do clube, com uma carreira de exemplo.

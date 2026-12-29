@@ -1002,3 +1002,82 @@ test('finalizar carreira: cancelar não muda nada, finalizar mostra o resumo e o
   await p.menu('ig');
   assert.equal(await p.locator('[data-igo="fim"]').count(), 0, 'o post sai do Instagram');
 });
+
+/* ---------- Pesquisa do clube ---------- */
+const comPesquisa = async p => p.route('**/pesquisa/113677.json', r => r.fulfill({ contentType: 'application/json', path: require('path').join(__dirname, '../ferramentas/pesquisa/exemplo-csa.json') }));
+/* as variáveis do app não são globais; aqui a página ganha uma porta para o teste olhar por dentro */
+const porDentro = async p => { await p.route(u => new URL(u).pathname === '/', async r => { const t = require('fs').readFileSync(require('path').join(__dirname, '../index.html'), 'utf8'), i = t.lastIndexOf('boot();'); await r.fulfill({ contentType: 'text/html; charset=utf-8', body: t.slice(0, i) + 'window.__x=s=>eval(s);' + t.slice(i) }); }); p.dentro = (f, a) => p.evaluate(([f, a]) => window.__x(`(${f})(${JSON.stringify(a) || ''})`), [String(f), a]); };
+const csa = async (p, historia) => { await p.locator('[data-go="new"]').click(); await p.locator('#nQ').fill('CSA'); await p.locator('[data-club="CSA"]').click(); if (historia) { await p.locator('[data-act="create"]').click(); await p.locator('.stk').first().click(); await p.locator('[data-stb="go"]').click(); } else { await p.locator('[data-stw="0"]').click(); await p.locator('[data-act="create"]').click(); } await p.locator('#navB button').first().waitFor(); };
+
+test('pesquisa: carreira nova mostra o pedido pronto, com o clube, a história e o que falta', async () => {
+  const c = conta(), p = await novo(c);
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.abrir(); await csa(p, true);
+  await p.locator('.hcard[data-nav="dos"]').click();
+  await p.locator('[data-dos="c"]').click();
+  const t = await p.evaluate(() => navigator.clipboard.readText()), k = c.carreira() || await p.local();
+  assert.match(t, /CSA/); assert.match(t, /id 113677/); assert.match(t, /Série D/); assert.match(t, /pesquisa\/113677\.json/);
+  assert.ok(t.includes((await p.local()).story.t), 'a história escolhida vai no pedido');
+  assert.match(t, /Transfermarkt/, 'clube sem recordes avisa do computador');
+  assert.ok(!/undefined|null|\{\w|NaN/.test(t), t);
+  await p.locator('[data-dos="x"]').click(); await p.menu('dash');
+  assert.equal(await p.locator('.hcard[data-nav="dos"]').count(), 0, 'o aviso sai do Início');
+  await naConta(c, k => k.pq && k.pq.x, 'aviso escondido na conta');
+});
+
+test('pesquisa: quando o arquivo chega, imprensa, torcida, legenda, estádio e datas passam a ser do clube', async () => {
+  const p = await novo(); await comPesquisa(p); await porDentro(p); await p.abrir(); await csa(p);
+  await p.locator('.hcard[data-nav="dos"]', { hasText: 'chegou' }).click();
+  await p.locator('h1', { hasText: 'Pesquisa do CSA' }).waitFor();
+  assert.equal(await p.locator('.dosf a').count(), 6);
+  const d = await p.dentro(() => {
+    cur.id = 'carreira-teste'; /* os sorteios saem do id: fixo, o teste dá sempre o mesmo */
+    const s = cur.seasons[0].id;
+    for (let i = 0; i < 24; i++) cur.matches.push({ id: 'z' + i, season: s, comp: 'Brasileirão Série D', phase: 'Regular', round: String(i + 1), opp: i % 6 ? 'Itabaiana' : 'CRB', venue: i % 2 ? 'casa' : 'fora', gf: [2, 1, 0][i % 3], ga: 1, period: 'reg', date: `2026-0${3 + (i / 6 | 0)}-${10 + i % 6 * 3}`, goals: [] });
+    render();
+    const pq = new Set(Object.values(dosHas().falas).flatMap(g => Object.values(g).flat()).map(t => t.split(' ~ ')[0]));
+    const F = igFeed().filter(q => q.ty === 'res'), loc0 = F.filter(q => igThr(q).some(c => pq.has(c.tp))).length, com = F.map(q => igThr(q).flatMap(c => [c.s, ...c.r.map(r => r.s)])), cap = F.map(q => igCap(q)), Q = F.map(q => pressOf(q.m));
+    return { loc0, nick: igKit().nick, com, cap, ve: Q.flatMap(q => q.qs.map(x => x.v)), loc: Q.filter(q => q.qs.some(x => /^dq/.test(x.key))).length, est: estOf().n, datas: igKit().hist.length, n: F.length };
+  });
+  assert.equal(d.n, 24); assert.equal(d.nick, 'o Azulão'); assert.equal(d.datas, 2);
+  const T = d.com.flat(), loc = d.loc0;
+  if (process.env.VER) console.log('posts com fala do clube', loc, 'coletivas com pergunta da cidade', d.loc, 'legendas', d.cap.filter(s => /União e força|Maceió dorme|Multidões é azul|gente resiste/i.test(s)).length);
+  assert.ok(loc >= 12, 'metade dos posts tem fala do clube'); assert.ok(d.loc >= 5);
+  assert.ok(d.cap.some(s => /União e força|Maceió dorme|Multidões é azul|gente resiste/i.test(s)));
+  assert.ok(d.ve.every(v => /TNH1|Tribuna do Sertão|TV Pajuçara/.test(v)));
+  assert.ok(!T.concat(d.cap).some(s => /undefined|null|\{\w/.test(s)), 'nenhuma fala com lacuna');
+});
+
+test('pesquisa: não mexe em outra carreira nem em carreira antiga sem ele pedir', async () => {
+  const p = await novo(); await comPesquisa(p); await porDentro(p); await p.abrir(); await csa(p);
+  await p.locator('.hcard[data-nav="dos"]').waitFor();
+  const r = await p.dentro(() => { const a = igKit().nick; delete cur.pq; render(); const b = igKit().nick, f = IGF.V.a.length; cur.pq = { on: 1 }; render(); const c = igKit().nick, g = IGF.V.a.length; go('home'); return { a, b, c, f, g, h: IGF.V.a.length, k: 'CSA' in IGK } });
+  assert.equal(r.a, 'o Azulão'); assert.equal(r.b, 'o CSA'); assert.equal(r.c, 'o Azulão'); assert.equal(r.g, r.f + 2); assert.equal(r.h, r.f); assert.equal(r.k, false);
+  await p.locator('[data-open]').first().click();
+  await p.dentro(() => { delete cur.pq; render(); });
+  await p.menu('club'); await p.locator('.clb [data-nav="dos"]').click(); await p.locator('[data-dos="on"]').click(); await p.locator('.dosf').waitFor();
+});
+
+test('pesquisa: pergunta da cidade respondida continua igual depois de recarregar', async () => {
+  const p = await novo(); await comPesquisa(p); await porDentro(p); await p.abrir(); await csa(p);
+  await p.locator('.hcard[data-nav="dos"]').waitFor();
+  const a = await p.dentro(() => { for (let i = 0; i < 16; i++) cur.matches.push({ id: 'y' + i, season: cur.seasons[0].id, comp: 'Brasileirão Série D', phase: 'Regular', round: String(i + 1), opp: i % 2 ? 'CRB' : 'Itabaiana', venue: 'casa', gf: 0, ga: i % 2, period: 'reg', date: '2026-04-' + String(10 + i), goals: [] }); save(); render(); for (const m of cur.matches) { const x = pressOf(m).qs.find(q => /^dq/.test(q.key)); if (!x) continue; prSay(m.id, x.key, Object.keys(x.t)[0]); const y = pressOf(m).qs.find(q => q.key === x.key); return { id: m.id, k: x.key, r: y.r, q: y.q } } });
+  assert.ok(a && a.r); assert.ok(!a.r.includes('*'));
+  await p.reload(); await p.locator('[data-open]').first().click(); await p.locator('#navB button').first().waitFor();
+  await p.waitForFunction(() => window.__x('!!dosOf()'));
+  const b = await p.dentro(a => { const y = pressOf(cur.matches.find(m => m.id === a.id)).qs.find(q => q.key === a.k); return y && { r: y.r, q: y.q } }, a);
+  assert.deepEqual(b, { r: a.r, q: a.q });
+});
+
+test('pesquisa: quem começou do zero escolhe a história na primeira temporada', async () => {
+  const p = await novo(); await p.abrir(); await csa(p);
+  await p.menu('club'); await p.locator('.hcard[data-nav="tales"]').click();
+  await p.locator('.stk').first().click(); await p.locator('[data-stb="go"]').click();
+  await p.locator('.obj.stf').first().waitFor();
+  assert.equal((await p.local()).story.c.length, 8);
+});
+
+test('pesquisa: se a busca do arquivo falhar, o pedido aparece do mesmo jeito', async () => {
+  const p = await novo(); await p.route('**/pesquisa/*.json', r => r.abort()); await p.abrir(); await csa(p);
+  await p.locator('.hcard[data-nav="dos"]').click(); await p.locator('#dosT').waitFor();
+});

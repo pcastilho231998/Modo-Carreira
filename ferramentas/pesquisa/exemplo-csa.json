@@ -1,0 +1,55 @@
+{
+ "v": 1, "id": 113677, "clube": "CSA", "em": "2026-12-29",
+ "apelido": ["o Azulão", "azulino", "VamosAzulão", "09-07"],
+ "nome": "o Centro Sportivo Alagoano", "cidade": "Maceió", "rivais": ["CRB", "ASA"],
+ "visual": {"s": "l", "l": ["União", "e Força"]},
+ "datas": [
+  ["2016-03-13", "4 a 1", "no CRB", "o Azulão goleava o CRB por 4 a 1 no Rei Pelé, com gols de Didira, Soares e Kahuan, e voltava a vencer o clássico depois de três anos."],
+  ["2017-10-21", "Campeão", "da Série C", "o Trapichão lotado segurava o 0 a 0 com o Fortaleza, depois do 2 a 1 no Castelão. O primeiro título nacional de um clube alagoano era azul.", "Brasileirão Série C"]
+ ],
+ "imprensa": [["site", "TNH1"], ["jornal", "Tribuna do Sertão"], ["TV", "TV Pajuçara"]],
+ "falas": {
+  "V": {
+   "a": ["Trapichão hoje tremeu, quem foi sabe ~ minha garganta que o diga > a minha ficou lá", "O Mutange inteiro tá sorrindo agora", "Buzinaço na orla hoje, pode avisar a família", "Azulão jogando assim enche o Trapichão até em dia de chuva", "{A} já pode andar de graça em Maceió ~ ônibus, táxi e jangada > jangada eu levo"],
+   "a:cl": ["Maceió é azul e não se discute mais essa semana", "Clássico das Multidões tem dono hoje ~ a regata tá na mala deles > e a mala tá na rodoviária"],
+   "b": ["Ganhou, mas em 2026 também ganhava no Trapichão e parou nas quartas", "Bonito. Agora quero ver isso no jogo do acesso"],
+   "n": ["Quem mais desceu a ladeira do Trapiche cantando? ~ eu, com sandália na mão > essa é raiz"],
+   "z:cl": ["O Galo cantou mais cedo e dormiu mais cedo"]
+  },
+  "E": {
+   "a": ["Um empate não apaga quem saiu da D pra A em três anos", "Azulino que é azulino não larga por causa de um empate"],
+   "b": ["Empatar no Trapichão com casa cheia não dá, Azulão", "Esse filme a gente viu em 2026, dominar e não matar"],
+   "n": ["Dá tempo de arrumar ou já posso começar a fazer conta de acesso?"]
+  },
+  "D": {
+   "a": ["Já caí e já subi com esse clube, não é hoje que eu largo ~ da D pra A, a gente lembra > quem viu não esquece", "O campeão que resiste, lembram? Então resiste"],
+   "b": ["Trapichão lotado e o time entrega isso. De novo", "Perder em casa pro Uberlândia não ensinou nada?", "A torcida faz a parte dela todo jogo. E vocês?"],
+   "b:cl": ["Amanhã nem passo na Pajuçara, tá cheio de regatiano ~ vai pela Ponta Verde > lá tá pior"],
+   "n": ["Alguém no Trapichão entendeu a escalação?"]
+  },
+  "new": {"a": ["Bem-vindo a Maceió, {pn}. Aqui a praia é boa e a cobrança também", "Vestiu azul em Maceió, já é de casa"], "b": ["Tomara que venha pra jogar e não pra conhecer a Pajuçara"]}
+ },
+ "legendas": {"V": ["União e força!", "Maceió dorme azul."], "V:cl": ["O Clássico das Multidões é azul."], "D": ["A gente resiste. Sempre resistiu."], "new": ["Bem-vindo ao Azulão!"], "dia": ["Te espero no Trapichão."]},
+ "perguntas": [
+  {"q": "{k}, o CSA bateu na trave pelo acesso em 2026, jogando no Rei Pelé. Esse peso ainda está no vestiário?", "quando": ["depois"], "r": {
+   "a": ["Quem estava aqui lembra, claro. Mas *esse grupo não pode pagar uma conta do ano passado*."], "s": ["Se pesar, o problema é meu. *Eu fui contratado para esse filme ter outro final*."], "c": ["Quero que incomode. *Quem não se incomodou com aquilo está no clube errado*."], "x": ["*Não. O jogo de hoje é que pesa*."], "b": ["O único peso que eu vi no vestiário foi o do cooler de água. *Alguém carrega, por favor*."]}},
+  {"q": "{k}, o Trapichão cheio ajuda ou aumenta a cobrança?", "quando": ["antes", "casa"], "r": {
+   "a": ["Ajuda. *Pior seria jogar aqui no silêncio*."], "g": ["Essa torcida enche estádio em qualquer divisão. *A gente agradece correndo*."], "c": ["Quem sente a perna tremer com casa cheia *tem que trabalhar mais durante a semana*."], "p": ["Pergunta isso para quem vem de fora. *O barulho é do nosso lado*."]}},
+  {"q": "{k}, o que o Clássico das Multidões significa para quem chegou agora em Maceió?", "quando": ["classico"], "r": {
+   "e": ["Antes do primeiro treino já me falaram desse jogo. *A cidade explica o clássico melhor que eu*."], "t": ["Falei para o grupo que é jogo de 1916. *Ninguém aqui pode jogar menos do que a história pede*."], "b": ["Significa que o meu porteiro torce para o outro lado. *A semana vai ser longa no elevador*."], "s": ["*Clássico é responsabilidade minha* até o apito. Depois eu divido com o grupo se for bom."]}}
+ ],
+ "resumo": [
+  ["Como o clube chega", "O CSA caiu da Série C em 2025 e parou no caminho de volta em 2026. Perdeu a vaga nas quartas para o Uberlândia, no Rei Pelé, e depois o playoff para o Nacional-AM. Em 2027 joga a Série D de novo."],
+  ["Fora de campo", "Em setembro de 2026 o clube discutia eleição, dívidas e mudança no estatuto. O ex-presidente Rafael Tenório defendeu um recomeço do zero."],
+  ["O que a torcida lembra", "A subida da Série D para a Série A, com acessos em 2016, 2017 e 2018 e o título da Série C no meio."],
+  ["O clássico", "CSA e CRB dividem Maceió e o Rei Pelé. O Clássico das Multidões começou em 1916, com vitória do CSA por 1 a 0."]
+ ],
+ "fontes": [
+  ["TNH1: É campeão! CSA empata com o Fortaleza e conquista a Série C", "https://www.tnh1.com.br/noticia/nid/e-campeao-csa-empata-com-o-fortaleza-e-conquista-titulo-inedito-da-serie-c/"],
+  ["Trivela: no Trapichão lotado, conquista da Série C", "https://trivela.com.br/brasil/lado-b-de-brasil/no-trapichao-lotado-conquista-da-serie-c-encheu-o-peito-do-csa-para-reafirmar-sua-tradicao/"],
+  ["TNH1: CSA faz 4 a 1 no CRB e quebra jejum de três anos", "https://www.tnh1.com.br/noticia/nid/virou-goleada-no-estadio-rei-pele-csa-faz-4x1-no-crb-e-quebra-jejum-de-tres-anos/"],
+  ["TNH1: o Clássico das Multidões e suas histórias", "https://www.tnh1.com.br/noticia/nid/o-classico-das-multidoes-e-suas-historias-ao-longo-de-decadas/"],
+  ["TNH1: Rafael Tenório defende começo do zero", "https://www.tnh1.com.br/noticia/nid/csa-rafael-tenorio-defende-comeco-do-zero-e-nao-descarta-volta/"],
+  ["Diário do Pará: Uberlândia elimina o CSA", "https://diariodopara.com.br/bola/uberlandia-elimina-o-csa-e-e-o-primeiro-clube-a-garantir-acesso-a-serie-c-de-2027/"]
+ ]
+}
