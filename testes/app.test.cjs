@@ -1,5 +1,6 @@
 const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
 const { chromium, servidor, conta, aparelho, criar, espera, LIMITE } = require('./apoio.cjs');
 
 let nav, srv, abertos = [];
@@ -1056,6 +1057,19 @@ test('pesquisa: não mexe em outra carreira nem em carreira antiga sem ele pedir
   await p.locator('[data-open]').first().click();
   await p.dentro(() => { delete cur.pq; render(); });
   await p.menu('club'); await p.locator('.clb [data-nav="dos"]').click(); await p.locator('[data-dos="on"]').click(); await p.locator('.dosf').waitFor();
+});
+
+test('pesquisa: arquivos publicados passam na conferência e o do North fala como o clube', async () => {
+  const { execFileSync } = require('node:child_process'), raiz = path.join(__dirname, '..');
+  for (const f of fs.readdirSync(path.join(raiz, 'pesquisa')).filter(f => f.endsWith('.json'))) execFileSync(process.execPath, [path.join(raiz, 'ferramentas/pesquisa/confere.cjs'), path.join(raiz, 'pesquisa', f)]);
+  const p = await novo(); await porDentro(p); await p.abrir();
+  await p.locator('[data-go="new"]').click(); await p.locator('#nQ').fill('North'); await p.locator('[data-club="North"]').click();
+  await p.locator('[data-stw="0"]').click(); await p.locator('[data-act="create"]').click();
+  await p.locator('.hcard[data-nav="dos"]', { hasText: 'chegou' }).waitFor();
+  const r = await p.dentro(() => { igFeed(); const k = igKit(), a = [igOc('URT'), k.h, k.nick, estOf().c, cur.trophies.length, dosPro('URT'), dosNv(), igCap({ id: 'x', ty: 'coach', d: '2027-01-02', t: { name: 'Pedro' } })]; delete cur.pq; render(); return { a, d: [igOc('URT'), dosPro('Portuguesa'), !!dosNv(), igKit().h] } });
+  assert.deepEqual(r.a.slice(0, 7), ['a URT', '💙🖤', 'o Rei do Norte', 4600, 3, 'pra URT', true]); assert.match(r.a[7], /torcida gladiadora/);
+  assert.deepEqual(r.d, ['o URT', 'pro Portuguesa', false, '💙🧡']);
+  assert.deepEqual(p.erros, []);
 });
 
 test('pesquisa: pergunta da cidade respondida continua igual depois de recarregar', async () => {

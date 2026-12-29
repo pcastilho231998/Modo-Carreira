@@ -1,0 +1,1057 @@
+{
+ "v": 1,
+ "id": 132902,
+ "clube": "North",
+ "em": "2026-12-29",
+ "apelido": [
+  "o Rei do Norte",
+  "gladiador",
+  "NorthEsporteClube",
+  "06-27"
+ ],
+ "nome": "o North Esporte Clube",
+ "cidade": "Montes Claros",
+ "rivais": [
+  "URT"
+ ],
+ "femininos": [
+  "URT"
+ ],
+ "estadio": [
+  "Arena Credinor",
+  4600
+ ],
+ "visual": {
+  "e": "⚔️",
+  "h": "💙🖤",
+  "l": [
+   "Foco, força",
+   "e fé"
+  ]
+ },
+ "datas": [
+  [
+   "2022-10-29",
+   "Acesso",
+   "1 a 0 no Valério",
+   "o Rei do Norte ganhava do Valério por 1 a 0 no José Maria Melo, gol de Rafhael Lucas antes dos cinco minutos, e subia para o Módulo II com quatro meses de vida."
+  ],
+  [
+   "2022-11-12",
+   "Campeão",
+   "da Segunda Divisão",
+   "o 1 a 1 com o Coimbra, debaixo de chuva em Montes Claros, valia a primeira taça do clube. Felipe Daniel fez o gol gladiador.",
+   "Campeonato Mineiro Segunda Divisão"
+  ],
+  [
+   "2024-06-01",
+   "2 a 0",
+   "na URT, em Montes Claros",
+   "com Daniel Costa, de pênalti, e Michael Paulista, o North dava o troco na URT, uma semana depois da derrota em Patos de Minas."
+  ],
+  [
+   "2025-07-19",
+   "2 a 1",
+   "no Patrocinense",
+   "o North fazia dois gols em nove minutos no Patrocinense, com Renato e Rodrigo Fumaça. A vitória valeu o acesso, confirmado dias depois no tribunal."
+  ],
+  [
+   "2025-08-09",
+   "Campeão",
+   "do Módulo II",
+   "a falta de Foguinho achava a cabeça de Luiz Thiago, e o 1 a 0 na URT dava o título. Teve desfile em carro de bombeiros pela Esteves Rodrigues.",
+   "Campeonato Mineiro Módulo II"
+  ],
+  [
+   "2026-01-14",
+   "1 a 1",
+   "com o Atlético-MG",
+   "a Arena Credinor recebia o primeiro jogo oficial, e Gustavo Ermel fazia o primeiro gol da casa nova, no empate com o Atlético."
+  ],
+  [
+   "2026-01-21",
+   "1 a 0",
+   "no Tombense, em Tombos",
+   "vinha a primeira vitória do North na elite do Mineiro, fora de casa, 1 a 0 no Tombense."
+  ],
+  [
+   "2026-01-24",
+   "5 a 2",
+   "no Pouso Alegre",
+   "o North saía atrás e virava para 5 a 2 no Pouso Alegre, com Ermel, Clayton, Léo Gobo, Bruno Lopes e Rossetto."
+  ],
+  [
+   "2026-03-01",
+   "4 a 3",
+   "nos pênaltis",
+   "depois do 0 a 0 com o Uberlândia, os pênaltis levavam o North à final do Troféu Inconfidência."
+  ],
+  [
+   "2026-03-04",
+   "2 a 1",
+   "na URT, em Patos",
+   "o North fazia 2 a 1 na URT, em Patos de Minas, com Bruno Lopes e Gabriel Rossetto, no primeiro jogo da final do Troféu Inconfidência."
+  ],
+  [
+   "2026-03-07",
+   "Campeão",
+   "do Troféu Inconfidência",
+   "a cabeçada de Gabriel Rossetto derrubava a Arena Credinor, e o 1 a 0 na URT dava taça e vaga inédita na Copa do Brasil.",
+   "Troféu Inconfidência"
+  ]
+ ],
+ "imprensa": [
+  [
+   "rádio",
+   "Itatiaia Montes Claros"
+  ],
+  [
+   "TV",
+   "Inter TV Grande Minas"
+  ],
+  [
+   "site",
+   "Webterra"
+  ],
+  [
+   "rádio",
+   "98 FM"
+  ],
+  [
+   "jornal",
+   "O Norte"
+  ],
+  [
+   "site",
+   "10frames"
+  ],
+  [
+   "rádio",
+   "Terra AM"
+  ],
+  [
+   "jornal",
+   "Gazeta Norte Mineira"
+  ],
+  [
+   "site",
+   "Jornal Montes Claros"
+  ]
+ ],
+ "falas": {
+  "V": {
+   "a": [
+    "Hoje o pequi desce até sem arroz ~ desce com carne de sol também > aí é festa de rico",
+    "Mais novo que muito tênis meu e já me dá essa alegria toda",
+    "Buzinaço na Esteves Rodrigues, quem vem? ~ já tô no segundo retorno > me espera na praça",
+    "Moc inteira dorme gladiadora hoje",
+    "{A} já pode pegar pequi de graça no Mercado ~ e doce de leite na saída > monta uma cesta pro homem",
+    "De Bocaiúva a Januária tem gente gritando agora ~ Pirapora presente > Salinas também, e já abriram uma",
+    "Ficamos anos sem um time pra chamar de nosso. Olha isso agora",
+    "As sete estrelas do escudo tão acesas hoje",
+    "Escolhi o North no lugar do time de BH que meu pai torce. Zero arrependimento ~ meu pai até hoje não aceitou > leva ele no Juvenção que passa"
+   ],
+   "a:casa": [
+    "João Botelho não dorme hoje ~ moro na rua de trás e confirmo > então desce que ainda tem gente na Guaporé",
+    "Quem ficou em pé na frente de todo mundo tá perdoado hoje ~ eu não perdoei, vi só metade do gol > senta mais alto da próxima",
+    "O caldeirão é pequeno mas ferve ligeiro",
+    "A arquibancada de ferro do Juvenção tremeu, eu senti no pé ~ aquilo balança até com vento > hoje foi com gol",
+    "Trinta e tantos graus em Montes Claros e o time correndo desse jeito, respeita"
+   ],
+   "a:fora": [
+    "Quem sai de Montes Claros pra jogar já sai cansado. E ganhou",
+    "Em 2024 a gente morria era fora de casa. Aprendeu, hein",
+    "Pode voltar pra Moc cantando ~ com parada pro pastel > e sem pressa hoje"
+   ],
+   "a:gol": [
+    "Isso aí foi do tamanho daquele 5 a 2 no Pouso Alegre",
+    "Desde o Pouso Alegre que eu não via o Juvenção assim por dentro da minha cabeça kkkk"
+   ],
+   "a:cl": [
+    "Pode avisar em Patos que o Norte continua no mesmo lugar ~ em cima > no mapa e na tabela",
+    "URT de novo? A gente já sabe o caminho dessa festa",
+    "Luiz Thiago em 2025, Rossetto em 2026. Hoje entrou mais um pra lista"
+   ],
+   "b": [
+    "Ganhou, mas em 2024 também ganhava tudo em Moc e faltaram dois pontos no fim",
+    "Fala bonito de Série A em cinco anos, mas esse segundo tempo aí não passa nem de Bocaiúva",
+    "Bonito o placar. Agora baixa o preço da cerveja lá dentro",
+    "Joga bola e ganha, joga nada e ganha. Um dia essa conta chega em Moc"
+   ],
+   "n": [
+    "Desce todo mundo pra Praça Doutor Carlos ou cada um comemora no seu bairro? ~ praça, né > então leva a charanga"
+   ],
+   "z": [
+    "Perder pra time nascido em 2022 dói, {N}? Imagina quando a gente crescer",
+    "Avisa {pO} que gladiador não tira férias",
+    "Nosso escudo tem sete estrelas, {N}. Hoje vocês viram todas de perto"
+   ],
+   "z:cl": [
+    "O milho de Patos hoje não deu nem pamonha",
+    "Trovão Azul? No Norte a gente conhece trovão que não chove ~ todo ano, de agosto a outubro > barulho e nada",
+    "Toda vez que cruza com o North, Patos dorme mais cedo"
+   ],
+   "b:casa": [
+    "Vitória boa, mas quem fica no setor sul terminou o jogo assado ~ leva boné e protetor > levei, derreteu"
+   ],
+   "n:casa": [
+    "Quem é de fora de Montes Claros e veio só pelo jogo? ~ Janaúba > de moto, com o sol na cara"
+   ],
+   "z:casa": [
+    "{N} mordeu o pequi. Avisaram que era pra roer ~ agora é pinça e paciência > e água, muita água",
+    "Alguém dá uma água {pO}, não aguentaram o calor de Moc",
+    "Leva um quilo de carne de sol na volta, {N}, que ponto não vai ter"
+   ]
+  },
+  "E": {
+   "a": [
+    "Empate não assusta quem esperou decisão de tribunal pra comemorar acesso",
+    "Contra o Galo na inauguração também foi empate e a gente saiu cantando",
+    "Um ponto e a cabeça erguida, gladiador",
+    "Tem ponto que nem pequi, parece pouco e depois rende",
+    "Segue o plano. Clube de 2022 já fez mais que isso em menos tempo"
+   ],
+   "a:fora": [
+    "Ponto fora, com essa distância toda de Montes Claros, eu guardo na carteira",
+    "Viagem longa, calor na ida, ponto na volta. Tá valendo"
+   ],
+   "b": [
+    "Lembra do 0 a 0 com o Mamoré em 2024? Foi ali que o acesso escapou. Ponto bobo custa caro ~ nem me lembra disso > alguém tem que lembrar",
+    "Presidente fala em Série A e o time empata esse jogo. Um dos dois tá com pressa",
+    "Tava na mão. Igual pequi, escorregou no fim"
+   ],
+   "b:casa": [
+    "No Juvenção lotado a gente não pode deixar ponto, a casa é pequena mas é nossa",
+    "Paguei camarote pra ver zero emoção ~ teve pagode pelo menos > o pagode foi o melhor em campo",
+    "Cheerleader, fogos, mascote, telão... só faltou o gol"
+   ],
+   "n": [
+    "Eu acho pouco. E vocês, Norte de Minas?"
+   ],
+   "z": [
+    "{N} segurou um time de 2022 e tá achando que é título"
+   ],
+   "z:cl": [
+    "Patos comemorando empate com time que tem idade de creche ~ eles são de 1939 > e a gente é de ontem"
+   ],
+   "n:casa": [
+    "Alguém no setor sul viu se foi pênalti? De onde eu tava só vi as costas dos outros ~ senta, gente > nunca vão sentar"
+   ],
+   "z:casa": [
+    "{N} pediu pra acabar por causa do calor",
+    "{O2} veio até o Norte de Minas buscar um empate e ainda achou bom"
+   ]
+  },
+  "D": {
+   "a": [
+    "Montes Claros ficou anos sem time profissional. Eu não vou largar esse por causa de um jogo",
+    "Perdemos a vaga em BH aos sessenta do segundo tempo e três semanas depois levantamos taça. Calma ~ aquele dia eu quebrei o rádio > e comprou outro pra final, aposto",
+    "Fênix no escudo não é enfeite. Levanta, North",
+    "Gladiador cai no meio da arena, não na saída ~ bonito isso > li no caminhão, mas vale",
+    "Quem é do sertão sabe esperar chuva. Espera esse time também"
+   ],
+   "b": [
+    "Vídeo com inteligência artificial o clube faz. Marcação no segundo pau, não",
+    "Internacionalizar a marca é lindo. Hoje eu queria só marcar o lateral deles",
+    "Todo mundo falando de Série A em cinco anos e a gente não segura uma bola parada",
+    "Tanta seletiva pelo Norte de Minas e não acham um pra marcar o meio?"
+   ],
+   "b:casa": [
+    "Perder no Juvenção com ingresso esgotado dói mais ~ fiquei até o fim por educação > eu também, e pelo picolé",
+    "A Rua Guaporé tava uma festa antes. Depois parecia quarta-feira de cinzas",
+    "Igual aquele 3 a 2 do Uberlândia aqui. Acordou tarde e não deu tempo",
+    "Peguei ônibus em Janaúba pra ver isso ~ força, guerreiro > a volta é que é longa",
+    "Saí do serviço correndo, peguei fila, tomei sol e o time nem apareceu"
+   ],
+   "b:fora": [
+    "Longe de Moc o time esquece a espada em casa",
+    "De novo isso de só jogar bola em Montes Claros? A gente já pagou essa conta em 2024"
+   ],
+   "b:cl": [
+    "Perder pra URT não. Pra qualquer um, menos pra URT",
+    "Amanhã tem um cunhado meu de Patos ligando cedo ~ não atende > ele vem de áudio"
+   ],
+   "n": [
+    "Alguém explica ou a gente vai pro Mercado comer e esquecer? ~ Mercado > guarda lugar"
+   ],
+   "z": [
+    "Aproveita, {N}. Aqui em Moc a volta costuma ser mais quente"
+   ],
+   "n:casa": [
+    "O que tá faltando pra esse time, na opinião de quem tava lá no João Botelho?"
+   ],
+   "z:casa": [
+    "{N} ganhou e já correu pro ar condicionado"
+   ]
+  },
+  "claV": {
+   "a": [
+    "Quem diria que o time que nasceu em 2022 ia me fazer pedir folga por causa de mata-mata",
+    "Lembra dos pênaltis contra o Uberlândia? Meu coração já é treinado ~ o meu saiu de férias aquele dia > e não voltou mais",
+    "Passou! Solta a charanga na praça",
+    "Norte de Minas inteiro passou de fase hoje",
+    "Já pode reservar o ônibus, o pequi e o remédio de pressão"
+   ],
+   "b": [
+    "Passou, mas não precisava testar a rede elétrica do meu coração. Ajusta isso pra próxima, North"
+   ],
+   "n": [
+    "Próximo jogo é no Juvenção? Porque ingresso ali some em um dia ~ menos de um dia > vou dormir na porta da loja"
+   ]
+  },
+  "claD": {
+   "a": [
+    "Em 2026 caímos em BH com dois pênaltis no fim e três semanas depois tinha taça. Esse clube é assim",
+    "Tem clube de cem anos que não vive o que a gente viveu desde 2022. Obrigado, gladiadores",
+    "Dói. Mas antes de 2022 a gente nem tinha onde sofrer em Montes Claros"
+   ],
+   "b": [
+    "Mais uma vaga que escapou no detalhe, igual no Independência ~ não fala Independência > trauma coletivo",
+    "Prometeram projeto de cinco anos, eu tô cobrando desde o primeiro",
+    "Dormi pensando no jogo do Mamoré, acordei pensando nesse"
+   ],
+   "n": [
+    "Quem vai hoje no Juvenção só pra ficar olhando o portão fechado comigo?"
+   ]
+  },
+  "dia": {
+   "a": [
+    "Hoje tem North! Já separei a camisa e o chá pra garganta ~ chá de quê > de pequi não é",
+    "Vesti o preto e azul seis da manhã. No serviço já desistiram de mim",
+    "Dia de almoçar cedo: arroz com pequi, camisa e North",
+    "A TJI já tá afinando o tambor",
+    "Hoje até a Sapucaia escuta a gente",
+    "Sai da frente que o Rei do Norte vai jogar"
+   ],
+   "a:cl": [
+    "Contra a URT eu nem almoço ~ almoça sim, vai ser longo > então só um pequizinho"
+   ],
+   "b": [
+    "Só não cabe mais gente que quer ir. Cadê o estádio novo, prefeitura?",
+    "Quero ver hoje o futebol de quem promete Série A em cinco anos"
+   ],
+   "n": [
+    "Quem vai ver junto na Guaporé? Levo a cachaça de Salinas ~ eu levo o torresmo > já gostei",
+    "Placar de hoje, gladiadores? Quem errar paga o pastel no Mercado"
+   ]
+  },
+  "new": {
+   "a": [
+    "Bem-vindo a Moc, {pn}. Primeira lição: pequi não se morde ~ é sério isso > pergunta pra quem já mordeu",
+    "{pn}, aqui faz calor em julho. Boa sorte",
+    "Vestiu a camisa das sete estrelas, já é nosso, {pn}",
+    "Chegou mais um gladiador! Já levaram ele no Mercado?",
+    "CT ele tem, campo bom ele tem, torcida ele tem. Agora joga, {pn}"
+   ],
+   "b": [
+    "Nome bonito não ganha jogo em Patos. Quero ver suando no sol das quatro",
+    "Mais um de fora? E as crias do North, sobem quando?"
+   ],
+   "n": [
+    "Será que ele aguenta uma preparação em Montes Claros no calor de outubro? ~ ninguém aguenta > a gente aguenta reclamando"
+   ]
+  },
+  "out": {
+   "a": [
+    "Vai com Deus, {pn}. O pequi te espera quando quiser voltar",
+    "Quem jogou nessa casa de ferro com a gente não é esquecido, {pn}",
+    "Obrigado, gladiador. Leva um pedaço do Norte de Minas na mala",
+    "Defendeu as sete estrelas direito. Boa sorte, {pn}"
+   ],
+   "b": [
+    "O plano não era revelar e vender caro? Vou esperar sentado esse caro",
+    "Todo ano o North troca metade do time e eu decoro tudo de novo"
+   ],
+   "n": [
+    "Ele se despediu do pessoal da Guaporé ou saiu de fininho?"
+   ]
+  },
+  "ren": {
+   "a": [
+    "Ficou em Montes Claros! O pequi segura ~ ninguém larga depois que aprende a roer > é ciência",
+    "Esse já sabe até o atalho pro João Botelho, tem que ficar mesmo",
+    "Boa, {pn}! Mais um ano de sol na cabeça com a gente",
+    "Manter a base do time é o que faltou em outros anos, gostei, North"
+   ],
+   "b": [
+    "Renovou, agora honra igual o time que ganhou da URT",
+    "Bom. Mas quero ver renovar também com as crias daqui"
+   ],
+   "n": [
+    "Já dá título de cidadão montes-clarense pra ele ou espera mais um ano?"
+   ]
+  },
+  "inj": {
+   "a": [
+    "Força, {pn}! Dona Maria daqui do Major Prates já acendeu a vela",
+    "Com a fisioterapia daquele CT volta novo, {pn}",
+    "Gladiador também para pra tratar ferida. Volta inteiro",
+    "A charanga vai tocar mais alto no dia que você voltar, {pn}"
+   ],
+   "b": [
+    "Esse calendário do Mineiro mata qualquer um, jogo em cima de jogo",
+    "Viagem de Moc pra tudo que é canto e ainda acham estranho machucar"
+   ],
+   "n": [
+    "Alguém do CT sabe dizer se é coisa de semana ou de mês?"
+   ]
+  },
+  "cup": {
+   "a": [
+    "Carro de bombeiros na Esteves Rodrigues AGORA ~ já tô no canteiro > guarda lugar pra quatro",
+    "Montes Claros parada, buzina até no Major Prates e eu sem voz",
+    "Mais uma taça pro clube que muita gente chamou de fogo de palha ~ fogo sim, palha não > escreve isso na faixa",
+    "Sete estrelas e mais uma taça pra estante",
+    "Meu filho nasceu junto com o North. Já viu mais título que muito avô por aí",
+    "Chama os catopês, chama a charanga, hoje é Festa de Agosto fora de época"
+   ],
+   "b": [
+    "Agora aumentem esse estádio, pelo amor de Deus, que essa torcida não cabe mais nele"
+   ],
+   "n": [
+    "Cabe trio elétrico na Esteves Rodrigues de novo? ~ coube em 2025 > então cabe hoje"
+   ]
+  },
+  "up": {
+   "a": [
+    "SUBIU! O Norte de Minas subiu junto",
+    "De peneira em Januária pra isso aqui. Eu vi tudo",
+    "Dessa vez sem precisar esperar tribunal ~ em 2025 foram onze dias de agonia > envelheci uns três anos",
+    "Quem riu do nome em inglês vai ter que aprender a pronunciar ~ Nórti > é Nórti mesmo",
+    "Rei do Norte de mudança pra um andar de cima"
+   ],
+   "b": [
+    "Subir a gente sabe. Agora faz arquibancada pra caber todo mundo"
+   ],
+   "n": [
+    "Alguém tem o vídeo da praça? Meu celular não aguentou o calor nem a emoção"
+   ]
+  },
+  "mar": {
+   "a": [
+    "O clube é novo, então cada marca dessa é página um. Parabéns, {pn}",
+    "{pn} vai virar nome de rua no João Botelho ~ travessa já resolve > avenida, respeita",
+    "Daqui a trinta anos o North vai ter um museu e o {pn} tá na entrada",
+    "História de quem ajudou a escrever do zero. Valeu, {pn}"
+   ],
+   "b": [
+    "Parabéns, mas eu quero marca com taça igual a de 2026"
+   ],
+   "n": [
+    "Quem tem mais história nesse clube novinho: {pn} ou o Rossetto daquela final?"
+   ]
+  },
+  "coach": {
+   "a": [
+    "Bem-vindo a Montes Claros, {k}! A cadeira era de um ex-Real Madrid, mas aqui o que vale é roer pequi",
+    "{k}, tem CT, tem torcida e tem sol. Só não reclama do sol",
+    "Já tivemos penta e campeão da Europa no banco. Agora é a sua vez, {k}",
+    "Só um pedido, {k}: lateral que ataca ~ herança do homem > essa parte a gente quer manter",
+    "Pega a charanga, a praça e a responsabilidade, {k}"
+   ],
+   "b": [
+    "O outro deu entrevista até na Espanha. Eu só quero alguém que ganhe da URT",
+    "O nome da vez muda, o plano de Série A em cinco anos fica. Cobrança também, {k}"
+   ],
+   "n": [
+    "Ele já provou carne de sol com pequi ou começou o trabalho sem o básico?"
+   ]
+  },
+  "mem": {
+   "a": [
+    "Eu tava no José Maria Melo quando isso aqui era só um sonho na chuva ~ que chuva foi aquela > lavou a alma",
+    "Conta essa pra quem fala que time novo não tem história",
+    "Clube de 2022 e já me fez chorar mais vezes que novela",
+    "Meu avô viu o Cassimiro, meu pai viu o Funorte, eu vi isso aí ~ sua casa é um museu > de Montes Claros",
+    "Guardei o ingresso até hoje, tá na porta da geladeira"
+   ],
+   "b": [
+    "Saudade de quando dava pra comprar ingresso no dia do jogo"
+   ],
+   "n": [
+    "Quem tava lá levanta a mão ✋ ~ ✋ > sabia que ia te achar aqui"
+   ]
+  }
+ },
+ "legendas": {
+  "V": [
+   "Dentro e fora de campo, somos família.",
+   "O Norte de Minas venceu hoje.",
+   "Obrigado, Gladiadores!",
+   "E isso é só o começo!"
+  ],
+  "V:cl": [
+   "O Norte tem Rei.",
+   "Mais um capítulo contra a URT, e ele é gladiador."
+  ],
+  "E": [
+   "Entrega e personalidade até o fim, Gladiadores.",
+   "Seguimos escrevendo a nossa história."
+  ],
+  "D": [
+   "O trabalho continua no CT. Contamos com você, Gladiador.",
+   "A força de quem nunca deixou de acreditar."
+  ],
+  "D:cl": [
+   "Clássico se responde em campo. Vamos trabalhar, Gladiadores."
+  ],
+  "new": [
+   "Agora você é North.",
+   "Aqui você encontra uma cidade, uma região e uma torcida que sonham grande."
+  ],
+  "ren": [
+   "Seguimos juntos, Gladiador.",
+   "Mais uma temporada defendendo o Norte de Minas."
+  ],
+  "out": [
+   "O North agradece e deseja sucesso nos próximos desafios."
+  ],
+  "cup": [
+   "Montes Claros é campeã!",
+   "A palavra é gratidão, Gladiadores."
+  ],
+  "up": [
+   "Rei do Norte, um degrau acima.",
+   "A região inteira sobe com a gente."
+  ],
+  "dia": [
+   "Gladiador, jogue junto!",
+   "Montes Claros joga com a gente.",
+   "Sete estrelas no peito, um só objetivo."
+  ],
+  "coach": [
+   "Uma nova história para escrever."
+  ],
+  "mar": [
+   "Capítulo importante na nossa história."
+  ],
+  "bday": [
+   "Foco, força e fé desde 2022.",
+   "Sete estrelas, uma só torcida."
+  ],
+  "hist": [
+   "Mais uma página do futebol do Norte de Minas."
+  ]
+ },
+ "perguntas": [
+  {
+   "q": "{k}, a sua cadeira era de um ex-lateral do Real Madrid. Quanto essa sombra ainda aparece no dia a dia em Montes Claros?",
+   "quando": [
+    "antes"
+   ],
+   "r": {
+    "e": [
+     "Ele deixou a cidade conhecida lá fora, e isso ajuda até para contratar. *O resto a gente constrói com treino*."
+    ],
+    "b": [
+     "Aparece quando pedem foto e percebem que sou eu. *Eu devolvo com três pontos*."
+    ],
+    "x": [
+     "*Não aparece. O treino é às oito e quem dá sou eu*."
+    ],
+    "g": [
+     "Sou grato pelo que ele trouxe de atenção ao clube. *Herdei uma casa arrumada, não um problema*."
+    ],
+    "z": [
+     "Ele ganhou a Europa como jogador. *Eu quero ganhar o Brasil com o North*, um passo de cada vez."
+    ]
+   }
+  },
+  {
+   "q": "{k}, lateral que ataca virou assunto na cidade por causa do seu antecessor. O North vai continuar jogando assim?",
+   "quando": [
+    "antes"
+   ],
+   "r": {
+    "s": [
+     "Vai, e a conta é minha se a bola passar nas costas deles. *Lateral meu tem ordem para subir*."
+    ],
+    "e": [
+     "Eles sobem, o volante cobre e o outro lado segura. *Atacar com lateral é organização, não coragem*."
+    ],
+    "c": [
+     "Subir todo mundo gosta. *Quem não voltar correndo vai assistir do banco*."
+    ],
+    "b": [
+     "Os laterais adoram. *O meu coração e os zagueiros ainda estão em negociação*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, o clube nasceu em 2022 e a diretoria já falou em chegar à Série A em poucos anos. Esse prazo ajuda ou atrapalha o seu trabalho?",
+   "r": {
+    "a": [
+     "Prazo longo se cumpre em jogo curto. *Eu penso no próximo, o clube pensa nos cinco anos*."
+    ],
+    "z": [
+     "Quem chegou até aqui em tão pouco tempo tem direito de pensar grande. *Eu vim porque o sonho é desse tamanho*."
+    ],
+    "f": [
+     "Não prometo data. *Prometo um time melhor a cada ano*."
+    ],
+    "x": [
+     "*Atrapalha se a gente parar para olhar o calendário*. Então não olhamos."
+    ],
+    "c": [
+     "Quem assinou aqui sabia do plano. *Quem acha pesado demais está no clube errado*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, ingresso para a Arena Credinor costuma acabar rápido. Casa pequena e sempre cheia é vantagem?",
+   "quando": [
+    "antes",
+    "casa"
+   ],
+   "r": {
+    "g": [
+     "É um privilégio. *Tem gente que sai de Janaúba no sol para ver a gente, e isso não se paga*."
+    ],
+    "t": [
+     "Falei para o grupo olhar para o setor sul antes do apito. *Com aquela gente do lado, ninguém caminha em campo*."
+    ],
+    "p": [
+     "Pergunta para o adversário se é pequena. *Lá embaixo o barulho parece de cinquenta mil*."
+    ],
+    "e": [
+     "O torcedor fica perto, o adversário pensa mais rápido e erra mais. *A gente treina para usar isso nos primeiros quinze minutos*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, o calor de Montes Claros entra no plano de jogo?",
+   "quando": [
+    "casa"
+   ],
+   "r": {
+    "e": [
+     "Entra na hidratação, nas trocas e no ritmo. *A gente escolhe a hora de acelerar*."
+    ],
+    "b": [
+     "Entra sem pedir licença. *Meu auxiliar mais importante hoje foi o isopor de gelo*."
+    ],
+    "p": [
+     "Para nós é terça-feira. *Quem sofre com o sol é quem vem visitar*."
+    ],
+    "n": [
+     "O sol é igual para os dois lados. *Prefiro falar de bola*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, em 2024 o North foi quase perfeito em casa e perdeu o acesso longe de Montes Claros. O que muda quando o time viaja?",
+   "quando": [
+    "fora"
+   ],
+   "r": {
+    "e": [
+     "Muda a rotina, o sono, o gramado. *Não pode mudar a coragem de jogar*."
+    ],
+    "c": [
+     "Não aceito time de uma cidade só. *Camisa do North tem que pesar em qualquer estádio*."
+    ],
+    "a": [
+     "Aquele elenco ensinou uma lição para o clube. *Este grupo não carrega dívida de 2024*."
+    ],
+    "s": [
+     "Se o time encolher fora de casa, a culpa é da minha escolha. *Eu mando jogar para ganhar em qualquer lugar*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, a torcida de Montes Claros já trocou a camisa dos times de BH pela do North ou isso ainda está sendo conquistado?",
+   "quando": [
+    "V"
+   ],
+   "r": {
+    "g": [
+     "Cada criança com a nossa camisa na rua já vale o esforço. *Hoje a gente ganhou jogo e ganhou torcedor*."
+    ],
+    "x": [
+     "*Se conquista com vitória. Hoje foi mais uma*."
+    ],
+    "z": [
+     "Quero ver o menino daqui crescer sem precisar escolher time de longe. *O primeiro time dele tem que ser o North*."
+    ],
+    "j": [
+     "Você ouviu a arquibancada? *Hoje o Norte de Minas só tinha uma camisa*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, essa vitória lembra o time que ganhou o Troféu Inconfidência em 2026?",
+   "quando": [
+    "V"
+   ],
+   "r": {
+    "l": [
+     "Aquele grupo deixou uma régua alta. *Se lembrar um pouco deles, estamos no caminho*."
+    ],
+    "a": [
+     "Cada time tem a sua história. *Esse aqui ainda tem que escrever a dele*."
+    ],
+    "z": [
+     "Aquele terminou com taça. *Eu assino agora para terminar igual*."
+    ],
+    "e": [
+     "Lembra na entrega sem a bola. *Com a bola, somos um time diferente*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, desceu gente para a Esteves Rodrigues buzinando. Montes Claros está se empolgando cedo demais?",
+   "quando": [
+    "V",
+    "bom"
+   ],
+   "r": {
+    "j": [
+     "Deixa buzinar. *Quem ficou anos sem time profissional tem direito a festa*."
+    ],
+    "a": [
+     "A rua pode se empolgar. *O vestiário treina amanhã cedo*."
+    ],
+    "b": [
+     "Eu só peço que não seja na porta de casa. *Preciso dormir para ganhar a próxima*."
+    ],
+    "c": [
+     "A cidade pode, o jogador não. *Quem ler elogio hoje e relaxar amanhã sai do time*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, o torcedor saiu da Arena Credinor calado. O que dizer para quem veio de outra cidade do Norte de Minas ver isso?",
+   "quando": [
+    "D",
+    "casa"
+   ],
+   "r": {
+    "k": [
+     "Peço desculpa. *Quem pegou estrada para ver a gente merecia muito mais*."
+    ],
+    "s": [
+     "Que a responsabilidade é minha. *Eu escalei e eu não achei a saída*."
+    ],
+    "w": [
+     "Dói porque a gente viu os rostos na saída. *Essa viagem de volta fica na nossa conta*."
+    ],
+    "f": [
+     "Que volte. *No próximo jogo em casa vai ver outro time*."
+    ],
+    "t": [
+     "Que esse grupo não abaixa a cabeça. *Gladiador cai e levanta na frente de todo mundo*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, o North investiu em CT, em estrutura e em nome conhecido. Derrota assim faz a cidade perguntar onde está o retorno?",
+   "quando": [
+    "D"
+   ],
+   "r": {
+    "e": [
+     "Estrutura melhora o treino e o tempo de recuperação. *Campo bom não marca escanteio por nós*."
+    ],
+    "s": [
+     "A pergunta é justa e chega a mim. *O clube deu a condição, quem tem que devolver em campo sou eu*."
+    ],
+    "v": [
+     "Trabalhamos doze horas por dia para sair com isso. *Eu estou mais irritado que qualquer torcedor*."
+    ],
+    "a": [
+     "Clube não se mede por noventa minutos. *O que foi construído aqui continua de pé amanhã*."
+    ],
+    "r": [
+     "Quem acha que nada voltou esqueceu os títulos. *Este clube tem mais resultado que idade*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, já são alguns jogos sem ganhar. O vestiário sente a cobrança de um projeto que prometeu crescer rápido?",
+   "quando": [
+    "mau"
+   ],
+   "r": {
+    "a": [
+     "Sente o normal de quem quer ganhar. *Ninguém aqui está desesperado*."
+    ],
+    "c": [
+     "Tem que sentir mesmo. *Quem não perde o sono com essa fase não serve para o North*."
+    ],
+    "s": [
+     "Se tiver que cobrar alguém, é o técnico. *Deixem o grupo trabalhar e venham a mim*."
+    ],
+    "t": [
+     "Este clube tem uma fênix no escudo. *Eu mostrei o escudo para eles hoje e não precisei falar mais nada*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, North e URT já decidiram o Módulo II e o Troféu Inconfidência. Virou o clássico do interior?",
+   "quando": [
+    "classico",
+    "antes"
+   ],
+   "r": {
+    "e": [
+     "Duas finais seguidas criam história depressa. *O jogador novo entende em cinco minutos por que esse jogo é diferente*."
+    ],
+    "l": [
+     "A URT é um clube tradicional e muito bem apoiado. *Rival bom faz a gente melhorar*."
+    ],
+    "p": [
+     "Se virou, a gente gosta do rumo que tomou. *As duas taças ficaram em Montes Claros*."
+    ],
+    "n": [
+     "Eu deixo o nome para vocês. *Para mim é um jogo que eu quero ganhar*."
+    ],
+    "t": [
+     "Pedi para o grupo assistir às duas finais. *Quem viu aquilo não entra em campo dormindo*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, depois de um jogo desses com a URT, o que fica para o próximo encontro?",
+   "quando": [
+    "classico",
+    "depois"
+   ],
+   "r": {
+    "a": [
+     "Fica o respeito. *A gente se encontra de novo e começa do zero*."
+    ],
+    "e": [
+     "Ficam uns quarenta lances para rever. *Clássico se ganha no detalhe que a gente deixou passar*."
+    ],
+    "p": [
+     "Fica a certeza de que vai ter casa cheia. *E de que ninguém em Patos esquece o North*."
+    ],
+    "t": [
+     "Fica vontade. *Se pudesse, eu jogava de novo amanhã*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, o North roda o Norte de Minas fazendo seletiva. Quando a torcida vai ver mais gente da região no time de cima?",
+   "r": {
+    "f": [
+     "Vai ver. *Garoto daqui que estiver pronto joga comigo, sem fila*."
+    ],
+    "e": [
+     "Base leva tempo e o clube é novo. *Primeiro a gente forma, depois a gente cobra*."
+    ],
+    "c": [
+     "Porta aberta tem. *Mas ninguém ganha vaga pelo endereço*."
+    ],
+    "z": [
+     "Meu sonho é escalar um time com gente das sete microrregiões. *Uma estrela do escudo para cada um*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, muita gente ainda estranha um clube do sertão mineiro com nome em inglês. Você também estranhou?",
+   "quando": [
+    "antes"
+   ],
+   "r": {
+    "b": [
+     "No primeiro dia, sim. *Depois ouvi a cidade falando Nórti e entendi tudo*."
+    ],
+    "l": [
+     "Achei ousado. *Clube novo precisa ter coragem até no nome*."
+    ],
+    "x": [
+     "*Não. Estranho é jogar contra ele*."
+    ],
+    "e": [
+     "O nome é o lugar de onde ele vem. *Norte de Minas cabe em qualquer idioma*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, a vaga na semifinal do Mineiro de 2026 escapou em um pênalti que voltou, no Independência. Isso ainda serve de lição?",
+   "r": {
+    "e": [
+     "Serve para lembrar que jogo tem sessenta minutos no segundo tempo, se precisar. *A gente treina os acréscimos como treina a saída de bola*."
+    ],
+    "a": [
+     "Aquilo já foi respondido com taça. *O clube não vive de um apito*."
+    ],
+    "c": [
+     "Serve. *Quem mata o jogo antes não depende de pênalti nenhum*."
+    ],
+    "n": [
+     "Eu não estava lá e não vou julgar. *Prefiro cuidar do que está na minha mão*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, você já se acostumou com Montes Claros?",
+   "quando": [
+    "V"
+   ],
+   "r": {
+    "g": [
+     "A cidade me recebeu como se eu fosse daqui. *Retribuir com vitória é o mínimo*."
+    ],
+    "b": [
+     "Aprendi que pequi não se morde. *Foi a derrota mais dolorida até agora*."
+    ],
+    "u": [
+     "Hoje um senhor me abraçou e disse que esperou anos por um time assim. *Aí a gente entende onde está*."
+    ],
+    "a": [
+     "Já tenho padaria, caminho e sombra preferida. *Agora é ficar bastante tempo*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, empate contra {O} deixa o North mais perto ou mais longe do que planejou?",
+   "quando": [
+    "E"
+   ],
+   "r": {
+    "a": [
+     "Está dentro da conta. *Ponto somado não se joga fora*."
+    ],
+    "c": [
+     "Mais longe do que eu queria. *Empate não pode ser costume num clube com essa ambição*."
+    ],
+    "e": [
+     "Fizemos uma parte do jogo muito boa e outra lenta. *O ponto é o retrato disso*."
+    ],
+    "b": [
+     "Em Montes Claros me disseram que tudo rende com arroz. *Vou ver o que dá para fazer com esse ponto*."
+    ]
+   }
+  }
+ ],
+ "resumo": [
+  [
+   "Como o clube chega",
+   "O North terminou 2026 em alta. Na primeira vez na elite do Mineiro somou 11 pontos, ficou em segundo no grupo do Cruzeiro e depois ganhou o Troféu Inconfidência. A taça trouxe a Copa do Brasil, e o clube também tem a Série D em 2027. Na vida real, estreia no Mineiro em 3 de janeiro, contra a URT, e pega o Jequié fora na primeira fase da Copa do Brasil."
+  ],
+  [
+   "A cadeira",
+   "Míchel Salgado foi anunciado em setembro de 2026 e apresentado em 7 de novembro na Praça Doutor Carlos. O acordo foi fechado em Dubai, depois de uma visita secreta ao clube. Ele disse que gosta de futebol ofensivo com equilíbrio. Antes dele, o técnico foi Kléberson, campeão do mundo em 2002."
+  ],
+  [
+   "Fora de campo",
+   "É uma SAF fundada em 27 de junho de 2022 e comandada pelo empresário Victor Oliveira. Reportagem de outubro de 2026 fala em R$ 18 milhões no CT. As metas para 2027 são semifinal do Mineiro, terceira fase da Copa do Brasil e acesso à Série C, com Série A em quatro ou cinco anos. Em dezembro de 2026, o diretor executivo Marlon Araújo deixou o clube."
+  ],
+  [
+   "A identidade",
+   "O torcedor é gladiador, e o clube é o Rei do Norte. O escudo tem uma fênix, o sol do sertão e sete estrelas, uma para cada microrregião do Norte de Minas: Montes Claros, Bocaiúva, Janaúba, Januária, Grão Mogol, Salinas e Pirapora. As cores são azul e preto."
+  ],
+  [
+   "A casa",
+   "A Arena Credinor é o antigo Juvenção, no João Botelho, reformado pela prefeitura e aberto em janeiro de 2026. As arquibancadas são metálicas e os ingressos somem rápido. Antes, o North jogava no José Maria Melo, o Campo do Cassimiro. Em dia de jogo a concentração é na Rua Guaporé."
+  ],
+  [
+   "O rival",
+   "O patch não traz outro clube de Montes Claros, e o rival que apareceu foi a URT, de Patos de Minas. Os dois decidiram o Módulo II de 2025 e o Troféu Inconfidência de 2026, e o North ficou com as duas taças. Da final de 2025 até a de 2026 foram cinco jogos, com três vitórias do North e dois empates."
+  ],
+  [
+   "O que ainda dói",
+   "Em 2024 o time não perdeu em casa e ficou a dois pontos do acesso, por causa dos jogos fora. Em fevereiro de 2026, vencia o América até os acréscimos e estava na semifinal do Mineiro. Levou dois gols de pênalti, o primeiro numa cobrança repetida, e perdeu por 2 a 1."
+  ]
+ ],
+ "fontes": [
+  [
+   "North: história do clube, escudo e cores",
+   "https://northesporteclube.com.br/historia/"
+  ],
+  [
+   "North: torcidas organizadas",
+   "https://northesporteclube.com.br/torcidas-organizadas-do-north-paixao-que-move/"
+  ],
+  [
+   "North: campeão do Módulo II de 2025",
+   "https://northesporteclube.com.br/north-e-campeao-montes-claros-volta-a-elite-do-futebol-mineiro-apos-15-anos/"
+  ],
+  [
+   "ge: 1 a 0 no Valério e acesso, 2022",
+   "https://ge.globo.com/mg/grande-minas-vales/noticia/2022/10/29/north-vence-o-valerio-e-garante-acesso-ao-modulo-ii-do-campeonato-mineiro.ghtml"
+  ],
+  [
+   "ge: campeão da Segunda Divisão, 2022",
+   "https://ge.globo.com/mg/grande-minas-vales/noticia/2022/11/12/north-esporte-clube-e-campeao-da-segunda-divisao-do-campeonato-mineiro.ghtml"
+  ],
+  [
+   "Hoje em Dia: campeão da Segunda Divisão, 2022",
+   "https://www.hojeemdia.com.br/esportes/maisesportes/north-esporte-clube-e-campe-o-mineiro-da-segunda-divis-o-1.932293"
+  ],
+  [
+   "ge: retrospectiva de 2024",
+   "https://ge.globo.com/mg/grande-minas-vales/noticia/2024/12/25/retrospectiva-2024-north.ghtml"
+  ],
+  [
+   "Itatiaia: 2 a 1 no Patrocinense, 2025",
+   "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/campeonato-mineiro/north-bate-patrocinense-e-pressiona-democrata-sl-na-briga-pelo-acesso-no-modulo-ii/"
+  ],
+  [
+   "ge: tribunal confirma o acesso, 2025",
+   "https://ge.globo.com/mg/grande-minas-vales/noticia/2025/07/31/apos-parecer-favoravel-do-tjd-north-ja-tem-data-marcada-para-enfrentar-urt.ghtml"
+  ],
+  [
+   "ge: campeão do Módulo II, 2025",
+   "https://ge.globo.com/mg/grande-minas-vales/noticia/2025/08/09/north-vence-urt-e-conquista-titulo-do-modulo-ii-do-mineiro.ghtml"
+  ],
+  [
+   "Itatiaia: 1 a 1 com o Atlético, 2026",
+   "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/campeonato-mineiro/atletico-empata-com-north-e-segue-sem-vencer-no-campeonato-mineiro/"
+  ],
+  [
+   "Webterra: 5 a 2 no Pouso Alegre, 2026",
+   "https://webterra.com.br/2026/01/24/de-virada-north-goleia-pouso-alegre-fora-de-casa/"
+  ],
+  [
+   "Itatiaia: o fim de jogo contra o América, 2026",
+   "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/campeonato-mineiro/america-x-north-arbitro-relata-profecia-da-desgraca-apos-fim-de-jogo-polemico/"
+  ],
+  [
+   "O Tempo: pênaltis contra o Uberlândia, 2026",
+   "https://www.otempo.com.br/sports/futebol-nacional/2026/3/1/north-elimina-o-uberlandia-nos-penaltis-e-garante-vaga-na-decisao-do-trofeu-inconfidencia"
+  ],
+  [
+   "Itatiaia: campeão do Troféu Inconfidência, 2026",
+   "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/campeonato-mineiro/north-vence-urt-conquista-trofeu-inconfidencia-e-disputara-a-copa-do-brasil-de-2027"
+  ],
+  [
+   "RSSSF: todos os jogos do Troféu Inconfidência de 2026",
+   "https://rsssfbrasil.com.chancedegol.com.br/tablesfq/mg2026inconf.htm"
+  ],
+  [
+   "Ludopédio: um dia de final na Arena Credinor",
+   "https://ludopedio.org.br/arquibancada/torcedores-consumidores-e-empreendedores-o-futebol-empresa-no-norte-de-minas/"
+  ],
+  [
+   "O Tempo: o estádio, de 3,9 mil para 4,6 mil lugares",
+   "https://www.otempo.com.br/sports/atletico/2026/1/13/na-vespera-do-duelo-com-o-atletico-veja-como-esta-o-estadio-do-north-em-montes-claros"
+  ],
+  [
+   "Gazeta Norte Mineira: obras e capacidade do estádio",
+   "https://gazetanm.com.br/olho-no-lance-vereadores-acompanham-avanco-das-obras-da-arena-montes-claros-que-recebera-jogos-da-elite-do-futebol-mineiro/"
+  ],
+  [
+   "Gazeta Norte Mineira: a negociação com Míchel Salgado",
+   "https://gazetanm.com.br/north-aposta-em-michel-salgado-para-ampliar-projecao-internacional/"
+  ],
+  [
+   "No Ataque: a apresentação de Míchel Salgado",
+   "https://noataque.com.br/futebol/campeonato-mineiro/time/north-ec/noticia/2026/11/07/idolo-do-real-madrid-michel-salgado-e-apresentado-como-novo-tecnico-do-north/"
+  ],
+  [
+   "Notícias Favoritas: investimento e metas para 2027",
+   "https://www.noticiasfavoritas.com.br/blog/time-da-serie-d-com-ex-real-madrid-se-inspira-na-espanha-04-10-2026-esporte"
+  ],
+  [
+   "ge: Jequié na estreia da Copa do Brasil de 2027",
+   "https://ge.globo.com/mg/grande-minas-vales/noticia/2026/12/12/em-estreia-na-copa-do-brasil-north-vai-enfrentar-o-jequie.ghtml"
+  ],
+  [
+   "Instagram do North",
+   "https://www.instagram.com/northesporteclube/"
+  ]
+ ]
+}
