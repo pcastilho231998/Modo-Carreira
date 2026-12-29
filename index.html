@@ -1067,6 +1067,8 @@ const ESTS=[
  ['Acreano','Acre','Humaitá|Santa Cruz-AC'],
  ['Roraimense','Roraima','Sampaio-RR|Baré'],
  ['Amapaense','Amapá','Trem-AP|São José-AP|Santos-AP']].map(([c,uf,t])=>({c:'Campeonato '+c,uf,t:L(t)}));
+/* quem disputa a primeira divisão do estadual em 2027, entre os clubes do patch. Sem lista, valem todos os do estado */
+const ESTP={'Campeonato Mineiro':L('Atlético-MG|Cruzeiro|América-MG|UberLÂNDIA|Pouso Alegre|Tombense|Betim|URT|North')};
 const estBy=c=>ESTS.find(e=>e.c===c);
 const estUf=()=>{const n=(normTeam(cur.club)||{name:cur.club}).name;return isBR()&&ESTS.find(e=>e.t.includes(n))||null};
 const LEAGUECOMPS=L('Brasileirão Série A|Brasileirão Série B|Brasileirão Série C|Brasileirão Série D');
@@ -6822,6 +6824,11 @@ function objHist(s,c){const lg=isLeagueComp(c);return cur.seasons.slice(0,cur.se
 const objAvg=(H,f)=>H.length?H.reduce((a,h,i)=>a+f(h)*(i===H.length-1?2:1),0)/(H.length+1):null;
 /* lugar do time em força entre os clubes da liga (ou da Série A, para as copas) */
 function objRank(L,me){const V=L.filter(t=>t!==cur.club).map(teamStr).filter(Boolean);return me&&V.length>7?1+V.filter(v=>v>me).length:0}
+/* Estadual: lugar do elenco entre os clubes que disputam o campeonato, sem comparar com a Série A.
+   Mais forte: título. 2º: final. 3º e 4º: semifinal. Do 5º em diante: passar de fase. */
+function objEstRk(c,me){const T=ESTP[c]||estBy(c).t;return me?{r:1+T.filter(t=>t!==cur.club&&teamStr(t)>me).length,n:new Set([...T,cur.club]).size}:null}
+/* As últimas campanhas mexem no máximo um degrau. Título só para os dois mais fortes e nunca logo depois de outro */
+function objEst(c,me,h,was){const k=objEstRk(c,me),r=k?k.r:9,b=r===1?7:r===2?6:r<=4?5:3,v=h===null?b:Math.max(b-1,Math.min(Math.round(h)+1,b+1));return Math.min(v,was||r>2?6:7)}
 /* Meta sugerida: um degrau acima do que o time vem fazendo, com a força do elenco e a dificuldade da competição.
    Um título em copa conta como semifinal na média, porque repetir taça é raro; título só é cobrado onde ele é realista e nunca logo depois de outro. */
 function objSug(s,c,me){const R=objRungs(c),H=objHist(s,c),i0=!cur.seasons.indexOf(s),was=!!H.length&&H[H.length-1].champ&&cur.seasons.indexOf(H[H.length-1].s)===cur.seasons.indexOf(s)-1;let q=0;
@@ -6834,6 +6841,7 @@ function objSug(s,c,me){const R=objRungs(c),H=objHist(s,c),i0=!cur.seasons.index
   if(e<=2.2&&(!rk||rk<=2)&&!was&&h!==null&&!B)return R.length-1;
   if(B)return e<=8?2:e<=14?1:0;
   return e<=6.5?3:e<=10.5?2:e<=15?1:0}
+ if(estBy(c)){const v=objEst(c,me,objAvg(H,x=>Math.min(5,x.v)),was);q=R.findIndex(r=>r[0]>=v);return q<0?R.length-1:q}
  const A=lgTeams(DVN('A')),br=isBR(),rk=br&&A.length?objRank(A,me):0,h=objAvg(H,x=>Math.min(5,x.v)),reg=objReg(c),lib=/Libertadores|Copa do Mundo|Champions/.test(c),sul=c===SULA;
  const f=rk?Math.min(5,(rk<=2?5:rk<=6?4:rk<=12?3:rk<=20?2:1)+(reg?3:sul?1:0)):null;
  const e=h===null?i0&&f!==null?reg?f:f-1:(objGrp(c)?0:f===null?1:f-1):f===null?h:h*.75+f*.25;
@@ -6848,11 +6856,14 @@ function objMarks(s){const c=seasonLeague(s);if(!c)return[];const L=cur.seasons.
 const objLock=s=>!objLast(s)||cur.matches.some(m=>m.season===s.id&&!OBNO.includes(m.comp));
 /* grava a meta de cada competição quando a temporada começa; daí em diante ela não muda sozinha */
 function objFix(s){if(!objLast(s)||objLock(s))return;const i=cur.seasons.indexOf(s),me=i?xiAvg():teamStr(cur.club)||xiAvg(),g=(cur.goals=cur.goals||{})[s.id]||(cur.goals[s.id]={c:{}});g.c=g.c||{};
+ /* e: meta do estadual pela regra nova. A gravada antes dela é refeita */
+ if(!g.e){for(const c in g.c)if(estBy(c)&&g.c[c]!=='x')delete g.c[c];g.e=1}
  for(const c of seasonComps(s))if(!OBNO.includes(c)&&g.c[c]===undefined)g.c[c]=objSug(s,c,me);
  const m=objMarks(s)[0];if(m&&g.m===undefined)g.m=[m.k,m.x]}
 const objYr=s=>s.label;
 function objWhy(s,c){const H=objHist(s,c),l=H[H.length-1],pv=cur.seasons[cur.seasons.indexOf(s)-1],lg=isLeagueComp(c);
  if(OBONE.includes(c)){const old=cur.trophies.filter(t=>t.comp===c&&seasonYear({label:t.year})<seasonYear(s)).map(t=>t.year).sort().pop();return[old?`A última foi em ${esc(String(old))}. É um jogo que decide tudo.`:`O ${esc(cur.club)} nunca ganhou esta taça.`]}
+ if(!l&&estBy(c)){const k=objEstRk(c,pv?xiAvg():teamStr(cur.club)||xiAvg());if(k)return[`${k.r===1?'Seu elenco é o mais forte':`Seu elenco é o ${k.r}º mais forte`} entre os ${k.n} clubes do patch neste estadual.`]}
  if(!l){if(!pv)return['Primeira temporada no cargo. A meta vem da força do elenco.'];if(lg&&pv&&myDivK(pv)){const a=myDivK(pv),b=c.slice(-1);return[a>b?`Você acabou de subir da Série ${a}.`:a<b?`Você acabou de cair da Série ${a}.`:'Primeira temporada na competição.']}return['É a sua estreia nesta competição.']}
  const ch=l.champ&&l.s===pv?lg?'Você é o atual campeão. Título não se cobra todo ano.':'Você defende o título, mas repetir a taça é raro.':'';
  if(H.length===1)return[ch||`Em ${esc(l.s.label)}, ${lg?`terminou em ${l.t}`:l.champ?'você foi campeão':l.t==='Grupos'?'você caiu na fase de grupos':l.t==='Vice'?'você foi vice':l.t==='Playoff'?'você parou no playoff':`você parou ${/^[123]/.test(l.t)?'na '+esc(l.t):l.t==='Semi'?'na semifinal':'nas '+esc(l.t.toLowerCase())}`}.`];
@@ -6860,7 +6871,7 @@ function objWhy(s,c){const H=objHist(s,c),l=H[H.length-1],pv=cur.seasons[cur.sea
 /* so = {competição: degrau}: olha só essas metas, sem mexer nas gravadas (a memória da imprensa usa) */
 function goalsOf(s,so){const g=so?{c:so,m:'x'}:(cur.goals||{})[s.id]||{},O=[],past=!objLast(s),pc=c=>isLeagueComp(c)?0:c===CDB?2:c===LIBT||c===SULA?1:3,
  me0=cur.seasons.indexOf(s)?0:teamStr(cur.club);
- for(const c of seasonComps(s).filter(c=>!OBNO.includes(c)&&(!so||so[c]!==undefined)).sort((a,b)=>pc(a)-pc(b))){let q=(g.c||{})[c];if(q==='x')continue;const R=objRungs(c);if(q===undefined)q=objSug(s,c,me0);q=Math.min(q,R.length-1);const r=R[q];let st='a',t='Ainda não começou';
+ for(const c of seasonComps(s).filter(c=>!OBNO.includes(c)&&(!so||so[c]!==undefined)).sort((a,b)=>pc(a)-pc(b))){let q=(g.c||{})[c];if(q==='x')continue;const R=objRungs(c);if(q===undefined||!so&&!g.e&&estBy(c))q=objSug(s,c,me0);q=Math.min(q,R.length-1);const r=R[q];let st='a',t='Ainda não começou';
   if(isLeagueComp(c)){const L=objLg(s,c);if(!L.j&&!L.champ){if(past)continue}else{const F=L.fin,ps=L.pos?`${L.pos}º lugar com ${plu(L.pts,'ponto','pontos')}`:plu(L.pts,'ponto','pontos');t=F?ps:`${ps} em ${igPl(L.j,'jogo')}`;
     if(L.champ){st='w';t='Campeão com '+plu(L.pts,'ponto','pontos')}
     else if(r[2]==='t')st=F&&(past||L.pos>1||L.moved)?'l':'a';
