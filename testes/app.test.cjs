@@ -915,6 +915,9 @@ test('história: três sorteadas, sem repetir até ver as seis, e fica guardada 
   const t = await p.locator('.objb h1').innerText();
   await p.locator('[data-stb="go"]').click(); await p.locator('#navB button').first().waitFor();
   await p.locator('.objk[data-nav="story"]', { hasText: t }).waitFor();
+  // no Início, história e objetivos são dois quadrados lado a lado
+  const [q1, q2] = await p.locator('.objq .objk').evaluateAll(L => L.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, vaza: e.scrollHeight > e.clientHeight + 1 }; }));
+  assert.ok(q2.x > q1.x && q1.y === q2.y && Math.abs(q1.w - q2.w) < 1 && q1.h >= q1.w - 1 && !q1.vaza && !q2.vaza);
   const k = await naConta(c, k => k.story && k.story.t === t, 'história na conta');
   assert.equal(k.story.c.length, 8);
   await p.menu('story');
@@ -933,7 +936,7 @@ test('história: do zero cria direto e o clube sem história avisa', async () =>
   await p.locator('[data-club="Guarani"]').click(); await p.locator('[data-stw="0"]').click();
   await p.locator('[data-act="create"]', { hasText: 'Criar carreira' }).click();
   await p.locator('#navB button').first().waitFor();
-  assert.equal(await p.locator('[data-nav="story"]').count(), 0);
+  assert.equal(await p.locator('.objq').count(), 0); assert.equal(await p.locator('[data-nav="story"]').count(), 0);
   assert.equal((await p.local()).story, undefined);
   const q = await novo(); await q.abrir();
   await q.locator('[data-go="new"]').click(); await q.locator('#nQ').fill('Remo'); await q.locator('[data-club="Remo"]').click();
