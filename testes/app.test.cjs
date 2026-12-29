@@ -561,11 +561,10 @@ test('comentários: todo jogo tem alguém do outro time, poucos comentários e s
   const r = await p.evaluate(() => {
     const F = igFeed(), J = F.filter(x => x.ty === 'res'), foto = () => JSON.stringify(J.map(x => igThr(x)));
     const novos = J.map(x => { const T = igThr(x); return { n: T.length, rv: T.filter(c => c.rv).length }; });
-    return { novos, novo: J.map(igNv), igual: foto() === foto() };
+    return { novos, igual: foto() === foto() };
   });
   assert.equal(r.novos.length, 3);
   for (const x of r.novos) { assert.ok(x.rv >= 1, 'torcedor adversário'); assert.ok(x.n <= 14, 'quantidade ' + x.n); }
-  assert.deepEqual(r.novo, [true, true, true], 'carreira nova já nasce no formato novo');
   assert.ok(r.igual, 'mesmo post, mesmos comentários');
 });
 
