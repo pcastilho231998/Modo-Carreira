@@ -969,4 +969,35 @@ test('história: confere os capítulos pelos lançamentos e fecha depois da oita
   await monta([['arg'], ['arg'], ...Array(6).fill(['tits', 99])], 9);
   assert.equal(await estado(), 'wlllllll');
   await p.locator('.objb', { hasText: 'Não era para ser' }).waitFor();
+  /* carreira finalizada antes da hora: a história fecha junto e aparece no resumo */
+  await monta([['arg'], ...Array(7).fill(['tits', 99])], 2);
+  await p.evaluate(() => { const L = JSON.parse(localStorage.getItem('fc27_careers_v1')); L[0].fim = { at: Date.now() }; localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); });
+  assert.equal(await estado(), 'wlllllll');
+  await p.locator('#navB button', { hasText: 'Início' }).click(); assert.equal(await p.locator('.objk').count(), 0);
+  await p.locator('#navB button', { hasText: 'Clube' }).click(); await p.locator('.objk[data-nav="story"]').waitFor();
+  await p.locator('#app [data-nav="fim"]').first().click(); await p.locator('#app', { hasText: '1 de 8 capítulos cumpridos' }).waitFor();
+
+test('finalizar carreira: cancelar não muda nada, finalizar mostra o resumo e o post, e reabrir desfaz sem perder jogos', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'results');
+  await jogo(p, 'Santos', 3, 1); await jogo(p, 'Bahia', 0, 2);
+  await p.menu('club');
+  await p.locator('[data-act="endCareer"]').click(); await p.locator('#modal [data-x="no"]').click();
+  assert.equal((await p.local()).fim, undefined, 'cancelar não finaliza');
+  await p.locator('[data-act="endCareer"]').click(); await p.locator('#modal [data-x="yes"]').click();
+  await p.locator('.fimh').waitFor();
+  await naConta(c, k => k.fim && k.matches.length === 2, 'finalizada na conta');
+  assert.deepEqual((await p.locator('.fimk b').allInnerTexts()), ['2', '1', '50%', '3', '3', '0']);
+  await p.locator('[data-act="endPost"]').click();
+  assert.match(await p.locator('[data-igp="fim"] .igt').innerText(), /OBRIGADO, TREINADOR!/);
+  await p.menu('dash');
+  assert.equal(await p.locator('[data-act="newSeason"], [data-act="addMatch"]').count(), 0, 'Início sem lançar nem virar temporada');
+  await p.abrir(); await p.locator('.scard', { hasText: 'Finalizada' }).click();
+  await p.locator('.fimc').click();
+  await p.locator('[data-act="reopen"]').click(); await p.locator('#modal [data-x="yes"]').click();
+  await p.locator('[data-act="newSeason"]').waitFor();
+  const k = await naConta(c, k => !('fim' in k), 'reaberta na conta');
+  assert.equal(k.matches.length, 2, 'nenhum jogo se perde');
+  await p.menu('ig');
+  assert.equal(await p.locator('[data-igo="fim"]').count(), 0, 'o post sai do Instagram');
 });
