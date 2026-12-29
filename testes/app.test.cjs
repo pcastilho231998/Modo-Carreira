@@ -553,6 +553,22 @@ test('comentários: o adversário que ganhou vem zoar mesmo sem ser rival, e que
   await fio.locator('.icu b', { hasText: dados.fã }).nth(1).waitFor();
 });
 
+test('comentários: todo jogo tem alguém do outro time, poucos comentários e sempre os mesmos', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 2, 1); await jogo(p, 'Cruzeiro', 1, 1); await jogo(p, 'Bahia', 0, 1);
+  await p.menu('ig');
+  const r = await p.evaluate(() => {
+    const F = igFeed(), J = F.filter(x => x.ty === 'res'), foto = () => JSON.stringify(J.map(x => igThr(x)));
+    const novos = J.map(x => { const T = igThr(x); return { n: T.length, rv: T.filter(c => c.rv).length }; });
+    return { novos, novo: J.map(igNv), igual: foto() === foto() };
+  });
+  assert.equal(r.novos.length, 3);
+  for (const x of r.novos) { assert.ok(x.rv >= 1, 'torcedor adversário'); assert.ok(x.n <= 14, 'quantidade ' + x.n); }
+  assert.deepEqual(r.novo, [true, true, true], 'carreira nova já nasce no formato novo');
+  assert.ok(r.igual, 'mesmo post, mesmos comentários');
+});
+
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);

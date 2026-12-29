@@ -1175,7 +1175,7 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S.careers))}catc
 /* Antes de trocar uma carreira com mudança não salva pela cópia da conta, guarda a local (recuperável). */
 function backupLocal(c){try{const L=JSON.parse(localStorage.getItem('fc27_bak')||'[]').filter(x=>x.c&&x.c.id!==c.id).slice(-2);L.push({at:Date.now(),c});localStorage.setItem('fc27_bak',JSON.stringify(L))}catch(e){}}
 let tmr=null,pendingPush=false;
-function save(){rev++;if(cur)cur.upd=Date.now();saveLocal();clearTimeout(tmr);pendingPush=true;tmr=setTimeout(()=>{pendingPush=false;pushRemote()},700)}
+function save(){rev++;if(cur&&IGNV[cur.id]!==undefined&&(cur.ig||{}).nv===undefined)(cur.ig=cur.ig||{}).nv=IGNV[cur.id];if(cur)cur.upd=Date.now();saveLocal();clearTimeout(tmr);pendingPush=true;tmr=setTimeout(()=>{pendingPush=false;pushRemote()},700)}
 function flushPush(){if(pendingPush){clearTimeout(tmr);pendingPush=false;pushRemote()}}
 const unsynced=c=>Object.entries(physParts(c)).some(([k,v])=>lastSaved[k]!==v.j);
 async function pushRemote(){
@@ -2374,7 +2374,7 @@ const ovrDelta=p=>{if(!p.ovrs||cur.seasons.length<2)return 0;const i=cur.seasons
 function cleanLineup(){if(!cur||!cur.lineup)return;const ok=id=>cur.squad.some(p=>p.id===id&&p.loan!=='out');const L=cur.lineup;let ch=0;
  for(const k in L.slots)if(!ok(L.slots[k])){delete L.slots[k];ch=1}if(Array.isArray(L.bench)){const xs=Object.values(L.slots),b=Array.from(L.bench,id=>id&&ok(id)&&!xs.includes(id)?id:'');if(b.some((id,i)=>id!==L.bench[i])){L.bench=b;ch=1}}if(ch)setTimeout(save,0)}
 function applyAgePend(){const a=cur&&cur.agePend;if(!a)return;const s=cur.seasons.find(x=>x.id===a.sid);if(s){const ids=new Set(a.ids||[]);for(const p of cur.squad)if(ids.has(p.id)&&num(p.age))p.age=num(p.age)+1;s.aged=(s.aged||[]).concat(a.ids||[])}delete cur.agePend;setTimeout(save,0)}
-function render(){cleanLineup();applyAgePend();syncAges();trackOvr();applyTheme();crumbs();document.body.classList.toggle('incar',!!cur);const tabX=[...document.querySelectorAll('#app>.tabs,#app>.mcs')].map(t=>t.scrollLeft);$('#app').classList.toggle('enter',entering);entering=false;$('#app').innerHTML=(cur||['home','new'].includes(view.v))?V[view.v]():V.home();
+function render(){igCorte();cleanLineup();applyAgePend();syncAges();trackOvr();applyTheme();crumbs();document.body.classList.toggle('incar',!!cur);const tabX=[...document.querySelectorAll('#app>.tabs,#app>.mcs')].map(t=>t.scrollLeft);$('#app').classList.toggle('enter',entering);entering=false;$('#app').innerHTML=(cur||['home','new'].includes(view.v))?V[view.v]():V.home();
  document.querySelectorAll('#app>.tabs,#app>.mcs').forEach((t,i)=>{const o=t.querySelector('.on');if(tabX[i])t.scrollLeft=tabX[i];if(!o)return;const a=o.offsetLeft-t.offsetLeft-28,z=a+o.offsetWidth+56;if(a<t.scrollLeft)t.scrollLeft=a;else if(z>t.scrollLeft+t.clientWidth)t.scrollLeft=z-t.clientWidth});achWatch();objWatch();igAfter()}
 /* Festa ao cadastrar um título conquistado na carreira */
 function champion(comp,year){const ti=(cur.tImg||{})[comp]||IMG.tr[comp];const el=document.createElement('button');el.className='champ';el.type='button';el.setAttribute('aria-label','Fechar');el.innerHTML=`<div class="cupw">${ti?`<img src="${esc(ti)}" alt="">`:cupSvg('#f7c948')}</div><b>Campeão!</b><span>${esc(comp)} · ${esc(year)}</span>`;document.body.append(el);
@@ -3930,7 +3930,9 @@ function igThr(p){const rn=k=>mcRnd(cur.id+p.id+k),T=[],soft=/^(bye|atl|inj|cup|
   for(let j=0;j<n;j++){const k=i+'_'+j,y=rn('y'+k),ok=y<(c.k<0?.45:.6),a=c.k===0?IGRE.perg:soft?(c.k<0?IGRE.calma:IGRE.leve):IGRE[c.k<0?'ruim':'bom'][ok?'sim':'nao'],u=user('r'+k);if(c.k!==0&&!soft&&!ok)bad=u;c.r.push({u,s:at+pk(a,'x'+k)})}
   if(bad&&rn('v'+i)<.6)c.r.push({u:c.u,s:'@'+bad+' '+pk(IGRE.volta,'w'+i)});
   else if(c.k>0&&rn('o'+i)<.4)c.r.push({u:IGC.K.user,s:at+['tamo junto! '+IGC.K.h,'é por vocês! '+IGC.K.h,'👏👏'][Math.floor(rn('oo'+i)*3)]})});
- igVis(p,T,user);igMais(p,T,us);
+ igVis(p,T,user);(igNv(p)?igNovo:igMais)(p,T,us);
+ /* o escudo do outro time vale só para quem fala por ele neste post */
+ if(IGC.rv){const A=new Set(T.filter(c=>c.rv).map(c=>c.u));for(const c of T)for(const y of[c,...c.r])if(!A.has(y.u))delete IGC.rv[y.u]}
  const lk=igLikes(p),dy=Math.max(0,Math.round((Date.parse(IGC.now)-Date.parse(p.d))/864e5));
  T.forEach((c,i)=>{const st=sq[c.u]||c.u===IGC.K.user;c.n=Math.round(lk*(st?.02+rn('n'+i)*.03:Math.pow(rn('n'+i),3)*.012));c.h=1+Math.floor(rn('h'+i)*9);c.a=!st&&!c.rv&&c.k>0&&rn('a'+i)<.22;c.r.forEach((x,j)=>{x.n=Math.round(c.n*(.04+rn('n'+i+'_'+j)*.2));x.h=Math.max(1,c.h-1-j)})});
  const t=h=>dy===0?h+' h':dy<7?dy+' d':Math.floor(dy/7)+' sem';for(const c of T){c.t=t(c.h);for(const x of c.r)x.t=t(x.h)}
@@ -4368,6 +4370,706 @@ function igMais(p,T,us){const K=IGC.K,sq=igTeam(),{F,o,x}=igMxC(p),res=p.ty==='r
  const lg=igLing(O),A=(lg==='es'?IGES2:lg==='en'?IGEN2:0),B=A?A[o].map(d=>[0,...d]):IGA[o],Y=B.filter(d=>(!d[0]||d[0](x))&&(!d[4]||d[4](x))&&igFil(d[1],F)),esp=Y.filter(d=>d[0]),ger=Y.filter(d=>!d[0]),gi=(L,k)=>L.length?L.map(d=>[mcRnd(cur.id+'ad'+d[1]),d]).sort((a,z)=>a[0]-z[0])[((p.o||0)+Math.floor(mcRnd(cur.id+k)*L.length))%L.length][1]:null,
   X=q===2?[gi(esp,'x')||gi(ger,'w'),gi(ger,'y')]:[rn('ax')<.6&&gi(esp,'x')||gi(ger,'y')||gi(esp,'x')],sl=rn('as')<.5?igSlug(igNk(O)):igSlug(O);
  [...new Set(X.filter(Boolean))].forEach((d,i)=>{const u=nome('v'+i,sl);rv[u]=O;const R=d[2].map(s=>igFil(s,F)).filter(Boolean),f=[rn('vb'+i)<.65&&R.length>1&&R[0],R[R.length-1]].filter(Boolean).map((s,j)=>({u:nome('vr'+i+j),s:'@'+u+' '+s}));if(d[3]&&f.length&&rn('vc'+i)<.75)f.push({u,s:'@'+f[f.length-1].u+' '+igFil(d[3],F)});em({u,s:igFil(d[1],F),k:0,rv:1,r:f},'v'+i)})}
+/* ---------- Comentários dos posts novos ----------
+   Pedido do usuário: menos comentários por post, mais opções de fala, sempre alguém do outro time e resposta que só serve
+   para aquela frase. Aqui cada fala traz as próprias respostas: "fala ~ resposta > quem comentou volta ; outra resposta".
+   Fala sem resposta própria só recebe resposta de assunto bem fechado (IGOK); senão, fica sem resposta. */
+const IGRL={},IGRT=`
+Quanto tempo fora? ~ o clube costuma soltar o prazo depois dos exames > tomara que seja pouco tempo ; pelo jeito que saiu, algumas semanas > que seja só isso
+Vai precisar operar? ~ torcendo pra não, só saberemos com o exame > aqui também na torcida ; se precisar, que seja logo e bem feito
+Quem entra no lugar? ~ quem tá no banco vai ter que aparecer > é a chance de alguém ; eu colocava um menino da base > gosto da ideia
+Alguém segura o {A}? ~ três tentaram hoje > e os três tão no chão ainda ; segura não, deixa ele correr
+{A}, casa comigo ~ entra na fila, tem gente desde a estreia > eu espero ; ele já é casado com a bola > divido sem problema
+O {A} tá em outro patamar ~ e a gente assistindo de graça > de graça não, meu boleto chegou ; faz tempo que não via alguém assim aqui
+Coloca o {A} na conta da luz, porque tá iluminando tudo ~ essa foi de tio, adorei > sou tio com orgulho ; bandeira verde com ele em campo
+Todo dia eu agradeço por ter o {A} aqui ~ antes ou depois do café? > os dois ; a gente só vai entender quando ele sair > nem fala em sair
+Se o {A} espirrar eu já fico preocupado ~ coloca ele numa redoma > com ar-condicionado ; leva agasalho pra ele no banco
+{A} não joga, desfila ~ de chuteira e tudo > passarela de grama ; e o marcador só olhando a roupa
+Quero a camisa do {A} no Natal, família, tá avisado ~ printa e manda no grupo da família > já mandei, visualizaram ; vão comprar o tamanho errado > sempre compram
+O {A} chegou quietinho e olha aí ~ quando anunciaram ninguém ligou > eu liguei, tenho print ; os quietinhos são os melhores
+{A} resolve e nem comemora muito, é frio demais ~ parece que tá pagando conta no banco > kkkkkk a cara é essa mesma ; quem comemora por ele sou eu
+A bola do jogo já é do {A}, acabou a discussão ~ ele já guardou na mochila > e com autógrafo ; não tinha nem discussão, só confirmação
+{A}, deixa um pouco pros outros kkkkk ~ o resto do ataque tá na fila > com senha na mão ; deixa não, quero ele artilheiro
+Capitão do meu time no joguinho de escalação: {A} 😎 ~ pontuou muito aí? > passei o meu cunhado na liga ; eu tirei ele essa rodada 😭 > perdoa, mas não faz mais
+{A} e {A2} juntos é covardia ~ se um não resolve, o outro resolve > e às vezes os dois ; dupla que se acha de olho fechado
+Todo mundo fala do {A}, mas o {A2} jogou demais também ~ obrigado, alguém lembrou > sempre lembro ; os dois merecem, sem briga > briga nenhuma
+Gol do {A} e gol do {A2}. Pra que mais? ~ mais um eu aceitava > guloso kkkkk ; hoje a dupla dormiu junto com a bola
+Essa dupla {A} e {A2} vai longe ~ se ninguém separar, vai > cadeado no portão ; já tão entre os melhores que eu vi aqui
+{gk} fechou a casinha 🧤 ~ e jogou a chave fora > ninguém entra ; com porteiro assim não tem visita
+Ninguém fala, mas o {gk} foi gigante ~ eu falo, duas defesas ali eram gol > a segunda principalmente ; goleiro bom aparece quando precisa
+Com o {gk} no gol eu durmo tranquilo ~ e com a zaga na frente dele? > aí é cochilo leve kkkkk ; segurança de cofre
+E o {mt}, hein? Jogou por três ~ corri junto e cansei no sofá > eu também ; esse não sai do time nunca > nunca
+{mt} é aquele jogador que só quem assiste entende ~ não aparece no resumo, aparece no jogo > isso ; faz o simples certo o tempo inteiro
+Falem mais do {mt}, que carregou piano hoje ~ piano de cauda ainda > e subiu a escada com ele ; tô aqui pra falar: jogou muito
+{mt} incansável, que pulmão é esse ~ pediram exame, têm que estudar > pra ciência ; aos 90 tava dando pique, eu vi
+Ninguém corre mais que o {mt} nesse time ~ corre e ainda marca > pacote completo ; o GPS dele deve pedir água
+Pelo menos o {A} deixou o dele ~ sem ele era derrota > nem quero imaginar ; ele fez a parte, faltou o resto acompanhar
+O {A} tentou carregar o time sozinho ~ as costas dele devem tá doendo > alguém divide o peso ; precisa de companhia ali na frente > urgente
+Salvou o {A}, o resto dormiu ~ dormiu e roncou > da arquibancada dava pra ouvir ; injusto, teve mais uns dois acordados > uns dois eu aceito
+{gk} garantiu o ponto, reconheçam ~ reconhecido, aquela no fim era gol > era sim ; ponto dele, o time só acompanhou
+Se não fosse o {gk} a conversa era outra ~ era conversa de derrota > e bem feia ; ele merecia ganhar esse jogo
+O {A} é o único que eu não critico hoje ~ concordo, o resto eu nem começo > se começar não para ; pelo menos ele tentou alguma coisa
+Obrigado pelo gol, {A}, você não merecia essa derrota ~ nem comemorou, deu pra ver que queria mais > isso eu respeito ; gol bonito num dia feio
+Se não fosse o {gk} era pior, bem pior ~ contei umas quatro defesas boas > e ainda perdeu, é duro ; coitado, ficou sozinho lá atrás
+{gk} não tem culpa de nada ~ nos gols ele não tinha o que fazer > nada, chute limpo ; culpa é de quem deixou chutar > exato
+Vim só ver se era verdade mesmo. É verdade ~ eu também abri o app três vezes pra conferir > e continua lá, que coisa boa ; pode acreditar, amigo > tô tentando, dá um tempo kkkkk
+Já vi os gols 4 vezes e vou ver de novo ~ só 4? tô na décima > então vou te alcançar hoje ainda ; manda o link aí > tá no perfil, assiste com som
+Dá gosto pagar sócio assim ~ boa, eu renovei o meu semana passada > então a gente se vê no portão ; esse mês o boleto até doeu menos > pago sorrindo kkkkk
+Vou ouvir a resenha até de madrugada ~ qual programa você ouve? > todos, um atrás do outro ; o comentarista vai ter que engolir hoje > é só por isso que eu tô ouvindo
+Quem não viu perdeu ~ eu tava no trabalho 😭 > corre pra ver os melhores momentos ; vi e ainda não acredito > eu também tô digerindo
+A melhor parte é que eu nem tô surpreso ~ chegou a esse ponto, que fase > quem diria uns anos atrás ; eu fiquei surpreso sim, não vou mentir > você tem pouca fé kkkkk
+Printa e guarda ~ já tá no papel de parede > esse sabe viver ; printado às 23h47 > isso é documento histórico
+Só quem é sabe ~ e quem não é, não vai entender nunca > nem adianta explicar ; arrepiei lendo isso
+Eu acreditei desde a escalação ~ mentira, você reclamou da escalação no grupo > apaga isso kkkkk ; eu só acreditei no segundo gol > tudo bem, chegou a tempo
+Hoje até o trânsito da volta foi bom ~ duas horas parado e buzinando feliz > melhor congestionamento da minha vida ; o meu foi com hino na janela
+Não me acordem amanhã antes das 10 ~ e o trabalho? > que trabalho? ; eu nem vou dormir > então me acorda às 10
+A resenha no grupo tá pegando fogo ~ o do meu trabalho tá em silêncio, só tem torcedor deles > manda figurinha sem dó ; 300 mensagens não lidas aqui > vale a pena ler todas
+Coloca essa no quadro ~ na sala, de frente pra porta > pra visita ver primeiro ; minha parede já não tem espaço > tira a foto da sogra kkkkk
+Que time chato de enfrentar, e eu amo isso ~ ninguém gosta de jogar contra a gente, repararam? > e tão certos em não gostar ; chato é elogio
+{n1} gols do {A} no mesmo jogo. Eu vi isso acontecer ~ e ainda queria mais um, você viu a cara dele? > esse é o espírito ; o {A} vai levar a bola pra casa > leva a trave também
+1 a 0 também vale três kkkkk ~ vale os mesmos três da goleada > e gasta menos perna ; vale, mas meu coração cobra à parte
+Ganhar de 1 a 0 é arte ~ arte abstrata, né > não precisa entender, só pontuar ; o quadro mais feio e mais bonito da semana
+Quando a bola entra assim, sai da frente ~ hoje qualquer chute virava gol > deixa, uma hora a sorte vem ; o goleiro deles que o diga
+Ir lá e buscar o resultado é pra poucos ~ ainda mais com a torcida deles gritando o jogo todo > e no fim só se ouvia a nossa ; ponto fora de casa vale ouro > e a gente trouxe os três
+Trouxe na mala o que foi buscar 🧳 ~ passou na alfândega? > três pontos, nada a declarar ; e não pagou excesso de bagagem
+Só dava pra ouvir a nossa torcida no fim ~ pela TV dava pra ouvir também > então a gente gritou direito ; quem viajou merece um prêmio
+Aqui dentro ninguém tem vida fácil ~ quem vem já desce do ônibus preocupado > e tá certo ; mantém isso até o fim do ano > é a única coisa que eu peço
+Quem foi hoje viu festa bonita ~ eu fui e perdi a voz > valeu cada grito ; fiquei em casa e me arrependi > no próximo você vai, combinado?
+Tão deixando a gente chegar 👀 ~ não fala alto que eles percebem > 🤫 ; já chegamos, eles que não viram
+Quem vai parar esse trem? ~ só se faltar trilho > então bota mais trilho ; o calendário talvez > nem ele
+Invencibilidade de {u} jogos, isso é trabalho ~ {u}? eu tinha parado de contar > eu conto por todo mundo ; e tem gente que ainda chama de sorte > {u} vezes sorte, imagina
+O jejum acabou, abram o churrasco ~ a carne tava descongelada desde o mês passado > esperança é isso ; passa o endereço > cada um leva a sua bebida
+Esse time virou mania, não perco um jogo ~ eu já remarquei até consulta > saúde é importante, mas jogo é jogo ; bem-vindo ao vício
+Olha como joga leve quando tá confiante ~ a cabeça manda na perna > exatamente isso ; no começo do ano a bola queimava no pé > e era o mesmo time, olha só
+Eu falei que ia engrenar, tenho print ~ posta o print então > tô procurando, calma kkkkk ; eu lembro, você falou mesmo > obrigado, testemunha
+A fase é tão boa que até eu acertei o bolão ~ e pagou quanto? > duas coxinhas e um refrigerante ; passa o palpite do próximo > meu palpite é a gente, sempre
+Respirem, mas não relaxem ~ respirar eu consigo, relaxar nunca > torcedor raiz ; falta muito campeonato ainda > por isso mesmo
+Que essa seja a primeira de muitas, pelo amor de Deus ~ amém, eu já não aguentava mais > o sofrimento foi longo ; uma de cada vez, deixa chegar a segunda
+Tava precisando desse abraço em forma de resultado ~ semana difícil? > das piores, e o time ajudou ; abraço recebido por aqui também ❤️
+Os comentaristas tão procurando desculpa pra explicar essa ~ hoje vão falar que foi a arbitragem > ou o gramado, ou o vento ; tô com a TV ligada só pra ver > pipoca na mão
+Orçamento não entra em campo 🤫 ~ se entrasse, a gente nem saía do vestiário > e olha o placar ; o banco deles vale mais que nosso clube inteiro > e perdeu, coitado
+A América tá descobrindo a gente ~ já tem narrador lá fora errando o nosso nome > quem erra uma vez aprende ; prazer, América
+Quero viver isso todo ano ~ me acostumei fácil com noite assim > coisa boa a gente pega rápido ; todo ano e com vaga de estacionamento, por favor
+Tá chegando a hora, eu sinto ~ meu joelho também sente > joelho não erra ; não fala isso que me dá frio na barriga
+Faltam {fal} rodadas e eu já tô fazendo conta ~ e a conta fecha? > fecha, se ninguém inventar moda ; faz a minha também, sou ruim de matemática
+Calculadora na mão desde agora 🧮 ~ fiz três contas e deu três resultados > escolhe a melhor e segue ; na minha a gente termina em primeiro > essa calculadora eu quero
+Cada ponto agora vale o ano inteiro ~ por isso eu nem assisto sentado > ninguém assiste ; e tem gente poupando jogador > nem brinca com isso
+Hoje o jantar tem outro gosto ~ aqui foi pizza pra comemorar > a de casa foi miojo e tava ótimo ; até arroz de ontem fica bom
+Obrigado por melhorar minha semana ~ a minha tava péssima até o apito final > igualzinho aqui ; futebol é terapia barata > barata não é, mas funciona
+O café da manhã de amanhã vai ser diferente ~ com a camisa por cima do pijama > já tá separada ; e com o jornal aberto na página de esportes
+kkkkkkkkk que delícia ~ eu li com a sua risada > é uma risada feia, mas feliz ; hoje pode rir à vontade
+Assinado: um torcedor feliz ~ reconhecido em cartório > com firma e tudo ; faltou a minha assinatura aí embaixo ✍️
+Bora dormir sorrindo, gente ~ dormir? eu tô vendo os lances ainda > vê mais uma vez e dorme ; boa noite pra quem ganhou 😌
+Tinha esquecido como era essa sensação ~ eu também, achei que era mito > existe, e é boa demais ; agora não deixa a gente esquecer de novo
+{px} jogos depois eu sorrio de novo ~ foram {px} jogos bem compridos > cada um durou um mês ; bem-vindo de volta 😅
+Finalmente um domingo de paz, seja o dia que for ~ no calendário do torcedor é domingo mesmo > esse entendeu ; paz até o próximo jogo > não estraga
+Ganhou e eu ainda tô desconfiado, mas feliz ~ desconfiado de quê? > de tudo, eu torço há muito tempo ; feliz e desconfiado é o padrão aqui
+Fiquei rouco e não me arrependo ~ chá de gengibre com mel, funciona > anotado, amanhã eu tento falar ; minha família agradeceu o silêncio kkkkk > a minha também, aposto
+Meu vizinho já sabe o resultado pelo meu grito ~ o meu bate na parede > bate de volta no ritmo ; e se ele torcer contra? > melhor ainda
+Acordei o prédio ~ foi você?? eu moro no terceiro > desculpa e de nada ; o síndico já mandou mensagem? > mandou, com um emoji de palma
+Minha mãe perguntou por que eu tava gritando kkkkk ~ e você explicou? > expliquei e ela gritou junto ; a minha já nem pergunta mais
+Meu filho dormiu de camisa hoje ~ o meu quer ir pra escola com ela > deixa, uniforme é detalhe ; já nasceu sabendo ❤️
+Levei minha filha no primeiro jogo dela e deu nisso ❤️ ~ agora tem que levar em todos > já perguntou do próximo ; ela nunca mais esquece > nem eu
+Vô, essa foi pra você 🙏 ~ ele viu, pode ter certeza ❤️ > obrigado, de coração ; me fez lembrar do meu > então essa foi pra eles dois
+Defesa que não toma gol ganha campeonato, já dizia meu pai ~ seu pai entende > entendia mais que muito técnico ; o meu dizia que ataque ganha jogo > os dois tinham razão
+Assisti em pé o segundo tempo inteiro ~ e agora não senta mais, funcionou > já avisei em casa que é a regra ; minhas costas reclamaram, mas eu também > gelo e vitória, passa
+Não sentei um minuto nesse jogo ~ andei tanto pela sala que gastei o tapete > o meu já tem um caminho marcado ; nem eu, e tava no sofá kkkkk
+Meu relógio achou que eu tava correndo ~ o meu perguntou se eu queria registrar o treino > devia ter aceitado ; quantos batimentos? > prefiro nem contar pra minha médica
+Zero gol sofrido e ninguém tá elogiando a zaga? ~ eu elogio: jogaram sério o tempo todo > até que enfim alguém ; zagueiro só é lembrado quando erra > por isso eu vim aqui falar
+Um gol e muito sofrimento, do jeito que a gente gosta ~ gosta nada, a gente se acostumou > dá no mesmo kkkkk ; fazer o segundo era pedir muito? > era
+Pra que simples se dá pra sofrer? ~ devia estar escrito no estatuto do clube > artigo primeiro ; um dia vai ser fácil > eu nem ia saber como reagir
+Os acréscimos tiraram um ano da minha vida ~ de onde o juiz tirou tanto minuto? > do meu bolso, só pode ; eu escondi o rosto na almofada > e eu saí da sala
+Meu coração não é brinquedo, gente ~ manda a conta do cardiologista pro clube > já mandei com cópia ; o meu tá em revisão desde o apito final
+Assisti o final do jogo de costas pra TV ~ e deu certo, agora é assim todo jogo > vou decorar a parede ; eu fui pra cozinha e só ouvi o grito > o grito foi meu
+Ganhou, mas eu envelheci ~ cabelo branco com três pontos vale > trocaria de novo ; uns cinco anos, no mínimo
+Quem gosta de copa tá sem unha ~ as minhas acabaram no primeiro tempo > e ainda tinha os acréscimos ; nas próximas fases vai a mão inteira
+Time que luta assim pode contar comigo sempre ~ e na derrota? > na derrota também, se lutar assim ; é só isso que a arquibancada pede
+Cada dividida parecia final ~ eu entrei em umas três do sofá > quase quebrei a mesa ; o zagueiro comemorou um carrinho, eu vi > e tava certo
+Os caras correram até o último minuto ~ no fim ainda tinha gente dando pique > preparação física merece elogio também ; correram por eles e por mim
+Que entrega! É só isso que a gente pede ~ se o placar vier junto, melhor > hoje veio ; saíram com a camisa encharcada > pode até guardar assim
+Uma vitória pra devolver a vontade de assistir ~ eu tinha até parado de olhar o horário do jogo > voltamos à programação normal ; prometi não ver mais e vi todos > ninguém cumpre
+Esse time joga por quem tá na arquibancada ~ e quem tá na arquibancada joga junto > hoje deu pra sentir isso ; vieram agradecer no fim, achei bonito
+Quem comprou ingresso hoje fez o melhor negócio do ano ~ paguei caro e pagaria de novo > guarda o ingresso, vale moldura ; eu fiquei sem 😭 > acontece, no próximo compra cedo
+Nossa casa, nossas regras ~ regra número um: visitante não pontua > a número dois é a mesma ; mantém o caldeirão ligado
+Que atmosfera hoje, arrepiei no hino ~ no hino eu já tava chorando > e o jogo nem tinha começado ; pela TV já arrepiou, imagina aí
+Casa cheia faz diferença sim ~ o time corre dobrado > e o outro erra passe fácil ; bota ingresso barato que enche todo jogo > concordo muito
+O setor de trás do gol merece bicho também kkkkk ~ eu tava lá, aceito em pastel > anotado, diretoria ; não pararam um segundo, respeito
+Saí do estádio abraçando desconhecido ~ acho que um deles era eu > um de bigode? kkkkk ; é o único lugar em que isso é normal
+Esse hino da competição antes do jogo me quebra ~ eu fico em posição de sentido na sala > e a família rindo ; toda vez parece a primeira
+VAMOOOOOOO ~ VAMOOO > 🔥🔥🔥
+É DISSO QUE EU TÔ FALANDO ~ FALA MAIS ALTO > É DISSOOOO
+AQUI É {T} ~ E NÃO É POUCO > NÃO É MESMO
+Meu chefe torce contra. Amanhã chego cedo só pra ver a cara dele ~ leva café pra ele, por educação > e a xícara com o nosso escudo ; e se ele te demitir? > saio de camisa e cabeça erguida
+Podem subir a multa do {A} hoje ainda ~ dobra e ainda assim eu não vendia > eu escondia ele ; amanhã já aparece clube no aeroporto > fecha o aeroporto
+1 a 0, o placar mais gostoso do futebol ~ gostoso depois que acaba > durante é tortura ; prefiro 3 a 0, tenho família > justo kkkkk
+Alguém anota a placa do caminhão ~ eles ainda tão no chão procurando > passou e não deu nem buzina ; era uma carreta com {f} eixos > boa conta
+Isso não foi jogo, foi aula ~ com lição de casa e tudo > e prova na semana que vem ; quero ver o vídeo passando em curso de técnico
+{f} gols e podia ter sido mais ~ o goleiro deles ainda salvou umas > foi o melhor deles, coitado ; perdemos dois na cara > guardamos pro próximo
+Tirei foto do placar pra mandar no grupo ~ e mandou pro grupo certo ou pro da família? > nos dois ; a minha saiu tremida de tanto pular
+Desliguei a TV com medo de acordar do sonho ~ pode ligar de novo, continua valendo > liguei e era verdade ; eu fiz isso e perdi a entrevista
+Noite de copa é outra coisa, a camisa pesa ~ dá pra ver na cara dos jogadores no túnel > hoje eles entraram diferente ; liga é maratona, copa é febre
+Mata-mata é outro esporte e a gente entende dele ~ entende porque já apanhou muito também > escola boa é assim ; nesse esporte eu não tenho saúde > ninguém tem
+Não durmo antes de saber o próximo adversário ~ quem você quer? > o mais cansado kkkkk ; então vai ser noite longa > já fiz café
+Respeito pra quem pegou estrada pra ver isso ~ eu fui, 9 horas de ônibus > cara, você é o verdadeiro craque ; tinha criança de colo lá, inacreditável
+Fora de casa e parecia que era em casa ~ no segundo tempo só dava a gente cantando > pela TV parecia mesmo ; ocuparam o setor inteiro
+Ganhar na casa dos outros tem um gostinho especial ~ o silêncio deles no fim é a melhor parte > dá pra ouvir a rede balançando ; gostinho de visita que come tudo da geladeira > e leva marmita
+Boa viagem de volta, guerreiros ~ aqui do ônibus, ninguém dorme > canta por mim ; motorista, vai com calma que tem muita rouquidão a bordo
+{w} vitórias seguidas, eu nem sei mais como é perder ~ não lembra, por favor > já esqueci ; com {w} eu já desconfio do universo > aproveita calado
+{w} seguidas. Não quero acordar ~ ninguém coloca despertador > celular desligado desde já ; {w} é pouco, quero mais > gostei da ganância
+Alguém me belisca, {w} vitórias em sequência ~ belisquei, continua valendo > doeu, mas obrigado ; antes a gente comemorava uma
+{u} jogos sem perder e tem gente que não valoriza ~ vão valorizar quando perder um > e aí vão reclamar de tudo ; {u} é número de time grande > é o que eu tô dizendo
+{u} jogos invicto. Podem começar a falar da gente ~ deixa quieto, tá bom sem ninguém olhar > verdade, apaga meu comentário ; na TV falaram 15 segundos > tá melhorando
+Tá redondo, não mexe em nada, {k} ~ nem a posição da garrafinha no banco > nem o casaco dele ; e quando alguém cansar? > aí mexe com carinho
+{k} leu o jogo inteiro hoje ~ leu, sublinhou e fez resumo > e ainda deu a nota ; a troca do meio foi na hora certa > ali o jogo virou nosso
+{k}, pode escolher o nome da minha próxima filha ~ sua esposa concorda com isso? > ela ainda não sabe kkkkk ; e se ele escolher o da escalação? > vai Ricardinha mesmo
+O dedo do {k} tá em tudo nesse time ~ dá pra ver até na cobrança de lateral > repara, é ensaiado ; elenco parecido, time diferente > é treino
+Criticaram o {k} e ele respondeu em campo ~ eu critiquei e assumo > grandeza, amigo ; e nem falou nada na entrevista > classe é isso
+{k} mudou o time no intervalo e mudou tudo ~ queria ter ouvido essa conversa no vestiário > eu pagava ingresso só pra isso ; primeiro tempo de um jeito, segundo de outro
+Renovem com o {k} antes que alguém ligue ~ desliga o telefone dele > troca o número logo ; contrato vitalício e uma estátua pequena > pequena nada
+Falaram que a gente ia passar vergonha contra {O}. E aí? ~ e aí que eles sumiram > foram trocar de assunto ; tenho nome e print de todo mundo > guarda pro fim do ano
+Ganhar {dO} não tem preço ~ tem, foi o ingresso, e valeu > pagaria o dobro ; esse eu vou contar pros netos
+O país parou pra ver a gente ganhar {dO} ~ meu primo que não liga pra futebol me ligou > esse é o sinal ; e quem não viu vai ver amanhã em todo canal
+Respeita a nossa camisa, {N} ~ hoje respeitou, na marra > aprendeu em 90 minutos ; e com educação, que a gente é visita boa
+Ganhou, mas eu vi coisa que me preocupa ~ o quê, por exemplo? > o espaço que a gente dá atrás ; deixa pra se preocupar amanhã > tô adiantando serviço
+Tô feliz, mas esse time ainda oscila muito ~ oscila, mas hoje foi pra cima > tomara que fique lá ; todo time do campeonato oscila > é, isso é verdade
+Não me empolgo, já me iludi antes ~ eu me iludo toda semana, é um hobby > queria ter essa saúde ; quando você se empolgar a gente ganha a taça > então vou segurar
+Comemorem hoje, mas amanhã é trabalho ~ deixa a gente ter uma noite > uma, só uma ; bom conselho, o próximo já tá aí
+Ganhou jogando feio. Vale, mas não me convence ~ prefere bonito e perder? > não, prefiro bonito e ganhar kkkkk ; feio também conta na tabela > conta, eu sei
+Resultado bom, futebol nem tanto ~ com o tempo o futebol vem > tomara que antes dos jogos grandes ; eu assino esse resultado todo jogo
+Todo jogo é esse drama lá atrás ~ no escanteio eu fecho o olho > eu saio da sala ; hoje o goleiro salvou > e se não salvar um dia?
+Podia ter matado o jogo antes, mas gosta de sofrer ~ perderam três contra-ataques, eu contei > contei quatro ; matar o jogo aos 20? sem graça > saúde agradece, viu
+Chamou {O} pro campo dele sem necessidade ~ nos últimos 15 minutos só deu eles > foi isso que me irritou ; recuou de cansaço, não de medo > pode ser, mas dá aflição
+Contra adversário mais forte isso aí não passa ~ contra os fortes o time joga diferente > espero que você esteja certo ; um jogo por vez > é, hoje passou
+Vamos combinar que {O} ajudou bastante ~ ajudou, mas a gente aproveitou > nisso você tem razão ; todo mundo precisa de ajuda às vezes kkkkk
+Quero ver repetir contra time da parte de cima ~ tá chegando a hora, olha a tabela > por isso falei ; ano passado a gente fez jogo duro com eles > duro não dá ponto
+O gramado também não ajuda, né diretoria ~ a bola quicou no joelho de todo mundo > parecia pelada de praia ; choveu a semana toda, dá um desconto > choveu nos dois lados do campo
+Ingresso caro demais pra um dia de semana, só isso que eu digo ~ somando ônibus e lanche dá meio salário > e a gente vai do mesmo jeito ; podia ter preço de família > ia encher
+{g} gols sofridos em jogo que tava ganho? ~ desligaram depois do gol > e quase custou caro ; prefiro ganhar sofrendo gol a empatar sem tomar > eu prefiro os dois, ganhar e não tomar
+Cruzou na área, rezou ~ eu já decorei a oração > a gente reza em coro ; o goleiro podia sair mais > podia sair uma vez, pelo menos
+Zaga dormiu de novo, sorte que o ataque salvou ~ um dia o ataque não salva > é o meu medo ; foi um lance, não foi o jogo todo > um lance por jogo dá um gol por jogo
+Recuou cedo demais no segundo tempo ~ também gritei isso com a TV > ela não escuta, já tentei ; era pra segurar o placar > segurar com a bola no pé é melhor
+Ganhou, mas cadê o ataque? ~ fez o que precisava > precisava de mais um pra eu respirar ; chutaram três vezes no gol, eu contei > uma entrou, salvou a noite
+Criou tão pouco que eu fiquei com medo ~ aproveitamento foi alto, pelo menos > olhando assim, foi quase perfeito ; eu também, até o apito
+Alguém gravou a festa no vestiário? ~ o adm sempre posta no dia seguinte > então amanhã eu volto aqui ; vi um pedaço no perfil dos jogadores > vou lá procurar
+Que horas abre venda pro próximo jogo? ~ costuma abrir uns dias antes, fica de olho > valeu, não quero perder ; c:As informações de ingresso saem aqui e no nosso site 🎟️
+Sócio tem desconto no próximo jogo? ~ tem, e ainda compra antes > vou virar sócio então ; c:As informações de ingresso saem aqui e no nosso site 🎟️
+Quem mais assistiu no trabalho escondido? 🙋 ~ eu, com o celular dentro da gaveta > gaveta é técnica avançada ; meu chefe assistiu junto > esse chefe eu queria
+{f} gols? Já pode pedir pensão ~ e em dobro, com férias > o advogado já tá vendo ; paternidade reconhecida em campo 😂
+Procura-se o ataque {dO}. Quem achar, devolve ~ vi um pedaço dele no túnel > era o mascote ; tão procurando desde o primeiro tempo
+Torcedor {dO} saindo antes pra pegar o ônibus vazio 😂 ~ esse é esperto, evitou o trânsito > inteligente, só torce errado ; o ônibus lotou aos 30 do segundo
+Manda um abraço pro goleiro {dO}, tadinho ~ ele merecia companhia lá atrás > ficou sozinho o jogo todo ; hoje ele janta calado
+{N} veio passear hoje? ~ veio, conheceu o estádio e foi embora > nota 10 pra hospedagem ; trouxeram até protetor solar
+O ônibus {dO} já pode ir, tá liberado 👋 ~ deixa eles usarem o banheiro primeiro > tá bom, cinco minutos ; confere se não esqueceram ninguém
+Alguém avisa {pO2} que o jogo já começou ~ avisei no intervalo e não adiantou > mandou recado visualizado ; agora já acabou, deixa dormirem
+Torcida {dO} achou o caminho de casa cedo hoje ~ conhecem o caminho de cor > de tanto fazer ; antes do trânsito, planejamento é tudo
+A TV do torcedor {dO} já voltou da assistência? 📺 ~ ainda não, levaram o controle junto > controle vai na parede primeiro ; vai ter fila na loja amanhã
+{N} entrou em campo ou foi só o uniforme? ~ o uniforme até que se esforçou > melhor em campo do lado deles ; vi onze camisas andando
+Social media {dO} hoje trabalha dobrado 😂 ~ fechou os comentários já > profissional experiente ; vai postar foto de treino amanhã, quer apostar? > aposto dois lanches
+Vou passar no perfil {dO} só pra dar boa noite 😇 ~ fui lá, tá fechado pra comentário > que falta de educação kkkkk ; leva um cafezinho
+{N} podia jogar até amanhã que não fazia gol ~ amanhã eu trabalho, melhor parar por aqui > combinado ; nem com o gol aberto
+O ataque {dO} pegou trânsito e não chegou ~ tava na marginal ainda > com o pisca ligado ; usa outro aplicativo da próxima
+Nem se colocasse dois gols a mais {O} marcava ~ dois gols em cada lado e ainda errava > e reclamava do juiz ; que maldade, continua
+O {gk} trouxe cadeira pra assistir o ataque {dO} 😂 ~ cadeira e guarda-sol > e pediu uma água ; a luva saiu limpinha
+{N} pediu música no intervalo pra ver se parava ~ e a gente tocou mais alto > era o nosso hino ainda ; pediram a saideira cedo
+Alguém confere se {O} tá bem 🚑 ~ consciente, mas não lembra do placar > melhor não contar ; tá em observação até segunda
+Zagueiro {dO} vai sonhar com o {A} hoje ~ sonhar não, vai ter pesadelo > e acordar marcando a parede ; tá procurando ele até agora
+Placar de treino, com todo respeito ~ no treino o reserva faz mais força > coitado do reserva ; faltou só o colete
+{N}: visualizou e não respondeu ~ dois risquinhos azuis e nada > deixa no vácuo ; vai responder que foi o gramado
+{N} levou {f} e ainda pagou a passagem 😂 ~ ida, volta e lanche > turismo esportivo ; divide em 12 vezes que dói menos
+Obrigado pela visita, {N}, o portão é ali ~ à direita, depois do placar > devagar que tem degrau ; leva um folheto do estádio de lembrança
+Volta sempre, {N}, mas avisa que a gente capricha ~ capricha mais?? > hoje foi o básico ; ano que vem já deixo o café pronto
+A torcida {dO} pagou pra ver a gente ganhar 😂 ~ e bateu palma no fim, eu vi > gente educada ; patrocinaram a nossa noite
+Fizemos silêncio na casa {dO}, que paz ~ dava pra ouvir o passarinho > e a nossa torcida ; clima de biblioteca
+Saímos da casa {dO} e ainda apagamos a luz ~ economia de energia, eles agradecem > consciência ambiental ; deixaram a chave no vasinho?
+Tudo isso de elenco pra perder pra gente 😂 ~ o reserva deles paga nosso time inteiro > e assistiu do banco ; dinheiro compra muita coisa, menos hoje
+{N} vai ter que explicar esse aí na coletiva ~ vão culpar o calendário > ou a bola, sempre a bola ; quero essa coletiva ao vivo com pipoca
+Fala agora, comentarista que deu 3 a 0 {pO} ~ apagou o palpite, fui conferir > tenho salvo aqui ; vai falar que o jogo foi atípico
+{O2} já é da família, todo jogo deixa um presente ~ no Natal eu mando cartão > com foto do placar ; família a gente recebe bem
+{s} seguidas em cima {dO}, dá pra pedir música e bis ~ {s}? isso já é assinatura mensal > renovação automática ; eles que não olhem o retrospecto
+Contrato de aluguel {dO} renovado por mais uma temporada 😂 ~ com reajuste > e pagam em dia ; imobiliária nossa não falha
+Eliminado também assiste jogo, viu {N}? 📺 ~ sofá também é lugar de futebol > e tem controle remoto ; indico assistir a gente
+{N} já pode marcar as férias 🏖️ ~ pacote em promoção essa semana > praia vazia, ótimo ; leva o elenco todo, cabe
+Avisa {pO2} que a próxima fase é por aqui ~ eles erraram a entrada > era só virar à esquerda ; manda a localização > mando depois da final
+Mala pronta, {N}? A nossa também, mas pra próxima fase 😂 ~ destinos diferentes, mesma rodoviária > boa viagem pra eles ; não troca as malas, hein
+No último jogo {O} ganhou e fez festa. Hoje cadê? ~ guardaram o som > desliga essa caixa ; eu lembro da festinha deles > eu anotei
+Esperei esse troco {dO} com calma 😌 ~ contou as notas? > certinho, com juros ; calma nada, você me ligou toda semana > detalhe
+Não foi o que a gente queria, mas ninguém se escondeu ~ foi pra cima até o fim, isso é verdade > só faltou a bola entrar ; queria ver isso em todo jogo
+Um ponto que pode fazer falta ou fazer diferença, depois a gente vê ~ na última rodada eu te respondo > combinado, volto aqui ; na minha conta já fez falta
+Tô dividido, mas prefiro isso a perder ~ eu também, só que com raiva > raiva faz parte ; perder esse ia ser demais
+O time tentou até o fim, isso eu respeito ~ aquele último lance eu já tava de pé > eu já tava comemorando ; tentar sem acertar cansa a gente > cansa, mas é melhor que desistir
+Cabeça no próximo e vida que segue ~ antes eu quero reclamar mais um pouco > tem até meia-noite kkkkk ; o próximo tem que ser vitória > sem desculpa
+Empate com cara de aprendizado ~ já aprendemos bastante esse ano, hein > formados e com mestrado ; tomara que tenham anotado
+Não vou xingar hoje, tô evoluindo como pessoa ~ eu xinguei por você > obrigado pela parceria ; amanhã passa essa evolução > dura até o próximo jogo
+Futebol é isso, tem dia que a bola bate na trave e sai ~ bateu na trave e no meu coração > nos dois fez barulho ; tem semana que é todo dia
+Pontuar fora nunca é jogado no lixo ~ se ganhar em casa, fecha a conta > esse é o plano ; ano passado a gente voltava com zero
+Lá é difícil pra todo mundo ~ quase ninguém ganha lá esse ano > por isso não vou reclamar ; difícil é, mas dava > dava, faltou pouco
+Empatar com {O} e achar ruim? A gente mudou de patamar mesmo ~ há uns anos eu soltava rojão com esse empate > eu soltei hoje, escondido ; patamar novo, exigência nova
+Encaramos {O} de frente, gostei do que vi ~ sem medo, trocando passe, bonito > parecia que o grande era a gente ; se jogar assim com os outros, sobe na tabela
+{O2} saiu aliviado, isso diz muita coisa ~ comemoraram o apito final, eu vi > e a gente saiu bravo, olha só ; o técnico deles até sorriu
+Segue o jogo, tem campeonato pela frente ~ tem, mas não dá pra ficar dando ponto > o próximo tem que ser ganho ; tabela ainda tá aberta
+Quem viajou merecia mais, mas valeu o esforço ~ fui e volto com um ponto e dor nas costas > herói ; ingresso grátis pra eles no próximo
+{u} jogos sem perder, calma que tá bom ~ sem perder e sem ganhar também > um passo de cada vez ; {u} jogos eu respeito
+Invicto há {u} jogos e o povo quer mais, tá certo ~ quero sim, quero a taça > então cobra kkkkk ; quem se contenta com empate fica no meio da tabela
+{k} tentou de tudo, a bola não quis ~ até eu ele quase colocou > de camisa 10 ; as trocas foram certas, faltou pontaria
+Prefiro o {k} buscando o gol do que se defendendo ~ terminou com quatro na frente, gostei > corajoso ; e se toma o contra-ataque? > aí eu reclamo dele kkkkk
+Vi luta, faltou capricho ~ no último passe então, meu Deus > era só levantar a cabeça ; capricho se treina
+Empate com gosto de derrota ~ no vestiário também deve tá esse clima > tomara, é sinal de que se importam ; pra mim foi com gosto de nada mesmo
+Faltou aquele algo a mais de novo ~ o algo a mais tá no banco e não entra > quem? fala o nome kkkkk ; de novo é a palavra que dói
+Meu domingo merecia mais que isso ~ hoje nem é domingo > no meu coração é ; fiz pipoca pra ver isso
+Jogo morno, dormi e acordei e tava igual ~ acordou em que minuto? > não sei, parecia o mesmo ; eu lavei a louça e não perdi nada
+Dois passos pra frente, um pra trás ~ hoje foi só o de trás > tá contando certo ; pelo menos a conta é positiva
+Esse empate eu não engulo ~ toma com água > nem com reza ; nem mastiguei ainda
+Parecia que os dois tinham combinado ~ fechado em aperto de mão no túnel > e esqueceram de avisar a gente ; no fim era só toque pro lado
+Quem errou aquele gol me deve uma noite de sono ~ minha avó fazia, e ela tem 80 > escala a sua avó ; eu já tava gritando gol, passei vergonha
+Se jogasse até amanhã não saía gol ~ saía, mas contra > nem fala ; amanhã eu nem ia tá acordado
+O melhor do jogo foi o intervalo ~ o pastel tava ótimo > o pastel jogou mais que o time ; no intervalo ninguém errou passe
+Fez o gol e parou de jogar, sempre isso ~ parece que o jogo acaba no 1 a 0 > e o juiz não concorda ; cansou ou relaxou? > os dois
+Tava na mão e deixou escapar ~ no final eu já tava vendo > eu também, avisei a família ; mão de sabão esse time
+Em casa tem que se impor, gente ~ no começo até se impôs, depois sumiu > 15 minutos não ganha jogo ; o visitante tava mais à vontade que a gente
+O torcedor fez a parte dele, o time não ~ cantei do começo ao fim, tô rouco à toa > à toa não, amanhã você conta ; a arquibancada merecia a vitória
+Quem quer coisa grande não empata esse jogo em casa ~ é esse tipo de ponto que falta no fim > vai faltar, escreve aí ; todo campeão tropeça uma vez > uma, né
+Com todo respeito {aO}, tinha que ganhar ~ sem respeito também tinha > eu tô tentando ser educado ; eles vieram pelo empate e levaram
+{N} fez o jogo da vida e a gente ajudou ~ contra os outros eles não jogam assim > nunca, só com a gente ; o goleiro deles virou herói hoje
+O time cansa sempre na mesma hora ~ 30 do segundo tempo, pode marcar no relógio > já marquei, não falha ; ou troca antes ou treina mais
+0 a 0 e eu perdi duas horas que não voltam ~ com os acréscimos deu mais > nem me lembra ; podia ter dormido > dormi um pouco, confesso
+Quem fez falta hoje foi o gol ~ tava suspenso? > tá sumido faz tempo ; mandou avisar que volta no próximo > tomara
+Tomara que esse ponto não faça falta lá na frente ~ vai fazer, sempre faz > não fala isso ; eu guardo a rodada na cabeça, pode deixar
+Tomar gol daquele jeito é de tirar o sono ~ três olhando e ninguém subiu > eu vi, e tô vendo até agora ; replay não ajuda, desliga
+{x} jogos sem vencer, a paciência tá no fim ~ a minha acabou faz uns dois > então você foi forte ; {x} já é problema, não é fase
+Virou rotina isso, {x} jogos sem ganhar ~ rotina ruim essa > tinha saudade da outra ; uma vitória e a cabeça muda > então que venha logo
+{N} comemorando empate, eu vivi pra ver ~ teve volta olímpica > faltou só a taça ; deixa, eles precisam
+Ganhou um ponto e um autógrafo, {N} 😂 ~ teve jogador deles pedindo camisa, eu vi > leva, é de coração ; e foto no gramado
+{N} fez cera desde o aquecimento ~ o goleiro amarrou a chuteira nove vezes > nove? eu contei onze ; dava pra encerar o estádio inteiro
+{O2} trouxe um ônibus e estacionou na área 🚌 ~ de dois andares > e com o freio de mão puxado ; cadê o guincho?
+Parabéns {pO} pelo antijogo, impecável ~ caía com o vento > e o vento nem tava forte ; prêmio de melhor ator pro camisa 5
+Nem em casa {O} ganha da gente ~ e saíram achando bom > cada um com seu sonho ; visitante folgado a gente, né
+A torcida {dO} vaiando o próprio time e eu rindo aqui ~ vaia em estéreo, que beleza > som de cinema ; eu ouvi pela TV, aumentei o volume
+Confio no {k} pra arrumar isso ~ ele já fez isso antes > por isso eu tô tranquilo ; confio, mas tem que ser rápido > no próximo jogo já
+{k} já tirou a gente de momento pior ~ quem lembra sabe que dava medo > perto daquilo, isso é tranquilo ; e vai tirar de novo > amém
+Isso não é fase, é falta de planejamento ~ todo ano a gente fala isso em dezembro > e em janeiro contratam errado ; planejaram sim, planejaram mal
+Alguém da diretoria vai aparecer ou só na vitória? ~ na vitória tem até foto no gramado > de sapato social ; vão soltar uma nota > nota de quem não assina
+Na nossa casa não, gente. Na nossa casa não ~ foi o que mais doeu > perder fora eu até engulo ; saí antes do fim, primeira vez na vida
+Quem foi ao estádio merecia o dinheiro de volta ~ e o do estacionamento > o do estacionamento em dobro ; eu queria só um pedido de desculpa > e ganhar o próximo
+Vaiei e vaiaria de novo ~ eu vaiei no fim, durante não > é a regra, tá certo ; vaia não faz gol > aplauso hoje também não ia fazer
+Todo mundo olhando e ninguém marcando ~ parecia foto de time > faltou só o fotógrafo ; cada um achou que era do outro > o velho "deixa que eu deixo"
+Bola parada contra a gente é meio gol ~ no escanteio eu já levanto pra buscar água > eu nem olho ; isso é treino, tem conserto > então conserta essa semana
+{g} gols sofridos. Falta de respeito com quem torce ~ no {g}º eu desliguei > eu fiquei, por teimosia ; a zaga pediu desculpa pelo menos? > ainda não vi
+{k}, qual era o plano? Sério, qual era? ~ acho que o plano era outro jogo > trouxe o caderno errado ; tinha plano, faltou execução > então explica pra gente
+{k} assistiu o mesmo jogo que eu? ~ assistiu de mais perto, deve ter doído mais > pode ser, nem pensei nisso ; na entrevista falou em "aprendizado" > aí eu perco a linha
+{k} insiste nos mesmos e dá nisso ~ e o banco pedindo passagem > tem menino ali com fome ; os mesmos que ganharam mês passado > mês passado já foi
+Coletiva do {k} hoje eu não perco ~ se o jornalista for bom, vai ser quente > nunca é, perguntam do gramado ; vai falar "seguimos trabalhando" > se falar, eu desligo
+{k} inventou hoje, não precisava ~ time que tá ganhando não se mexe > a frase mais velha do futebol e ninguém ouve ; se dá certo é gênio > se dá certo eu elogio, prometo
+Mexeu no que tava dando certo, {k}? ~ também não entendi a escalação > ninguém entendeu, nem o adversário ; devia ter alguém cansado > então avisa a torcida
+Cadê o atacante? Tá de férias? ~ passagem só de ida > e sem mandar foto ; a bola nem chega nele, coitado > também é verdade
+O goleiro deles podia ter levado um livro ~ terminou dois capítulos > e ainda dormiu um pouco ; um chute no gol, eu contei > foi cruzamento, nem conta
+Zero gol, zero ideia ~ só toque de lado > até eu marcava esse time ; zero vontade também? > vontade teve, ideia não
+Finalização no nosso ataque é lenda urbana ~ meu avô diz que já viu uma > devia ser outro clube ; dizem que aparece à meia-noite
+Sou só eu que achei a escalação estranha? ~ não é só você, achei também > obrigado, tava me sentindo louco ; estranhei, mas esperei o jogo > e o jogo confirmou
+Tô triste, mas amanhã tô de camisa do mesmo jeito ~ a minha já tá no varal > dá tempo de secar ; no trabalho vão falar > que falem, eu tô vestido
+Não abandono, nunca abandonei ~ nem nos piores anos? > principalmente neles ; tem gente que some e volta na final > a gente reconhece todos
+Hoje dói, no próximo jogo eu tô lá de novo ~ mesmo setor de sempre? > mesma cadeira, mesma promessa ; me espera na entrada > pago o primeiro refrigerante
+Quem só aparece na vitória não me representa ~ hoje sumiu metade do perfil > repara nas curtidas ; deixa, na próxima eles voltam > com a camisa ainda na etiqueta
+A gente já passou por coisa pior e voltou ~ bem pior, eu vi de perto > quem viu não se assusta fácil ; e voltou mais forte > é a nossa história
+Tamo junto até debaixo d'água ~ hoje a gente já tá molhado > então falta pouco pra sair ; leva a boia que tá fundo kkkkk
+Cobrar sim, largar nunca ~ é essa a diferença entre torcer e assistir > falou bonito ; cobrar com respeito, né > sempre, xingar não ajuda
+Meu amor não depende de placar ❤️ ~ o meu também não, mas ajuda um pouquinho > ajuda bastante kkkkk ; só o humor que depende
+Levanta a cabeça, {T} ~ amanhã já tem treino > e que treino, espero ; eu levanto a minha também > juntos
+Perder faz parte, desistir não ~ ninguém ganha tudo > e quem fala que ganha tá mentindo ; só não pode virar costume > não vai virar
+Respira, time. Tem jogo já já ~ calendário apertado hoje ajuda > menos tempo pra pensar nisso ; respira e treina finalização
+Nada de caça às bruxas, uma derrota acontece ~ já tem gente pedindo cinco demissões > internet é isso ; acontece, mas tem que explicar > isso sim
+Um tropeço no meio de uma fase boa, sem drama ~ sem drama, só um pouquinho > 24 horas de drama, tá liberado ; o próximo mostra se foi só tropeço
+Semana passada eram os melhores do mundo, agora ninguém presta? ~ futebol não tem meio termo > a memória dura uma semana ; hoje não prestaram mesmo, amanhã prestam > assim eu aceito
+Prefiro perder esse do que o próximo ~ eu preferia não perder nenhum > ah, aí todo mundo kkkkk ; o próximo é o que vale mesmo > por isso falei
+Até os melhores perdem, vida que segue ~ segue, mas de cara fechada > cara fechada pode ; e os melhores ganham o seguinte > então a gente vai ver
+Perdeu de pé contra {O}, isso conta ~ conta pro orgulho, na tabela não > na tabela a gente busca no próximo ; eles suaram, isso ninguém tira
+Orgulho mesmo na derrota, foi no detalhe ~ aquele lance no fim, por um palmo > sonhei com ele acordado ; detalhe se corrige, vontade não se compra
+{O2} suou pra ganhar da gente ~ no fim tavam pedindo o apito > e olhando pro relógio toda hora ; uns anos atrás era passeio deles > olha a diferença
+Vou fingir que não vi esse jogo ~ que jogo? > isso, aprendeu rápido ; eu tento, mas o grupo não deixa > sai do grupo até amanhã
+Desinstalando o aplicativo de resultado por hoje ~ o meu continua mandando notificação do gol deles > crueldade ; reinstala antes do próximo > uma hora antes, como sempre
+Jantei calado ~ aqui nem teve janta > perdeu a fome? perdi também ; minha mãe perguntou se eu tava doente > de certa forma, tava
+Minha esposa perguntou quanto foi e eu mudei de assunto ~ e ela percebeu? > percebeu na hora, me fez um chá ; a minha viu a minha cara e nem perguntou > essa é companheira
+Assisti até o fim e mereço indenização ~ entra na fila, tem uns milhares > pego minha senha ; danos morais e o preço da pipoca
+Nem o cachorro quis assistir comigo ~ o meu latiu pra TV aos 40 do segundo > ele entende de futebol ; bicho sente quando vai dar ruim
+Eu trabalho a semana toda pra ver isso ~ e ainda paga pra ver > em dia, todo mês ; amanhã volta tudo de novo > e no próximo jogo eu tô aqui de novo
+Sem palavras. Aliás, tenho, mas o Instagram apaga ~ manda por áudio > de sete minutos ; escrevi e apaguei três vezes > a quarta era boa
+Guardei dinheiro pra ir na final... ~ guarda pro ano que vem > já vai render um pouco ; eu já tinha olhado hotel 😭 > nem me fala, cancelei agora
+O time entrou em campo quando o jogo já tinha acabado ~ entrou só pra trocar camisa > e trocou rápido ; os primeiros 20 minutos foram terríveis > foi ali que perdeu
+Que segundo tempo foi esse? ~ no intervalo deram chá de camomila > dose dupla ; o primeiro também não foi grande coisa > mas dava pra sonhar
+Hoje não teve um que eu falasse "esse aí jogou" ~ pensei, pensei e não achei também > nem forçando ; o gandula foi bem > rápido na reposição, aprovado
+Quero ver a cara de vocês no treino amanhã ~ vai ser portão fechado, aposta? > vai, sempre fecham ; que seja cara de quem quer consertar
+Erro bobo atrás de erro bobo ~ passe de três metros, gente > de três metros! ; pressionaram um pouco e desmanchou > isso é o que assusta
+Se a legenda for "seguimos trabalhando" eu bloqueio 😡 ~ já deixei o dedo no botão > somos dois ; o adm leu isso e apagou o rascunho kkkkk > salvei ele então
+😡😡😡 ~ resumiu a noite > sem precisar de uma palavra
+👎👎👎 ~ só três? > economizei, o próximo pode ser pior
+Tá na hora de conversa séria nesse vestiário ~ sem celular e de porta fechada > e com cadeira dura ; que falem na cara, e resolvam > é assim que time se acerta
+{T} não merece isso ~ o clube é muito maior que essa noite > muito maior ; e a torcida menos ainda
+Já nem fico bravo, fico preocupado ~ esse é o estágio dois > qual é o três? ; olhei a tabela e piorei > não olha hoje
+Pior que a derrota é ninguém se surpreender mais ~ eu até tinha apostado contra, que vergonha > pelo menos ganhou alguma coisa ; essa frase doeu > doeu escrever
+Parecia treino, só que a gente era o cone ~ cone pelo menos fica na posição certa > kkkkkk verdade ; ri pra não chorar
+Peçam desculpa, só isso ~ um vídeo do capitão já ajudava > olhando na câmera ; desculpa é ganhar o próximo > então que ganhem
+Tirem do ar esse jogo, por favor ~ e o replay também > principalmente o replay ; denunciei como conteúdo sensível kkkkk
+Parei de contar no terceiro ~ sorte sua > teve mais?? não me conta ; eu fui varrer o quintal > devia ter ido junto
+Perdi a voz pra nada ~ pra nada não, a gente ouviu você daqui > obrigado, consola um pouco ; mel e limão > e silêncio, de qualquer jeito
+Perder de 1 é o que mais dói, foi por detalhe ~ prefiro de 1 do que de 5 > na dor dá quase no mesmo ; um chute no fim e era outra história > passou raspando
+Um vacilo e o jogo foi embora ~ era um lance sem perigo nenhum > por isso dá raiva ; acontece uma vez, mas tá acontecendo todo jogo
+Um ano esperando essa copa pra acabar assim ~ e agora mais um ano de espera > o calendário do torcedor é cruel ; eu tinha feito tanto plano 😔
+Eliminação dói diferente ~ na liga tem semana que vem, na copa não > é isso que mata ; fiquei olhando pro nada uns dez minutos > eu tô até agora
+Era só fazer o simples ~ o simples é o mais difícil pra esse time > pelo visto ; tocar, abrir e cruzar, só isso > obrigado!
+Pelo menos responde os torcedores, adm ~ ele tá em posição fetal, dá um tempo > tá perdoado então ; c:A gente lê tudo, viu? Hoje a noite tá difícil por aqui também.
+Fora de casa esse time some ~ some no aeroporto > extravia com a mala ; em casa é leão, fora é gatinho > gatinho de colo
+Viajar essa distância pra ver isso... coragem de quem foi ~ eu fui. não quero falar sobre > respeitamos seu momento ; merecem ingresso de graça no próximo > e um pedido de desculpa
+O ônibus da volta deve tá um silêncio ~ só se ouve o motor > e alguém suspirando ; tomara que ninguém ligue o som
+Perdemos {pO}. Vou reler amanhã pra ver se muda ~ li três vezes, não muda > tenta de cabeça pra baixo ; o pior é que eles mereceram > essa é a parte que dói
+{N} vai emoldurar esse jogo ~ e com razão > vão contar pros netos ; não me surpreendo se virar feriado lá
+Nem no pesadelo eu imaginei perder {pO} ~ meu pesadelo era mais educado > o meu tinha roteiro ; entraram achando que tava ganho > e ninguém avisou o adversário
+Bora com calma, ainda não ganhou nada ~ deixa a gente comemorar a fase, chato > comemora, só não reserva hotel ; tá certo, pé no chão até a final
+Faltou perna, faltou cabeça, faltou tudo ~ sobrou desculpa na entrevista > isso nunca falta ; três jogos em uma semana, também pesa > pesa, mas pesa pros dois
+Cadê a raça? ~ ficou no ônibus > volta pra buscar ; correram, mas correram errado > pode ser, da arquibancada parecia outra coisa
+O elenco não corre mais, tá na cara ~ no segundo tempo tavam andando > andando devagar ainda ; cansaço ou briga? > essa é a pergunta
+{x} jogos sem vencer. Leiam de novo: {x} ~ li, e queria desler > não dá, tá gravado ; e a explicação é sempre a mesma > já decorei
+Quantos jogos mais? Já foram {x} ~ um a menos do que você pensa, espero > adorei o otimismo ; depois da primeira vitória destrava > tomara, tô esperando
+Quem dormiu perdeu a festa, a cidade não parou ~ eu tô sem dormir até agora > dorme quando acabar o ano ; o carro de som passou na minha rua às 5 > maravilhoso
+Vou tatuar a data ~ no braço ou na testa? > onde couber ; vai junto comigo que eu quero também > dois, pede desconto
+Cada derrota do ano valeu por esse momento ~ até aquela? > aquela não, mas o resto sim ; a gente só dá valor porque sofreu
+Emoldurem esse elenco ~ foto grande, com o roupeiro junto > ele é o mais importante ; daqui a 20 anos eu sei a escalação de cor
+Eu tava lá nos jogos ruins, hoje eu mereço ~ naquele 0 a 0 na chuva? > com o radinho e um saco plástico na cabeça ; merece mais do que muita gente > obrigado ❤️
+Nunca duvidei. Mentira, duvidei sim, desculpa 😂 ~ eu também, umas quarenta vezes > só quarenta? ; perdoado pela taça 🏆
+Chora quem não acreditou ~ eu acreditei e tô chorando igual > aí é o choro bom ; tem gente apagando comentário antigo > corre que eu tô printando
+{T} É GIGANTE ~ SEMPRE FOI > SÓ FALTAVA O RESTO SABER
+Perdi a voz, a chave de casa e a noção ~ alguém achou uma chave na praça? > se tiver chaveiro do clube é a minha ; a noção a gente não devolve kkkkk
+Pai, a gente conseguiu ❤️ ~ ele tá comemorando em algum lugar ❤️ > tá sim, e gritando ; tô chorando com um comentário de desconhecido
+Liguei chorando pra minha mãe ~ e ela? > chorou mais que eu ; mãe entende tudo, até futebol
+Meu avô me levou no primeiro jogo. Essa é dele 🏆 ~ que herança bonita > a melhor que ele deixou ; leva uma camisa pra ele amanhã > já tava nos planos ❤️
+Segunda é feriado, eu decretei ~ assinei embaixo, passa no diário oficial > com efeito retroativo ; meu patrão torce contra, e agora? > atestado de alegria
+Sou campeão e ninguém tira isso de mim ~ nem o tempo > principalmente o tempo ; escreve no currículo > já tá na primeira linha
+A foto da taça vai ser meu papel de parede até o fim dos tempos ~ até a próxima taça, então > se vier, eu troco com prazer ; coloquei no celular, no trabalho e na geladeira
+É TAÇA, É TAÇA, É TAÇA 🏆🏆🏆 ~ PODE GRITAR DE NOVO > É TAÇAAAA
+Tô no meio da rua abraçando gente que nunca vi ~ abracei um guarda, ele deixou > hoje todo mundo deixa ; guarda um abraço que eu tô chegando
+{k}, você tá na história, pode descansar ~ descansar nada, quero outra > deixa o homem dormir uma noite ; nome de rua pra ele > avenida
+Parabéns, mas não desmonta o time agora, pelo amor ~ já tem três clubes ligando, certeza > ninguém atende ; segura os principais e completa o resto > é só isso que eu peço
+Festa hoje e planejamento amanhã, hein ~ amanhã não, depois de amanhã > tá bom, um dia de folga ; os outros já tão contratando
+Lugar de gigante é lá em cima ~ demorou, mas a gente voltou pro lugar > e agora não sai mais ; já quero ver a tabela do ano que vem
+Eu fui em jogo com chuva, frio e 200 pessoas. Hoje eu mereço chorar ~ eu era um dos 200 > então a gente se conhece! ; chora que esse choro é seu ❤️
+Voltaremos? Não. VOLTAMOS ~ VOLTAMOOOS > ECOOU AQUI
+Ano que vem é outra prateleira ~ vai precisar de elenco pra ela > uns cinco reforços e bora ; já tô com medo e ansioso > os dois ao mesmo tempo
+Quem ficou nos anos difíceis, essa é nossa ~ fiquei e não me arrependo de um jogo > nem daqueles? nem daqueles ; vai aparecer torcedor novo agora > tem lugar, mas na fila
+Minha rua inteira tá na calçada comemorando ~ a minha também, até o vizinho que torce pra outro > esse foi pela carne ; que rua boa de morar
+Sofremos juntos, subimos juntos ~ e lá em cima a gente sofre junto de novo > com mais gente vendo kkkkk ; ninguém largou ninguém
+Obrigado, {k}, por devolver a gente pro lugar certo ~ chegou quando ninguém queria vir > e isso eu não esqueço ; agora fica com a gente lá também
+Agora contrata direito pra não voltar ~ subir é difícil, ficar é pior > já vi esse filme ; mantém a base e traz experiência > isso mesmo
+Quantos reforços precisa pra ficar lá? ~ uns seis, e que venham pra jogar > seis titulares, não seis nomes ; três bons valem mais que dez > verdade
+Quem do elenco fica pro ano que vem? ~ quem subiu merece a chance > pelo menos no começo ; metade, sendo realista > dói, mas acho que é isso
+Tá ficando bonito isso aqui ~ não olha muito que estraga > olhando de rabo de olho ; faltam poucos jogos e eu não tenho mais unha
+Quem riu do sorteio, ri agora ~ eu lembro dos áudios > guardei todos ; tão rindo de nervoso agora
+Vai parcelando a passagem, amor ~ em quantas vezes? > até a final ela quita ; e se cair antes? > aí a gente faz turismo
+Um degrau de cada vez, mas eu já tô olhando o último ~ não olha pra cima que dá tontura > tarde demais ; a escada tá ficando curta
+Meu coração não aguenta mais um mata-mata, mas quero ~ remédio na bolsa e bora > já tá na lista ; a gente reclama e pede mais
+Que grupo fechado, dá pra ver na comemoração ~ o banco inteiro entrou em campo > até o massagista correu ; isso ganha jogo que tática não ganha
+Pode marcar, próxima fase tô lá ~ já comprou? > tô com a página aberta esperando ; te encontro na bilheteria > leva a bandeira
+O sonho tá andando ~ e a passos largos > deixa ele andar ; fala baixo pra não assustar > 🤫
+A gente aprendeu a jogar copa ~ apanhou bastante até aprender > escola cara ; sabe sofrer e sabe segurar, faltava isso
+{k} preparou esse time pra isso ~ poupou na hora certa, lembra? > lembro, e reclamei na época kkkkk ; dá pra ver que estudaram o adversário
+Com esse futebol a próxima fase vai ser duro ~ copa cada fase é um time diferente > tomara que o nosso melhore ; duro pra eles também
+Passou, mas vamos ajustar umas coisas aí ~ a defesa, principalmente? > leu meu pensamento ; ajusta classificado, que é mais gostoso
+Próximo jogo é em casa ou fora? ~ dá uma olhada no calendário do site > boa, vou ver agora ; decidir em casa seria um sonho > com a casa cheia então
+Já tem data da próxima fase? ~ ainda não vi nada, deve sair essa semana > ativei a notificação ; c:Assim que a data for confirmada, a gente avisa aqui 👀
+Ano que vem a gente volta mais forte ~ tem que voltar mais cedo também > mais cedo e com mais elenco ; já tô contando os dias
+Cair faz parte, o caminho foi bonito ~ teve noite ali que eu não esqueço > aquela classificação então ; bonito foi, mas queria mais um pouco
+Sem dramatizar, tem calendário pela frente ~ foca na liga agora > é o que sobrou, e dá pra buscar ; hoje eu dramatizo, amanhã eu paro > justo
+Obrigado por fazer a gente sonhar ~ foi bom enquanto durou > e foi muito bom ; ano que vem a gente sonha de novo ❤️
+Todo ano a mesma história ~ muda o adversário, o final é igual > já sei o roteiro ; um ano muda > tô esperando esse
+Era a chance do ano, gente ~ chaveamento aberto assim não aparece sempre > por isso tô assim ; agora é liga e nada mais
+Não aprendemos nada com as outras eliminações ~ o mesmo erro, no mesmo minuto > parece reprise ; aprende devagar esse time
+Vou precisar de uns dias longe do futebol ~ até quarta? > até quarta kkkkk ; eu falo isso todo ano > e volta em dois dias, né
+Faltou time pra jogo grande ~ faltou calma, time tem > em jogo grande calma é tudo ; faltou alguém pra chamar o jogo
+E agora, qual é o objetivo do ano? ~ terminar bem na liga > e dar minuto pros meninos ; vaga em alguma coisa pro ano que vem > tem que ser
+Muda alguma coisa no elenco depois disso? ~ na janela deve mexer > espero que com critério ; mudar por raiva dá errado > verdade
+Já pesquisei tudo sobre ele kkkkk ~ e o relatório? > bom de bola, ruim de foto ; eu já sei até o nome do cachorro > esse é fan
+Chegou com cara de quem quer jogar ~ melhor cara que tem > faltava isso aqui ; cara todo mundo tem, quero ver a perna > justo, no domingo a gente vê
+A {F} te recebe de braços abertos, {pn} ~ e com cobrança incluída no pacote > ele já deve ter sido avisado ; vai gostar daqui
+{pn}, aqui a cobrança é grande e o amor também ~ nessa ordem? > depende do placar ; melhor resumo do clube que já li
+Gostei da foto, agora quero ver em campo ~ pose ele tem > pose não marca gol ; a estreia deve ser logo
+Diretoria trabalhando no silêncio 👏 ~ assim que é bom, sem novela > ninguém vazou nada ; que o silêncio renda mais uns dois
+Vi uns lances dele e já tô iludido ~ lance de vídeo todo mundo é craque > deixa eu me iludir em paz ; eu vi também, tem um drible bonito
+Honra essa camisa, {pn}! {H} ~ muita gente boa já vestiu ela > e a torcida lembra de todos ; ele parece saber onde tá chegando
+Pode pousar que a casa é sua, {pn} ~ alguém vai no aeroporto? > se tiver dois malucos eu sou o terceiro ; já ensina ele a comer direito a nossa comida
+Finalmente um anúncio que me fez sorrir ~ os últimos eram só patrocínio kkkkk > eu já nem abria ; pode mandar mais um desses
+{pn}, primeiro gol é comemorado aqui na arquibancada, anota ~ vem abraçar a gente e leva amarelo feliz > esse amarelo eu perdoo ; setor de trás do gol te espera
+Quero ele titular no próximo jogo já ~ deixa o homem desfazer a mala > desfaz no intervalo ; no lugar de quem? > aí você me complica
+Quem veio {dc} e deu certo aqui levanta a mão 🙋 ~ tô pensando e não lembro de ninguém > então ele é o primeiro ; sempre tem a primeira vez
+Torcedor {dc} deve tá chorando agora ~ fui lá ver, tão mesmo > sinal de que é bom ; ou aliviado, vai saber > não fala isso kkkkk
+Obrigado {pc} por criar o {pn} pra gente 😂 ~ manda um cartão de agradecimento > com foto dele na nossa camisa ; criado lá, craque aqui
+Todo reforço é craque no dia do anúncio ~ e perna de pau na primeira derrota > a gente é justo assim ; hoje deixa ele ser > hoje pode
+Vou esperar três jogos pra opinar ~ dois não basta? > três, é regra da casa ; gostei, sem precipitar
+Chega mais um e ninguém sai, essa folha aguenta? ~ tomara que tenham feito a conta > é só isso que me preocupa ; deve sair alguém logo > aí vão reclamar também
+Torcendo pra eu estar errado ~ errado sobre o quê? > sobre ele não ser o que a gente precisa ; já errei tanto que tô confiante
+Quero saber quem indicou ~ se der certo aparecem dez > se der errado, ninguém ; o importante é ele jogar
+Reforço bom a gente vê em maio, não na foto ~ na foto todo mundo sorri > em maio é que são elas ; guardei esse comentário > pode cobrar
+O vídeo de melhores momentos engana, cuidado ~ até eu fico bom em vídeo de um minuto > com música então ; vi jogo inteiro dele, é bom > opa, aí me animou
+Já tem data de estreia? ~ depende da papelada sair > sempre a papelada ; tomara que seja em casa
+Espero que já tenham o substituto na manga ~ manga curta nesse calor > então complicou kkkkk ; dizem que tão conversando com um > dizem todo ano
+Sai um e a gente fica olhando pro teto ~ o meu teto já tem até marca > de tanto olhar ; calma, a janela não fechou
+Decisão estranha, mas quem sou eu ~ você é torcedor, pode achar estranho > obrigado pela permissão ; deve ter coisa que a gente não sabe > sempre tem
+Esse elenco tá ficando curto ~ duas lesões e complica > e lesão sempre vem ; tem menino da base pra subir > então sobe logo
+Vendem primeiro e pensam depois ~ às vezes a proposta não dá pra recusar > então avisa a gente ; pensam no caixa, não no time > é essa a impressão
+Notícia boa pra começar o dia ~ li antes do café > melhor que o café ; que o dia siga assim
+Segurou o que é nosso, parabéns ~ tinha clube grande de olho > tinha sim, por isso o alívio ; diretoria acertou, tem que falar também
+Assina logo até a aposentadoria, {pn} ~ e depois vira auxiliar > e depois técnico ; deixa a caneta na mão dele
+Isso sim é reforço ~ e já conhece todo mundo no vestiário > não precisa nem de crachá ; melhor que apostar em nome novo
+Fiquei com medo de perder ele, respirei agora ~ eu já tava preparando a despedida > guarda o texto kkkkk ; dormi mal essa semana por isso
+{pn} se identificou com a gente, dá pra ver ~ comemora olhando pra torcida, eu reparo > são esses detalhes ; esse aí sente a derrota de verdade
+Renovar com quem quer ficar é outra coisa ~ sem novela e sem empresário na TV > que paz ; quem quer ficar corre mais
+Continuidade ganha título, podem anotar ~ anotado, volto em dezembro > pode voltar ; time que muda todo ano nunca se conhece
+{pn} é patrimônio 💎 ~ tomba logo ele > pelo instituto do futebol ; não vende, não troca, não empresta
+Melhor assinatura do mês ~ pensei que era streaming kkkkk > essa dá mais alegria ; e sem taxa de adesão
+Agora tem que jogar o que assinou ~ se jogar o que jogou, já tá pago > quero um pouquinho mais ; contrato novo sempre dá um gás
+Tomara que não acomode ~ ele não tem cara disso > tomara, já vi acontecer ; o banco também tá forte, vai ter que correr
+Cuidado com o tempo de contrato, já vimos esse filme ~ e o final era ruim > e caro ; pra ele eu dava mais um ano
+Tem outros que precisam renovar antes, hein ~ quem você colocava primeiro? > quem tá pra sair de graça ; uma coisa não impede a outra
+Vai ter desfile em carro aberto? ~ se tiver, eu falto no trabalho > eu já avisei que não vou ; passa na minha rua, por favor
+Quando a taça chega na sede pra gente ver? ~ quando chegar eu quero foto com ela > entra na fila, sou o primeiro ; c:Em breve a gente conta como vai ser a visita 🏆
+Quem levantou a taça primeiro? ~ o capitão, eu vi ao vivo > queria ter visto de perto ; quem levantou não sei, mas eu levantei a minha em casa kkkkk
+Número de quem trabalha calado ~ nunca vi ele reclamar de nada > e sempre entrega ; barulho deixa pra gente
+{pn} já tem lugar garantido na minha memória ~ na minha e na do meu filho > duas gerações ; ídolo é quem fica depois que sai
+Isso aí não se compra, se constrói ~ jogo por jogo > e treino por treino ; dinheiro nenhum traz essa história pronta
+{pn} merece uma placa ~ no corredor do vestiário > pra quem chega saber ; placa e um busto pequeno > começa pela placa kkkkk
+Que trajetória, {pn} {H} ~ lembro da estreia dele > parecia nervoso, olha agora ; e ainda não acabou
+Vi o primeiro e quero ver o último ~ que demore muito o último > uns dez anos ; você tava no estádio? > tava, atrás do gol
+Regularidade é isso aí ~ joga bem até em dia ruim do time > aí é que aparece ; é a palavra que mais combina com ele
+Bota o {pn} no muro do CT ~ pintura grande, com a comemoração > e assinatura embaixo ; já tem parede separada
+Daqui a 20 anos vou contar que vi o {pn} jogar ~ e ninguém vai acreditar nos lances > por isso eu gravo tudo ; vou contar aumentando um pouquinho > um pouquinho pode
+Cada um desses eu comemorei ~ uns com grito, outros com lágrima > e um derrubando o copo ; tem algum preferido? > o próximo
+Bonito o número, agora falta a taça ~ com ele em campo a taça vem > tomara, ele merece ; número é dele, taça é de todo mundo
+Podia ser o dobro se jogasse mais vezes ~ faz a conta por jogo, é absurdo > por isso eu falo ; teve lesão também, né > é, isso atrapalhou
+Quem lembra do primeiro? ~ lembro, eu tava com meu pai > que lembrança boa ; vou ter que pesquisar essa > se achar, posta aqui
+Que notícia ruim... volta mais forte ~ logo agora que tava voando > é sempre na melhor hora ; ele é forte, vai voltar bem > vai sim
+Oração por aqui 🙏 ~ aqui em casa também 🙏 > somos muitos ; amém
+Sem pressa, a saúde vem primeiro ~ já apressaram outro e deu errado > que tenham aprendido ; o time espera, a carreira é longa
+Futebol é cruel às vezes. Força ~ um lance bobo e muda tudo > é o que mais dói ; força pra família também
+O departamento médico vai cuidar bem de você ~ esse pessoal trabalha muito e ninguém vê > gigantes ; que o prazo seja curto 🙏
+A arquibancada vai te esperar o tempo que for ~ com a faixa pronta > a gente começa a pintar hoje ; e grita o nome dele no próximo jogo > boa ideia
+Já passei por lesão assim, o mental conta muito. Força ~ quanto tempo você ficou parado? > meses, mas voltei jogando ; obrigado por falar isso, ajuda quem lê
+Volta quando estiver 100%, nem antes nem depois ~ 99 não serve > não serve ; nada de infiltração, pelo amor
+Quem fica segura as pontas até ele voltar ~ alguém vai ganhar a chance da vida > que aproveite por ele também ; o grupo é grande, dá conta
+Força, {pn}! Vamos jogar por você ~ próximo gol é dele > com camisa levantada e tudo ; o time deve entrar com a camisa dele
+{pn}, isso passa e você volta melhor ~ já vi muita volta bonita > a dele vai ser mais uma ; passa, e a gente tá junto
+Vou guardar meu grito de gol pra sua volta, {pn} ~ vai ser o gol mais comemorado do ano > vai quebrar o recorde ; grito guardado sai mais forte
+Outro no departamento médico? Alguém explica ~ lá já dá pra montar um time > e bom ; pode ser azar, mas tá demais
+Esse gramado de treino precisa ser visto ~ se for isso, resolve logo > antes que machuque mais um ; ou o calendário, né > pode ser os dois
+É muita lesão pra ser só azar ~ calendário apertado dá nisso > isso é verdade ; alguém precisa olhar essa preparação
+E o banco, dá conta? ~ vai ter que dar > sem escolha, né ; tem um menino ali que merece a chance
+Muitos anos de vida e de contrato 😂 ~ o contrato é a parte que me interessa > sejamos sinceros kkkkk ; dez anos de cada
+Hoje pode comer bolo, o preparador deixa 🤫 ~ uma fatia só, ele tá de olho > uma fatia grande então ; amanhã corre dobrado
+Meu filho mandou parabéns, ele tem a sua camisa ❤️ ~ o meu também tem, dorme com ela > esses dois iam se dar bem ; esse tipo de recado deve emocionar ele
+Bom trabalho, {k}! Paciência a gente tenta ter 😂 ~ até a segunda rodada > terceira, no máximo ; tentar já é muito pra gente
+{k}, aqui a gente apoia e cobra na mesma medida ~ cobra um pouco mais, vai > um pouquinho kkkkk ; ele vai entender no primeiro clássico
+Que seja o começo de algo grande ~ amém, a gente tá precisando > muito ; começa ganhando o primeiro jogo
+Gostei da postura na apresentação ~ falou pouco e olhou no olho > é disso que eu gosto ; sem promessa, só trabalho
+Dá identidade pra esse time, {k} ~ quero bater o olho e saber que é a gente > exatamente ; só isso já muda tudo
+Bem-vindo à loucura, professor ~ ele não sabe onde se meteu kkkkk > em seis meses tá como a gente ; loucura boa, vai ver
+Técnico novo, problemas velhos. Boa sorte ~ alguém tem que começar a resolver > que seja ele ; o elenco também tem que ajudar > muito
+Quero ver no primeiro jogo ruim se vão segurar ~ projeto precisa de tempo > aqui tempo é uma semana ; que segurem dessa vez
+Mais dinheiro, mais reforço. Eu acho 👀 ~ essa conta eu gosto de fazer > faz com carinho, diretoria ; ou paga conta atrasada, né > também precisa
+Ficou bonito na camisa, gostei ~ combinou com as cores > melhor que o outro ; já quero a minha
+Já vou dar preferência na hora da compra ~ é assim que a gente ajuda o clube > cada um com o que pode ; eu já era cliente, agora com orgulho
+Agora usem esse dinheiro direito ~ um centroavante já é usar direito > assino embaixo ; e o CT, que precisa de reforma > também
+Só não encham a camisa de marca, tá quase um macacão de corrida 😂 ~ falta só o capacete > e o pit stop ; se pagar bem, eu aceito até na meia > na meia pode
+A camisa vai ficar mais cara? Pergunta sincera ~ tomara que não, já tá pesada > já parcelo em dez ; a versão torcedor podia ter preço bom > devia
+Arrepiei lendo isso ~ e olha que eu já sabia o final > história boa a gente relê ; eu também, até o braço
+Meu pai conta essa história toda vez no almoço ~ o meu também, e aumenta um pouco > cada ano tem um gol a mais ; ouve tudo, um dia faz falta ❤️
+Eu tava lá e lembro do cheiro da grama ~ conta mais, como era a torcida? > de arrepiar, não cabia mais ninguém ; que memória bonita
+Clube com história é outra coisa ~ não se compra em loja > nem com patrocínio ; e tem muita que a gente nem conhece ainda
+Que saudade desse tempo ~ o futebol era outro > e o ingresso cabia no bolso ; saudade até do que eu não vivi
+Mostrei pro meu filho e ele não acreditou ~ mostra o vídeo então > mostrei, ele reclamou da imagem kkkkk ; um dia ele conta pro filho dele
+Bonito o passado, agora bora caprichar no presente ~ um puxa o outro > então puxa logo ; o presente de hoje é o passado de amanhã > filosofou
+Boa sorte na caminhada, {pn} ~ e juízo por lá > juízo ele sempre teve ; vou acompanhar de longe
+Foi bom enquanto durou ~ teve momento bom mesmo > fico com esses ; passou rápido, hein
+Obrigado pela dedicação, {pn}. Portas abertas ~ se quiser voltar um dia, a gente recebe > com faixa e tudo ; tomara que ele leia
+Profissional do começo ao fim ~ nunca deu uma entrevista torta > e nunca faltou em treino ; faz falta gente assim
+Que encontre espaço e seja feliz ~ aqui tava difícil jogar > lá deve ter mais chance ; merece uma sequência boa
+Leva nosso carinho na mala, {pn} {H} ~ e uma camisa pra não esquecer > essa ele guarda ; carinho não paga excesso de peso
+A vida segue pros dois lados ~ segue, mas a gente sente > sente um pouco, normal ; que seja bom pros dois
+Vai com Deus, {pn} ~ amém 🙏 > que dê tudo certo ; e volta pra visitar
+Nunca reclamou, sempre trabalhou. Respeito ~ no banco ou em campo, a mesma cara > isso é raro ; exemplo pros mais novos
+Menos quando for contra a gente, boa sorte 😅 ~ contra a gente pode ficar no banco > quietinho, tomando água ; é lei: ex sempre faz gol > nem fala
+Patrocinador, lança cupom pra torcida aí 😂 ~ código CAMPEAO10 > 10? eu quero 50 kkkkk ; cupom de {f}% por gol marcado
+`;
+/* Falas que só existem nos posts novos: [condição, linhas no mesmo formato] */
+const IGFX={
+V:{a:[[0,`Cancelei compromisso pra ver esse jogo e faria de novo ~ qual compromisso? > aniversário da minha tia, ela vai entender ; fez certo, tia faz todo ano
+Meu bom humor voltou, avisem lá em casa ~ aqui também, até lavei a louça > milagre dos três pontos ; dura até quando? > até o próximo apito
+A pizza de hoje é por minha conta ~ manda o endereço > kkkkk calma, são oito pedaços ; com borda? > ganhou, então com borda
+Acabei de assistir de novo e ganhamos de novo ~ o placar mudou? > continuo achando pouco ; que bom que o resultado se manteve kkkkk
+Hoje eu não reclamo nem da fila do banco ~ eu cedi meu lugar pra três pessoas > a vitória faz isso com a gente ; amanhã a gente reclama em dobro
+O grito tava preso fazia tempo ~ aqui saiu tão alto que o cachorro sumiu > já voltou? voltou, de cara feia ; eu assustei a minha filha kkkkk
+Quem inventou o futebol tava pensando em noites assim ~ e quem inventou o VAR tava pensando em maldade > kkkkkk muito ; merecia um beijo na testa
+Mandei áudio de três minutos só gritando ~ recebi um desses, foi você? > se tinha buzina no fundo, fui eu ; três minutos? tem fôlego
+Posso me acostumar com isso? ~ pode, mas com cuidado > sem garantia, eu sei ; já me acostumei, é um perigo
+Até minha sogra perguntou do jogo hoje ~ e torce pra quem? > pra gente, desde hoje às 22h ; quando a sogra pergunta é porque o time tá bem
+Li todos os comentários e tô rindo sozinho no ônibus ~ eu também, o moço do lado perguntou se eu tô bem > diz que sim, muito ; cuidado pra não passar do ponto > já passei kkkkk
+Salvei o post pra ler em dia ruim ~ ideia boa, salvei também > remédio sem receita ; tenho uma pasta só disso`],[x=>x.fo,`Voltar com os três pontos muda até o caminho pra casa ~ a estrada fica mais curta > e o lanche da parada mais gostoso ; motorista cantou junto? > foi quem puxou
+Setor visitante cantou mais que o estádio inteiro ~ pela TV só se ouvia vocês > missão cumprida ; tava lá, foi bonito demais`],[x=>x.ca,`Quem chegou cedo viu até o aquecimento, valeu cada minuto ~ eu cheguei três horas antes > viciado kkkkk ; o time já entrou ligado no aquecimento, reparei
+O vendedor de pipoca comemorou o gol comigo ~ e deu desconto? > deu nada, mas abraçou ; esse conhece mais de futebol que muito comentarista`],[x=>x.A,`Meu filho pediu pra cortar o cabelo igual ao do {A} ~ e você deixou? > depois desse jogo eu corto o meu também ; barbeiro vai trabalhar muito essa semana
+Já comprei a camisa do {A}, tava na hora ~ número certo pra jogar no bicho > joguei hoje mesmo ; eu tenho duas, uma pra lavar`],[x=>x.gk,`Aquela defesa do {gk} valeu um gol ~ valeu dois, eu já tava lamentando > eu tava com a mão na cabeça ; revi umas cinco vezes e não sei como ele chegou > nem ele sabe`],[x=>x.up,`Grande é quem ganha o jogo, o resto é orçamento ~ vou estampar isso na camisa > pode, só me manda uma ; falou bonito, hein`],[x=>x.lg&&!x.big,`Esse é o jogo que time que quer coisa grande não pode perder ~ e a gente não perdeu > crescemos ; ano passado a gente perdia desses > perdia todos`],[x=>x.ko,`Copa se joga com o coração e a gente tem de sobra ~ e com o fígado, no meu caso > os meus tão trocados ; coração tem, falta saúde`]],
+b:[[0,`Não vou elogiar pra não estragar ~ isso já é um elogio kkkkk > não espalha ; obrigado pela responsabilidade
+Ganhou, e ainda assim eu gritei com a TV umas dez vezes ~ a TV não fez nada > ela mostrou, já é culpada ; dez é pouco, foi um jogo calmo
+Falta alguém pra segurar a bola quando tá ganhando ~ todo mundo quer fazer o quarto gol > e esquece de guardar o primeiro ; um meia experiente resolvia > só um
+Os reservas entraram e o nível caiu ~ entraram frios, dá um desconto > dou, mas fico de olho ; é por isso que precisa de elenco`]],
+n:[[0,`Onde vocês assistiram hoje? ~ no bar da esquina, todo mundo de pé > esse bar é pé quente, hein ; na casa do meu pai, tradição > tradição não se muda
+Qual foi o gol mais comemorado aí na casa de vocês? ~ o último, porque aí deu pra respirar > o meu também ; todos, eu não faço distinção kkkkk
+Que horas vocês vão conseguir dormir hoje? ~ dormir é pra quem perdeu > verdade ; lá pelas três, ainda tem mesa redonda`]],
+z:[[0,`{N} mandou avisar que o Wi-Fi caiu na hora do jogo ~ e a bola também caiu, na rede deles > duas quedas em uma noite ; já reiniciaram o roteador?
+Boa noite, menos pro torcedor {dO} ~ pra ele, bom descanso > e boa sorte na segunda-feira ; seja educado: boa noite com pontos a menos
+Guardei um pedaço de bolo pro torcedor {dO}, ele tá precisando ~ que coração enorme > eu sou assim ; de que sabor? > derrota com cobertura
+Alguém tem o telefone do técnico {dO}? Quero agradecer ~ tá na caixa postal desde o apito > deixo recado então ; ele vai mudar de número amanhã
+{N} jogou de olhos fechados. No mau sentido ~ eu ri alto dessa > obrigado, tô inspirado ; tava com sono, coitado
+Meu cunhado torce {pO}. Hoje o almoço de família promete ~ faz arroz e serve com um sorriso > e com a camisa ; tira a faca da mesa kkkkk > boa ideia`],[x=>x.gf>=3,`{f} gols. Se precisar de troco, o {N} passa aqui amanhã ~ em moedas > contadas uma por uma ; deixa na portaria`],[x=>x.ca,`Van escolar {dO} saindo em cinco minutos ~ confere o cinto da garotada > e o lanchinho ; tia, falta um chorando no banheiro kkkkk`],[x=>x.fo,`A gente foi visitar {O} e fez a festa na sala deles ~ e ainda comeu o que tinha na geladeira > sobrou só a água ; visita que dá trabalho, adoro`]]},
+E:{a:[[0,`Ponto na conta e cabeça fria ~ fria eu não garanto > morna então ; de ponto em ponto se chega lá
+Já sofri com empate pior ~ teve aquele que eu quebrei o controle > esse ninguém esquece ; tá criando casca > casca eu tenho, falta paciência
+Não vou dormir feliz, mas vou dormir ~ eu nem isso > toma um chá e esquece ; amanhã a raiva passa e fica o ponto`],[x=>x.gk,`Aquela bola que o {gk} tirou no fim vale um ponto inteiro ~ eu já tava vendo a rede balançar > eu fechei o olho ; põe o nome dele na tabela`]],
+b:[[0,`Quem não mata, empata ~ e hoje empatou > ditado velho e certo ; faltou frieza na frente do goleiro
+Eu envelheço dois anos e ganho um ponto ~ péssimo negócio > e assino de novo toda semana ; conta triste essa
+O time jogou com o freio de mão puxado ~ alguém solta isso aí > tá enferrujado ; só soltou nos últimos dez minutos > e quase deu`]],
+n:[[0,`Copo meio cheio ou meio vazio? ~ meio cheio, tamo pontuando > otimista, gostei ; meio vazio e quente > essa doeu`]],
+z:[[0,`{N} vai postar esse empate como título ~ com arte e trilha sonora > e data comemorativa ; deixa, cada um com sua taça
+O goleiro {dO} caiu tanto que devia pagar aluguel do gramado ~ com caução adiantado > e fiador ; já conhece cada grama pelo nome`]]},
+D:{a:[[0,`Amanhã eu acordo e continuo torcendo ~ eu também, com olheira > olheira faz parte do uniforme ; não tem como devolver, eu já tentei kkkkk
+Tô bravo com o time, não com a camisa ~ a camisa eu visto amanhã > é isso, com orgulho ; diferença importante essa
+Cai, levanta, limpa o joelho e vai ~ o joelho já tá ralado > mais uma casquinha ; no próximo a gente pega leve com a queda`],[x=>x.fo,`Quem viajou, chega bem em casa. O resto a gente resolve depois ~ obrigado, a estrada tá longa hoje > vai devagar, amigo ; isso é o que importa mesmo ❤️`],[x=>x.big&&x.up,`Contra {O} eu já sabia que ia ser duro, bola pra frente ~ o nosso campeonato é outro > são os próximos que valem ; duro foi, mas não deu vexame > longe disso`]],
+b:[[0,`Paguei pra assistir e assisti pra sofrer ~ combo completo > sem direito a troca ; pelo menos veio com pipoca?
+Passei o segundo tempo escolhendo o que reclamar primeiro ~ e escolheu? > tô entre a zaga e o meio ; faz uma lista e manda pro clube
+Alguém avisa que o jogo tem dois tempos ~ eles jogaram meio > meio de um ; achei que tinham avisado no intervalo
+Prometi não passar raiva hoje. Durou 12 minutos ~ durou bastante > meu recorde do ano ; aqui durou até a escalação
+Se fosse prova, era recuperação ~ e com os pais na escola > e bilhete na agenda ; tirou 3 e ainda colou errado kkkkk
+Cada passe errado eu perdia um fio de cabelo ~ tô careca então > somos dois ; esse time vai falir a gente no barbeiro
+O treinador deles nem precisou levantar do banco ~ assistiu de perna cruzada > tomando café ; a gente facilitou demais`],[x=>x.ca,`Perder em casa e ainda ouvir a festa deles, ninguém merece ~ saí de fone no ouvido > devia ter levado um ; o caminho até o carro foi o mais longo da vida`],[x=>x.df===-1,`Um golzinho. Era só um golzinho ~ teve chance pra três > nem me lembra ; a trave também tem culpa > coloca na lista`],[x=>x.df<=-3,`Minha tia ligou pra saber se eu tava bem ~ e tava? > falei que sim com voz de choro ; tia sempre sabe
+Esse placar não pode aparecer na minha frente nem em sonho ~ já tá em todo lugar > por isso desliguei tudo ; {g} é número proibido lá em casa`]],
+n:[[0,`Quem merece vaga no próximo jogo? ~ quem suar a camisa, pode ser da base > concordo ; hoje ninguém ganhou vaga, só perdeu > triste e verdade
+Vocês desligam a TV ou ficam até o fim? ~ até o fim, eu gosto de sofrer completo > idem ; desligo e ligo de novo umas cinco vezes > clássico kkkkk`]],
+z:[]}};
+/* Torcedor do outro time, em todo jogo */
+const IGAX={
+V:[[0,'Tava passando e resolvi reclamar em outro perfil, o nosso tá fechado',['Fica à vontade, aqui aceitamos reclamação de visitante 😂','Fecharam os comentários? Que feio'],'fecharam antes do segundo tempo acabar'],
+[0,'Cadastrei o jogo de hoje como spam',['Mas chegou na caixa de entrada 😂','Tarde demais, já foi lido'],'vou limpar a lixeira também'],
+[0,'Ganharam de um time que não ganha de ninguém, calma',['A gente falou isso no grupo, mas veio de você, doeu mais','Força aí, amigo'],'força eu tenho, falta time'],
+[0,'Vou torcer pra vôlei',['Lá também se perde, já aviso','Vai com Deus, volta na quarta'],'quarta eu volto, eu sei'],
+[0,'Alguém troca de técnico comigo? Dou o meu e um lanche',['O nosso não sai nem com rodízio','Qual o lanche?'],'x-tudo, tô desesperado'],
+[0,'Quem falou que futebol é alegria nunca torceu pro meu time',['Hoje eu te entendo, já passei muito por isso','Vem pra cá, tem vaga'],'trocar não troco, mas obrigado'],
+[0,'Dessa vez passa, no próximo a conversa é outra',['Toda vez você fala isso kkkkk','Marcado, traz o time completo'],'vou trazer até o gandula'],
+[0,'Parabéns pela vitória. Me dói na alma escrever isso',['Respeito, amigo 🤝','A gente sabe o quanto custou digitar isso'],'demorei vinte minutos'],
+[x=>x.ca,'Peguei estrada pra ver isso. Alguém tem um lanche?',['Boa viagem de volta, sem zoeira','Tem pastel na saída, por nossa conta'],'aceito o pastel e a consideração'],
+[x=>x.ca,'O pão com carne de vocês é melhor que o nosso ataque',['O pão é do Zé, atacante de respeito 😂','Pelo menos valeu a viagem'],'comi três, foi meu melhor momento'],
+[x=>x.fo,'Vieram na minha casa, ganharam e ainda cantaram bonito. Que raiva',['A acústica é boa aí 😂','Obrigado pelo elogio disfarçado'],'não foi elogio. foi, mas não foi'],
+[x=>x.fo,'Meu ingresso custou caro pra ver a festa dos outros',['Dividiu a festa com a gente, valeu','Parcela em três: um ponto por mês'],'kkkkk tá, essa foi boa'],
+[x=>x.df===1,'Perder de 1 pra vocês. Prefiro ter perdido o voo',['Um basta, a gente é econômico','O voo de volta tá confirmado 😂'],'vou a pé, pra pensar na vida'],
+[x=>x.df>=3,'{f}? Eu fui buscar água e voltei com outro placar',['Não devia ter saído do sofá','Foi buscar água onde, no rio?'],'a sede passou, a tristeza não'],
+[x=>x.df>=3,'Adm de vocês podia parar de postar gol, já entendi',['São {f}, demora mesmo 😂','É que tem gol pra semana toda'],'tá, posta com som baixo pelo menos'],
+[x=>x.gf>0&&x.ga>0,'Pelo menos fizemos um gol em vocês, deixa eu comemorar isso',['Pode comemorar, foi bonito até','Gol de honra a gente respeita'],'emoldurei já'],
+[x=>x.ga===0,'Nosso ataque passou por aí? Tamo procurando',['Deixaram o contato com o {gk}','Vimos passar longe'],'se achar, pode ficar'],
+[x=>x.gk,'O {gk} precisava pegar tudo aquilo? Foi pessoal',['Ele faz isso com todo mundo, não leva pro coração','Foi um pouco pessoal sim 😂'],'vou sonhar com aquela luva'],
+[x=>x.A,'Esse {A} some da minha frente, por favor',['Impossível, ele tá em todo lugar','Teu zagueiro também pediu isso o jogo inteiro'],'nem me fala do zagueiro'],
+[x=>x.k,'Que raiva desse {k}, sempre arma o time certinho contra a gente',['Ele estudou vocês, foi rápido 😂','É nosso, tira o olho'],'olho nele sim, no bom sentido'],
+[x=>x.w.wv>=1,'De novo vocês? Eu mudo de calçada quando vejo essa camisa',['Dá até logo pelo menos kkkkk','A gente acena do outro lado'],'aceno de longe, com respeito'],
+[x=>x.big&&x.up,'O maior perdeu pro menor, pode rir, eu deixo',['Rindo com respeito 🤝','Menor onde? olha o placar 😂'],'justo, hoje foram maiores'],
+[x=>x.sm,'A gente sonhou por uns minutos, valeu',['Deram trabalho, de verdade','Time bem treinado o de vocês, parabéns'],'obrigado, isso aí vale pra gente'],
+[x=>x.tie==='w','Já desfiz a mala da final. Boa sorte aí',['Obrigado, prometo levar a sério','Guarda a mala, ano que vem tem mais'],'guardei com raiva, mas guardei']],
+E:[[0,'Vocês reclamando do empate e a gente também. Somos amigos agora?',['Só até o próximo jogo','Amigos não, colegas de sofrimento'],'aceito colega'],
+[0,'Quase, hein. Nos dois sentidos',['Quase não paga conta','O quase de vocês foi mais longe, vai'],'foi nada, bateu na trave'],
+[0,'Saí daqui sem saber se fico feliz ou bravo',['Bem-vindo ao time dos confusos','Fica bravo que é mais seguro'],'decidi: vou ficar com fome'],
+[0,'Um ponto é um ponto, já dizia ninguém',['Melhor que zero, vai','Meu tio dizia, e o time dele caiu'],'esse tio é sábio'],
+[0,'O juiz devia ter dado mais dois minutos, a gente ia ganhar',['Mais dois e a gente que ganhava','Em dois minutos vocês pediam substituição 😂'],'nunca saberemos'],
+[x=>x.ca,'Obrigado pelo pontinho e pelo estacionamento barato',['Barato? Te cobraram errado, volta aqui','O ponto foi empréstimo'],'devolvo no próximo, prometo'],
+[x=>x.ca,'Vim buscar três, levo um e uma camisa suada',['Boa viagem, da próxima não leva nada','Leva a camisa, deixa o ponto'],'a camisa vai pro quadro'],
+[x=>x.fo,'Vieram na nossa casa e saíram com um ponto, folgados',['Convite de vocês kkkkk','Só pegamos o que tava na mesa'],'da próxima eu tranco a mesa'],
+[x=>x.gf===0,'0 a 0 e eu desmarquei um encontro pra isso',['O encontro ia ter mais emoção','Liga pra pessoa e pede desculpa 😂'],'liguei, ela também viu o jogo'],
+[x=>x.gf>0,'Vocês empataram e meu vizinho gritou. Vou me mudar',['Manda um abraço pra esse vizinho','Vem morar aqui, ele tem lugar pra você'],'se o aluguel for bom eu penso'],
+[x=>x.gk,'Esse goleiro de vocês não tem casa não? Pegou tudo',['A casa dele é ali embaixo da trave','{gk} é nosso, sai pra lá'],'deixa ele de folga no próximo'],
+[x=>x.A,'Tava tudo certo até o {A} aparecer',['Ele tem esse costume','Marca ele da próxima, fica a dica'],'marcaram, ele que não respeitou'],
+[x=>x.big&&x.up,'Time chato esse de vocês. Isso foi um elogio',['Recebido com carinho 😂','Obrigado, a gente treina pra ser chato'],'treinem menos'],
+[x=>x.sm,'Vou ligar pro meu pai e contar que a gente parou vocês',['Manda um abraço pro seu pai','Pararam bem, tem que reconhecer'],'ele tá chorando de alegria'],
+[x=>x.ko&&!x.tie,'Tudo aberto pra volta. Já tô nervoso desde agora',['Então vamos sofrer juntos','Aqui também ninguém dorme'],'que vença o menos nervoso']],
+D:[[0,'Só vim dar um abraço. E rir um pouquinho',['O abraço eu aceito','Ri baixo que tem gente dormindo'],'tô rindo pra dentro, juro'],
+[0,'Comentário educado: bom jogo. Comentário sincero: 😂😂😂',['Fico com o educado','Agradeço a sinceridade, infelizmente'],'os dois são de coração'],
+[0,'Obrigado pela noite tranquila, dormi no segundo tempo',['Eu queria ter dormido também','Tranquila pra você, né'],'recomendo, colchão novo'],
+[0,'Tô imprimindo o placar pra levar pro trabalho',['Impressora falha, tomara','Colorido ou preto e branco?'],'colorido e plastificado'],
+[0,'Pode chorar no ombro do rival, é macio',['Rival nem é, mas aceito o ombro','Vai molhar tua camisa'],'a camisa seca, os três pontos ficam',x=>x.lg],
+[x=>x.ca,'Fiz turismo, comi bem e ainda ganhei. Cidade nota 10',['Pelo menos falou bem da comida','Volta pra gastar, não pra ganhar'],'volto pelos dois'],
+[x=>x.fo,'Deixaram o carregador de celular aqui, e os pontos também',['Manda por correio junto com o ataque','O carregador eu quero de volta'],'só o carregador, o resto é nosso'],
+[x=>x.gk&&x.df===-1,'Se não fosse o {gk} era de muito mais, agradeçam ele',['A gente agradece todo dia','Nisso eu concordo com você'],'sério, jogou demais'],
+[x=>x.big&&x.up,'Entramos no modo econômico e deu',['Econômico nada, tavam suando','Vi gente de vocês com cãibra 😂'],'cãibra de tanto rir'],
+[x=>x.sm,'Pode contar pra todo mundo: a gente ganhou de vocês',['Merecido, vai, aproveita a noite','Prefiro manter em segredo'],'já contei até pro padre'],
+[x=>x.w.wv>=1,'Da última vez vocês riram. Boa noite 😘',['Eu lembro, e tô pagando','Bateu e voltou, justo'],'agora tá empatado, sem mágoa']]};
+const IGESX={V:[['Bueno, nos tocó perder. Qué hinchada la de ustedes 👏',['Obrigado, hermano! Volta sempre','Respeito demais 🤝'],'nos vemos en la revancha'],['Mi viejo apagó la tele a los 60 minutos',['Seu pai é esperto','Manda um abraço pra ele kkkkk'],'dice que gracias, pero que no'],['Ese {A} no puede ser legal',['É legal e é nosso 😂','Pode conferir o documento'],'quiero ver el pasaporte jajaja']],
+E:[['Empate y nadie contento, clásico del continente',['Aqui também ninguém gostou','Até nisso a gente combina'],'hermanos en el sufrimiento'],['Salvaron un punto, muchachos',['Salvamos nada, fomos melhores','Vocês que salvaram, amigo'],'jajaja dejémoslo ahí']],
+D:[['Lindo viaje, linda ciudad, lindos tres puntos',['A cidade é linda mesmo, o resto dói','Volta pra passear, só pra passear'],'vuelvo por la comida',x=>x.lg&&x.ca],['¿Ya se puede decir que los tenemos de hijos?',['Calma aí, hermano, foi um jogo','Hijos nada, respeita'],'bueno, sobrinos entonces 😂'],['Partidazo. Igual ganamos nosotros 😅',['Bom jogo, a gente se vê na volta','Partidazo pra você, né'],'para mí fue hermoso']]};
+const IGENX={V:[['My sleep schedule and my team both ruined',['Sorry, mas nem tanto','Vai dormir, amigo 😂'],'goodnight cruel world'],['Never heard of you before today. Won\'t forget now',['Prazer, somos {O0} 🤝','Anota o nome aí'],'noted. painfully']],E:[['A point away from home, I\'ll take it I guess',['A gente queria três, mas ok','Você entende português?'],'no but I felt that']],D:[['Woke up at 4am for this. Worth it 😎',['Aqui ninguém dormiu também','4 da manhã é dedicação, respeito'],'coffee and three goals please']]};
+/* Dia de jogo: o torcedor deles chega antes da bola rolar */
+const IGPX=[['Boa sorte. Mentira, não desejo não 😂',['Sinceridade é tudo','Igualmente, com carinho'],'que vença o melhor, ou seja, a gente'],['Já tô de camisa desde ontem, podem vir',['Vamos, e bem descansados','Dorme de camisa também? Eu durmo'],'dormi, e sonhei que ganhava'],['Passando pra marcar presença antes do jogo. Depois eu volto pra rir',['Ou pra chorar, a gente guarda o seu lugar','Vou printar isso aqui'],'pode printar, eu confio'],['Placar? 2 a 0 pra gente, sem dúvida',['Anotado, a gente conversa depois do apito','Dois a zero pra nós, você digitou errado'],'digitei certinho'],['Hoje o meu coração não aguenta, já vou avisando',['O nosso também não, tamo juntos nessa','Leva um calmante a mais pra mim'],'fechado, divido com o inimigo'],['Respeito o time de vocês, mas hoje não tem conversa',['Assim que eu gosto 🤝','Conversa a gente deixa pro fim'],'bom jogo pra todo mundo'],['Já tô vendo daqui a cara de vocês às dez da noite',['De alegria, né?','Vou mandar a foto pra você conferir'],'aguardo ansioso'],['Nosso técnico tá mais nervoso que eu, péssimo sinal',['O nosso tá tomando café tranquilo','Deixa ele, vai piorar 😂'],'não ajuda, por favor'],['Se perder eu não apareço aqui, já tô avisando',['Combinado, vou te procurar no fim','Vai aparecer sim, todo mundo volta'],'vou mudar a foto do perfil'],['Alguém daí quer apostar um refrigerante?',['Eu quero, dois litros e gelado','Aposto dois, tô confiante'],'fechado, sem gás é quem perder']];
+/* Dia de jogo: a nossa torcida */
+const IGDJ={a:[[0,`Já tô de camisa desde as sete da manhã ~ dormiu com ela, confessa > dormi, e daí? kkkkk ; a minha tá no varal, torcendo pra secar
+Almoço adiantado, janta cancelada, foco total ~ e a família? > avisada desde segunda ; janta depois do apito, com três pontos
+Hoje eu não atendo ligação ~ nem a da sua mãe? > a dela eu atendo no intervalo ; celular só pra ver a escalação
+Não consigo trabalhar em dia de jogo ~ ninguém consegue, a gente finge > e finge mal ; já olhei o relógio umas trinta vezes
+Pode ser meio a zero que eu aceito ~ de canela, aos 50 do segundo > esse é o mais gostoso ; aceito, mas meu coração prefere três
+Hoje é dia de ficar rouco ~ já tô fazendo aquecimento vocal > os vizinhos adoram ; leva a pastilha
+O portão nem abriu e eu já tô aqui ~ guarda um lugar pra mim > lado do pipoqueiro, corre ; esse é o torcedor que eu quero ser
+{N} que se prepare, hoje a noite é nossa ~ falou bonito, agora bate na madeira > já bati três vezes ; confiança em dia, gostei
+Mesma roupa, mesmo sofá, mesma vitória ~ e a mesma cueca? > não vou responder isso ; superstição não falha, quem falha é o time kkkkk
+Três pontos e eu durmo feliz a semana toda ~ e se empatar? > durmo até quarta ; só isso que eu peço também
+Coração já tá no estádio, o corpo chega às seis ~ o meu foi junto, cuida dele > tá aqui do meu lado cantando ; vai com calma no trânsito
+Avisa pro time que a gente tá acordado e confiante ~ e o time tá acordado? > espero, por favor ; recado dado
+Hoje eu acredito até no lateral ~ até no de costas pro gol? > principalmente nele ; dia de jogo a gente ama todo mundo
+Pipoca pronta, terço na mão ~ terço eu já tô na metade > reza por mim também ; combinação perfeita
+Meu horóscopo falou em conquista. É hoje ~ o meu falou em paciência > então vai ser 1 a 0 no fim ; qual o seu signo? quero esse`]],
+b:[[0,`Só não me inventem escalação hoje, {k} ~ joga com o que tá dando certo e pronto > é só isso ; ele sempre tem um motivo > então me conta
+Tô com um pressentimento ruim, tomara que seja fome ~ come alguma coisa e volta > comi, continua ; meu pressentimento é bom, um anula o outro
+Não quero desculpa depois, quero futebol durante ~ frase pra colar no vestiário > pode colar ; hoje vai, confia > confiando
+Se entrar dormindo de novo eu desligo no intervalo ~ você fala isso todo jogo > e nunca desliguei, eu sei ; alguém acorda esse time com panela`]],
+n:[[0,`Qual o palpite de vocês pra hoje? ~ 2 a 1 pra gente, sofrido > sofrido eu acredito ; 3 a 0, tô confiante > anotado, vou cobrar
+Vão assistir onde? ~ em casa, no lugar da sorte > não muda nada de lugar então ; no estádio, setor de trás do gol > inveja boa
+Quem faz o gol hoje? ~ zagueiro de cabeça, escreve aí > adoro esse tipo de gol ; qualquer um serve, até contra
+Já saiu a escalação? ~ costuma sair uma hora antes > então vou atualizar a cada minuto ; ainda não, tô igual você`]]};
+IGG.dia=IGDJ;
+const IGPXL={es:[['Hoy ganamos nosotros, lo soñé anoche',['Sonho não conta ponto','Eu sonhei o contrário, e aí?'],'entonces que decida la pelota'],['Ya preparé el mate para el partido',['Aqui é café, e bem forte','Guarda um pouco pro nervoso'],'jajaja hay para todos'],['Suerte, pero no mucha 😉',['Igualmente, hermano','Pouquinha pra vocês também'],'que gane el mejor']],en:[['Setting my alarm for this one, hope it\'s worth it',['Vale sim, a gente garante','Não dorme no ponto, amigo'],'coffee ready'],['Good luck today, you\'ll need it 😏',['A gente vê no apito final','Obrigado, eu acho'],'see you after the match']]};
+{const cv=t=>t.split('\n').filter(l=>l.trim()).map(l=>{const[a,b]=l.split(' ~ '),q=a.trim();if(b)IGRL[igSlug(q)||q]=b.split(' ; ').map(c=>c.split(' > ').map(s=>s.trim()));return q}).join('|');cv(IGRT);for(const l in IGDJ)IGDJ[l]=IGDJ[l].map(([c,t])=>[c,cv(t)]);for(const o in IGFX)for(const l in IGFX[o])IGFX[o][l]=IGFX[o][l].map(([c,t])=>[c,cv(t)])}
+const IGOK=new Set(L('forc|para|saiB|renB|mudaQ|prox|ingr|vide|idaQ|camQ|lancQ|voltQ|salQ|advQ|golQ|musQ|momQ|atiQ|piorQ|multQ|repoQ|ondeQ|timeQ|ladoQ|recQ|estaQ|boloQ|acrQ|empQ|renoQ|tacaQ|melh|notaQ'));
+/* Corte: vale para o que acontecer depois da data em que a carreira estava quando esta versão chegou; o feed de antes não muda.
+   A data fica na memória e só vai para a conta junto com a próxima gravação normal. */
+const IGNV={};
+function igCorte(){if(cur&&(cur.ig||{}).nv===undefined&&IGNV[cur.id]===undefined)IGNV[cur.id]=cur.matches.length||cur.transfers.length?gameDate():''}
+const igNv=p=>{const d=(cur.ig||{}).nv??IGNV[cur.id];return d!==undefined&&(p.ty==='dia'?p.d>=d:p.d>d)};
+function igNovo(p,T,us){const K=IGC.K,sq=igTeam(),{F,o,x}=igMxC(p),res=p.ty==='res',gt=res?'':p.ty==='cla'?p.f&&p.f.k==='D'?'claD':'claV':p.ty==='dia'?'dia':IGGT[p.ty],S=res?IGF[o]:IGG[gt],N=res?IGFX[o]:0,rn=k=>mcRnd(cur.id+p.id+'nv'+k),b=igSlug(K.bare),rv=IGC.rv||(IGC.rv={}),use=new Set(T.map(c=>igSlug(c.s))),
+  nome=(k,adv)=>{let i=0,u;do u=igNome(rn('h'+k+i),rn('q'+k+i),adv||b,!!adv);while(us.has(u)&&i++<12);us.add(u);return u},
+  soft=/^(out|inj|mem|anv|claD)$/.test(gt),E={1:soft?[K.h,'🙏','❤️']:o==='D'?[K.h,'🙏','💪']:['👏','🔥',K.h,'😍','🙌'],'-1':['🤦','😤','🙄','😒'],0:[]},
+  /* anda pela lista de fala em fala a cada post do mesmo tipo: demora a repetir */
+  tira=(l,n,k)=>{const R=[],W=[...((S||{})[l]||[]),...((N||{})[l]||[])].flatMap(([c,s])=>s.split('|').map(q=>[c,q])),vai=(A,n)=>{A=A.filter(a=>!a[0]||a[0](x)).map(a=>[mcRnd(cur.id+k+a[1]),a[1]]).sort((a,z)=>a[0]-z[0]);const i0=A.length?((p.o||0)*(n+1)+Math.floor(mcRnd(cur.id+k+'i')*A.length))%A.length:0;for(let i=0,j=0;i<A.length&&j<n;i++){const q=A[(i0+i)%A.length][1],s=igFil(q,F),g=igSlug(s)||s;if(!s||use.has(g))continue;use.add(g);R.push([s,q]);j++}};if(n<=0)return R;vai(W.filter(a=>a[0]),Math.round(n*.5));vai(W.filter(a=>!a[0]),n-R.length);return R},
+  em=(c,k)=>T.splice(Math.min(T.length,1+Math.floor(rn('p'+k)*T.length)),0,c),
+  ig=cur.ig||{},to=new Set(((ig.c||{})[p.id]||[]).map(c=>c.to)),lk=(ig.k||{})[p.id]||{},seu=c=>to.has(c.u)||lk[c.u+'|'+c.s.slice(0,40)],fan=c=>!sq[c.u]&&c.u!==K.user&&!c.rv;
+ if(gt==='dia'&&p.g)F.N=p.g.opp;
+ for(const c of T)if(!c.rv&&!c.r.some(seu))c.r=c.r.filter(r=>sq[r.u]&&fan(c));
+ /* 1. quantidade: poucos por post, um pouco mais quando o jogo ou a notícia é grande */
+ const gr=res?x.cl||x.big||Math.abs(x.df)>=3||x.lg&&x.m.phase==='Final':/^(cup|up)$/.test(gt),n=(S?4:3)+Math.floor(rn('n')*3)+(gr?2:0),fs=T.filter(fan),pos=fs.filter(c=>c.k>0).length/Math.max(1,fs.length),fica=new Set(fs.map(c=>[seu(c)||c.r.some(seu)?-1:rn('f'+c.u),c]).sort((a,z)=>a[0]-z[0]).filter((a,i)=>a[0]<0||i<(S?Math.round(n*.3):n)).map(a=>a[1]));
+ for(let i=T.length;i--;)if(fan(T[i])&&!fica.has(T[i]))T.splice(i,1);
+ let cv=null;if(S){
+  if(res&&rn('cv')<(gr?.8:.4)){const D=IGD[o].filter(d=>(!d[0]||d[0](x))&&(!d[4]||d[4](x))&&igFil(d[2],F)).map(d=>[mcRnd(cur.id+'cv'+d[2]),d]).sort((a,z)=>a[0]-z[0]);if(D.length)cv=D[(p.o||0)*3%D.length][1]}
+  const nz=res?o==='V'?x.mau&&!gr?rn('z')<.5?1:0:gr||x.tie==='w'?2:1:o==='E'&&rn('z')<.4?1:0:0,f=Math.max(0,n-fica.size-nz-(cv?1:0)),q=f>1&&rn('q')<.4?1:0,na=Math.round((f-q)*pos);
+  for(const[l,k,m]of[['a',1,na],['b',-1,f-q-na],['n',0,q],['z',1,nz]])tira(l,m,l).forEach(([s,t],i)=>{const u=nome(l+i),z=l==='z';em({u,s:igJeito(s,mcRnd(u+'j'),rn('e'+l+i),z?['😂','🤣','😏']:E[k]),k,...(z?{z:1}:{}),tp:t,r:[]},l+i)})}
+ /* 2. respostas: as que foram escritas para aquela fala */
+ const VN=[...new Set([...(res?[...igGoals(p.m).map(g=>g.p.name),...igMt(p).map(z=>z.p.name)]:[]),p.t&&p.t.name,...(p.ts||[]).map(z=>z.name)].filter(Boolean))].sort((a,z)=>z.length-a.length),MJ=res&&(F.A||F.mt);
+ T.forEach((c,i)=>{if(!fan(c)||c.r.some(seu)||rn('r'+c.u)>.62)return;let W=c.tp&&IGRL[igSlug(c.tp)||c.tp],J;if(!W){const a=igAssu(c.s,Math.sign(c.k),gt||'res',o,VN,F,c.z);if(!IGOK.has(a[0])||!c.tp&&!/^(forc|para|golQ|momQ|melh|lancQ|piorQ|notaQ|renoQ|acrQ)$/.test(a[0]))return;J=a[1];W=IGRS[a[0]].split('|').map(s=>s.split(' > '))}
+  const G={...F,J,J2:MJ},q=rn('d'+c.u)<.3?2:1;let j=0;
+  for(const l of W.map(l=>[rn('o'+c.u+l[0]),l]).sort((a,z)=>a[0]-z[0]).map(a=>a[1])){if(j>=q)break;const R=l.map(s=>igFil(s,G)),g=igSlug(R[0])||R[0];if(R.some(s=>!s)||use.has(g))continue;use.add(g);j++;if(/^c:/.test(R[0])){c.r.push({u:K.user,s:'@'+c.u+' '+R[0].slice(2)});continue}const u=nome('r'+i+'_'+j);R.slice(0,rn('v'+c.u+j)<.7?3:1).forEach((s,w)=>c.r.push({u:w%2?c.u:u,s:'@'+(w%2?u:c.u)+' '+igJeito(s,mcRnd((w%2?c.u:u)+'j'),1)}))}});
+ /* o jogador só responde quem falou dele */
+ for(const c of T)for(const r of c.r.filter(r=>sq[r.u]&&!sq[c.u]&&!seu(r)&&!seu(c))){const nm=igSem(sq[r.u].name),h=y=>igSem(y.s).includes(nm);if(h(c)||igSem(c.s).includes(nm.split(' ')[0]))continue;c.r=c.r.filter(y=>y!==r);const d=T.find(y=>fan(y)&&y.k>0&&h(y));if(d)d.r.push({u:r.u,s:r.s.replace(/^@\S+/,'@'+d.u)})}
+ if(cv){const u=nome('cv'),r=[];let ult=u;for(const y of cv[3].slice(0,4)){const g=/^(o|c|n2?):/.exec(y),s=igFil(g?y.slice(g[0].length):y,F);if(!s)continue;const q=g&&g[1]==='o'?u:g&&g[1]==='c'?K.user:nome('cv'+r.length);r.push({u:q,s:'@'+(g&&g[1]!=='c'?ult:u)+' '+s});ult=q}em({u,s:igJeito(igFil(cv[2],F),mcRnd(u+'j'),1),k:cv[1],r},'cv')}
+ /* 3. alguém do outro time, sempre, no jogo e no dia de jogo; no clássico, igVis já trouxe */
+ const O=res?x.m.opp:p.ty==='dia'&&p.g&&p.g.opp;if(!O||T.some(c=>c.rv&&rv[c.u]===O))return;
+ const lg=igLing(O),Q=res?lg==='es'?[...IGES2[o],...IGESX[o]].map(d=>[0,...d]):lg==='en'?[...IGEN2[o],...IGENX[o]].map(d=>[0,...d]):[...IGA[o],...IGAX[o]]:(IGPXL[lg]||IGPX).map(d=>[0,...d]),
+  forte=res&&(o==='D'?x.df<=-3||x.tie==='l'||x.big||x.sm:x.df>=3||x.tie==='w'||x.big&&x.up),h=rn('ad'),q=1+(h<(forte?.65:o==='D'?.35:.22))+(forte&&o==='D'&&h<.2),
+  Y=Q.filter(d=>(!d[0]||d[0](x))&&(!d[4]||d[4](x))&&igFil(d[1],F)).map(d=>[mcRnd(cur.id+'ad'+d[1]),d]).sort((a,z)=>a[0]-z[0]).map(a=>a[1]),X=[],pg=(A,k)=>{A=A.filter(d=>!X.includes(d));if(A.length&&X.length<q)X.push(A[((p.o||0)*2+Math.floor(mcRnd(cur.id+k)*A.length))%A.length])};
+ if(rn('ax')<.5)pg(Y.filter(d=>d[0]),'x');while(X.length<Math.min(q,Y.length))pg(Y,'y');
+ const sl=rn('as')<.5?igSlug(igNk(O)):igSlug(O);
+ X.forEach((d,i)=>{const u=nome('v'+i,sl);rv[u]=O;const R=d[2].map(s=>igFil(s,F)).filter(Boolean),f=[rn('vb'+i)<.5&&R.length>1&&R[0],R[R.length-1]].filter(Boolean).map((s,j)=>({u:nome('vr'+i+j),s:'@'+u+' '+s}));if(d[3]&&f.length&&rn('vc'+i)<.75)f.push({u,s:'@'+f[f.length-1].u+' '+igFil(d[3],F)});em({u,s:igFil(d[1],F),k:0,rv:1,r:f},'v'+i)})}
 /* Quem responde ao treinador: primeiro a pessoa com quem ele falou, depois quem está no assunto do post e a torcida.
    A resposta segue o tom do que ele escreveu e é sempre a mesma para o mesmo comentário. */
 const IGMR={
