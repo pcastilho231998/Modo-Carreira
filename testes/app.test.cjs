@@ -367,6 +367,31 @@ test('próximo jogo: a data só vale para a temporada depois do resultado, e sai
   assert.equal(await p.locator('.iga.d1').count(), 1, 'o post continua no feed depois do jogo');
 });
 
+test('próximo jogo: a fase aparece no cartão, na coletiva, no Dia de jogo e no resultado', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Mirassol', 1, 0);
+  await p.menu('dash');
+  await p.locator('[data-act="nextMatch"]').click();
+  await p.locator('#nxC').selectOption('Brasileirão Série A');
+  await p.locator('#nxF').selectOption('Fase de Grupos'); assert.ok(await p.locator('#nxR').isVisible());
+  await p.locator('#nxF').selectOption('Quartas de Final'); assert.ok(!await p.locator('#nxR').isVisible(), 'mata-mata não tem rodada');
+  await p.locator('#nxO').fill('Santos'); await p.locator('#nxOL [data-cn]').first().click(); await p.locator('#nxS').click();
+  assert.match(await p.locator('.nxc').innerText(), /Próximo jogo · Quartas/);
+  const id = (await naConta(c, k => k.next?.ph === 'Quartas de Final', 'fase na conta')).next.id;
+  await p.locator('.nxc [data-prm]').click();
+  assert.match(await p.locator('.cvq p').first().innerText(), /quartas/i);
+  await tom(p, 0, 'Assumir');
+  await p.menu('dash');
+  await p.locator('.nxc [data-act="nextMatch"]').click(); await p.locator('#nxF').selectOption('Final'); await p.locator('#nxS').click();
+  const k = await naConta(c, k => k.next?.ph === 'Final', 'fase mudada');
+  assert.equal(k.next.id, id, 'mudar a fase não troca o jogo'); assert.equal(k.press[id].pre.phase, 'Final');
+  await p.menu('ig');
+  assert.match(await p.locator('.iga.d1').first().innerText(), /Dia de\s*Final/i);
+  await p.menu('dash'); await p.locator('[data-act="addMatch"]').click();
+  assert.equal(await p.locator('#mfF').inputValue(), 'Final'); assert.equal(await p.locator('#mfC').inputValue(), 'Brasileirão Série A');
+});
+
 test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançados', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
