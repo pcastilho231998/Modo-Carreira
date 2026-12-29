@@ -935,7 +935,7 @@ test('história: do zero cria direto e o clube sem história avisa', async () =>
   assert.equal(await p.locator('[data-nav="story"]').count(), 0);
   assert.equal((await p.local()).story, undefined);
   const q = await novo(); await q.abrir();
-  await q.locator('[data-go="new"]').click(); await q.locator('#nQ').fill('Coritiba'); await q.locator('[data-club="Coritiba"]').click();
+  await q.locator('[data-go="new"]').click(); await q.locator('#nQ').fill('Remo'); await q.locator('[data-club="Remo"]').click();
   await q.locator('#stBox', { hasText: 'Ainda não há histórias' }).waitFor();
   assert.equal(await q.locator('[data-stw="1"]').isDisabled(), true);
 });

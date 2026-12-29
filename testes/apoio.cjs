@@ -78,6 +78,7 @@ async function criar(p, clube = 'Coritiba') {
   await p.locator('#nCoach').fill('Treinador Exemplo');
   await p.locator('#nQ').fill(clube);
   await p.locator(`[data-club="${clube}"]`).click();
+  const zero = p.locator('[data-stw="0"]'); if (await zero.count()) await zero.click();
   await p.locator('[data-act="create"]').click();
   await p.locator('#navB button').first().waitFor();
 }

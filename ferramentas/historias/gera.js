@@ -12,5 +12,7 @@ const T={/* textos ajustados para oito temporadas */
 'Subir como campeão':{h:'O Inter caiu em 2 de dezembro, perdendo para o Cruzeiro no Mineirão. É a segunda queda da história. Na primeira, voltou em um ano, mas viu o América-MG levantar a taça. O último título nacional do clube é de 1992. Subir é só o começo da conta.'},
 'O Gre-Nal que sobrou':{h:'O Grêmio ganhou o Gauchão, chegou à final da Copa do Brasil e viu o Inter cair, tudo no mesmo ano. Enquanto os dois não estiverem na mesma divisão, os clássicos são poucos. O primeiro é logo no estadual.'}};
 const O={v:1,clubes:{}};for(const k in D){if(D[k].h.length!==C[k].length)throw k;O.clubes[ID[k]]={de:D[k].de,h:D[k].h.map((s,i)=>{const {n,...x}={...s,...(T[s.t]||{})};if(C[k][i].length!==8)throw s.t;return{...x,c:C[k][i]}})}}
+/* demais clubes: já escritos com oito capítulos (pecas.js). Capítulo repetido na mesma história ganha "de novo" */
+for(const X of [require('./serie_a1.js'),require('./serie_a2.js')])for(const id in X){if(O.clubes[id])throw id;for(const h of X[id].h){const S=new Set();for(const c of h.c){if(S.has(c[0]))c[0]+=' de novo';S.add(c[0])}}O.clubes[id]=X[id]}
 for(const t in T)if(!Object.values(D).some(d=>d.h.some(s=>s.t===t)))throw'sem '+t;
 fs.writeFileSync(process.argv[2],JSON.stringify(O,null,1).replace(/\n {5,}/g,' '));console.log(fs.statSync(process.argv[2]).size)
