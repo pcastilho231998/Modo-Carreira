@@ -977,6 +977,11 @@ small.us{font:500 .82em/1.3 Poppins,sans-serif;color:var(--mut);letter-spacing:0
 .iga .fmx{z-index:2;left:7cqw;right:7cqw;top:27cqw;bottom:8cqw;display:flex;flex-direction:column;justify-content:space-evenly}.fmx>span{display:flex;align-items:baseline;gap:3cqw;color:#fff;text-align:left}.fmx b{font:800 21cqw/.85 "Bodoni Moda",serif;letter-spacing:-.03em}.fmx i{font:600 5cqw/1 Montserrat,sans-serif;font-style:normal}
 .fmp .cps{z-index:2;top:27cqw;color:#fff}
 .iga .fmr{z-index:2;left:7cqw;right:7cqw;top:28cqw;bottom:7cqw;display:flex;flex-direction:column;justify-content:space-evenly;color:#fff}.fmr>span{display:flex;align-items:center;gap:3cqw;text-align:left}.fmr b{flex:none;min-width:17cqw;font:800 9cqw/1 "Bodoni Moda",serif;white-space:nowrap}.fmr i{flex:1;font:600 4.2cqw/1.2 Montserrat,sans-serif;font-style:normal}.fmr u{display:flex;gap:1cqw;text-decoration:none}.fmr .c{width:8cqw;height:9.5cqw;object-fit:contain}.fmr.n1 b{font-size:7.6cqw}.fmr.n2 b{font-size:6.2cqw}.fmr.n2 i{font-size:3.7cqw}.fmr.n2 .c{width:6.5cqw;height:8cqw}
+/* digitando no celular: ver "Digitação" no script */
+@media(pointer:coarse){html:has(#modal:not([hidden])){overflow:hidden}
+ body.typing .modal:not(.gone){top:var(--vt,0px);bottom:auto;height:var(--vh,100%)}body.typing .modal:not(.gone)>.sheet{max-height:calc(var(--vh,100dvh) - 10px)}
+ body.typing .sheet .stick{position:static}body.typing .cta,body.typing #navB,body.typing main:has(>.cta)::after{visibility:hidden}
+ body.typing main{padding-bottom:calc(140px + var(--kb,0px))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1164,7 +1169,7 @@ function applyBase(b){try{BASE=b;
  const c=b.cols.reduce((o,k,i)=>(o[k]=i,o),{});
  BP=b.players.map(r=>{const ps=String(r[c.pos]||'MC').split(',');const t=TEAM[r[c.club]];return{name:r[c.name],full:r[c.full]||'',ovr:r[c.ovr],pot:r[c.pot],age:r[c.age],nat:b.nations[r[c.nat]]||'',pos:ps[0],alt:ps.slice(1).join(', '),club:t?t.name:'',cid:r[c.club],h:r[c.h],w:r[c.w],foot:r[c.foot]===2?'Esquerdo':'Direito',sm:r[c.sm],wf:r[c.wf],ir:r[c.ir],contract:r[c.contract],num:r[c.num]??'',foto:c.foto!==undefined?(r[c.foto]||''):'',fc:c.fc!==undefined?(r[c.fc]||0):0}});
  NASC=new Map();if(c.nasc!==undefined)for(const r of b.players)if(r[c.foto]&&r[c.nasc]!=null)NASC.set(r[c.foto],r[c.nasc]);
- sync(BP.length.toLocaleString('pt-BR')+' jogadores do patch');autoFill();backfillFotos();render()}catch(e){BASE=null;BP=null;sync('Base do patch inválida')}}
+ sync(BP.length.toLocaleString('pt-BR')+' jogadores do patch');autoFill();backfillFotos();bgRender()}catch(e){BASE=null;BP=null;sync('Base do patch inválida')}}
 function backfillFotos(){if(!BP)return;const byN={};for(const p of BP)if(p.foto)(byN[p.name]=byN[p.name]||[]).push(p);let ch=0;for(const c of S.careers)for(const x of[...c.squad,...c.ex]){if(x.foto)continue;const m=byN[x.name];if(!m)continue;const T=TEAMN[c.club];const b=m.find(q=>T&&q.cid===T.id)||m.find(q=>q.ovr===x.ovr)||(m.length===1?m[0]:null);if(b){x.foto=b.foto;x.pcid=b.fc||b.cid;ch++}}const byF={};for(const p of BP)if(p.foto)byF[p.foto]=p.fc||p.cid;for(const c of S.careers){for(const x of[...c.squad,...c.ex,...c.transfers]){if(x.foto&&byF[x.foto]&&String(x.pcid)!==String(byF[x.foto])){x.pcid=byF[x.foto];ch++}}for(const t of c.transfers){if(t.foto)continue;const m=byN[t.name];if(!m)continue;const q=t.pid&&[...c.squad,...c.ex].find(y=>y.id===t.pid&&y.foto);const T=TEAMN[t.club];const b=q?{foto:q.foto,fc:q.pcid}:(m.find(z=>T&&z.cid===T.id)||m.find(z=>z.ovr===t.ovr)||(m.length===1?m[0]:null));if(b){t.foto=b.foto;t.pcid=b.fc||b.cid;ch++}}}if(ch)save()}
 const IMG={lg:{},ph:{},tm:{},fl:{},tr:{},cx:{},cn:{}},LB={};let HIST=null;
 function loadHist(){if(HIST||LB.hist)return;LB.hist=fetch('hist/clubes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>{if(!o)return;HIST=o;applyHist();reRender()}).catch(()=>{})}
@@ -1174,7 +1179,7 @@ function applyHist(){if(!HIST)return;let ch=0;for(const c of S.careers){if(c.his
  for(const[tm,name,j,g,a]of H.pl)if(!c.history.some(h=>h.tm===tm||h.name.toLowerCase()===name.toLowerCase()))c.history.push({id:uid(),name,j,g,a,tm});
  c.histV=1;ch++}if(ch)save()}
 function tmAv(r,cls){const f=r.tm&&IMG.tm[r.tm];if(f)return`<img class="${cls}" src="${esc(f)}" alt="">`;if(r.tm)needB('hist/fotos.json','tm');const p=cur&&([...cur.squad,...cur.ex].find(x=>x.name===r.name&&(x.foto||x.img))||cur.transfers.find(x=>x.name===r.name&&x.foto));return p?av(p,cls):`<span class="${cls} avi">${esc(initials(r.name))}</span>`}
-let rrT=null;const reRender=()=>{clearTimeout(rrT);rrT=setTimeout(()=>{if($('#modal').hidden)render();else{render();refreshModalImgs()}},80)};
+let rrT=null;const reRender=()=>{clearTimeout(rrT);rrT=setTimeout(()=>{if(typing('#app'))askRender();else if($('#modal').hidden)render();else{render();refreshModalImgs()}},80)};
 const LBF={};function needB(path,kind){if(LB[path])return;LB[path]=fetch(path,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(o=>{let n=0;for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('data:image/')){IMG[kind][k]=o[k];n++}}if(n)reRender()}).catch(()=>{LBF[path]=(LBF[path]||0)+1;if(LBF[path]<4)setTimeout(()=>{delete LB[path];reRender()},3000*LBF[path])})}
 /* Fotos dos jogadores: primeiro as da carreira (img/fotos/carreira.json e as guardadas no aparelho), depois só a parte onde está o clube de quem faltar.
    img/fotos/indice.json diz em que parte está cada clube e a versão das fotos; quando ela muda, as guardadas no aparelho são trocadas. */
@@ -1276,13 +1281,13 @@ let FOTO={};try{FOTO=JSON.parse(localStorage.getItem('fc27_foto')||'{}')||{}}cat
 let FOTOC={};try{FOTOC=JSON.parse(localStorage.getItem('fc27_fotoc')||'{}')||{}}catch(e){}
 const fotoLocal=()=>{try{localStorage.setItem('fc27_foto',JSON.stringify(FOTO));localStorage.setItem('fc27_fotoc',JSON.stringify(FOTOC))}catch(e){}};
 function setFoto(id,img){if(img)FOTO[id]=img;else delete FOTO[id];delete FOTOC[id];fotoLocal();if(!db||!uidV)return;const d=db.collection('data/users/'+uidV).doc('foto_'+id);(img?d.set({img}):d.delete()).catch(()=>toast('A foto não foi salva na conta'))}
-async function pullFoto(){if(!db||!uidV)return;const col=db.collection('data/users/'+uidV),b=canon([FOTO,FOTOC]);try{for(const c of S.careers){const d=await col.doc('foto_'+c.id).get();if(d.exists&&d.data().img)FOTO[c.id]=d.data().img;else delete FOTO[c.id];if(d.exists&&d.data().cut)FOTOC[c.id]=d.data().cut;else delete FOTOC[c.id]}if(canon([FOTO,FOTOC])!==b){fotoLocal();if($('#modal').hidden)render()}}catch(e){}}
+async function pullFoto(){if(!db||!uidV)return;const col=db.collection('data/users/'+uidV),b=canon([FOTO,FOTOC]);try{for(const c of S.careers){const d=await col.doc('foto_'+c.id).get();if(d.exists&&d.data().img)FOTO[c.id]=d.data().img;else delete FOTO[c.id];if(d.exists&&d.data().cut)FOTOC[c.id]=d.data().cut;else delete FOTOC[c.id]}if(canon([FOTO,FOTOC])!==b){fotoLocal();if($('#modal').hidden)bgRender()}}catch(e){}}
 /* Aniversário do treinador: dia e fotos ficam só na conta (niver_<carreira>) e neste aparelho.
    d: 'MM-DD'; f: fotos na ordem, v = versão em igim_<carreira>_<v>, c = competição que precisa ter sido ganha antes de a foto aparecer */
 let NIV={};try{NIV=JSON.parse(localStorage.getItem('fc27_niver')||'{}')||{}}catch(e){}
 const nivLocal=()=>{try{localStorage.setItem('fc27_niver',JSON.stringify(NIV))}catch(e){}IGC.r=-1};
 function setNiv(id,o){if(o)NIV[id]=o;else delete NIV[id];nivLocal();if(!db||!uidV)return;const d=db.collection('data/users/'+uidV).doc('niver_'+id);(o?d.set(o):d.delete()).catch(()=>toast('O aniversário não foi salvo na conta'))}
-async function pullNiv(){if(!db||!uidV)return;const col=db.collection('data/users/'+uidV),b=canon(NIV);try{for(const c of S.careers){const d=await col.doc('niver_'+c.id).get();if(d.exists)NIV[c.id]=d.data();else delete NIV[c.id]}if(canon(NIV)!==b){nivLocal();if($('#modal').hidden)render()}}catch(e){}}
+async function pullNiv(){if(!db||!uidV)return;const col=db.collection('data/users/'+uidV),b=canon(NIV);try{for(const c of S.careers){const d=await col.doc('niver_'+c.id).get();if(d.exists)NIV[c.id]=d.data();else delete NIV[c.id]}if(canon(NIV)!==b){nivLocal();if($('#modal').hidden)bgRender()}}catch(e){}}
 /* Imagem própria em um post do Instagram. A carreira guarda só a marca (cur.ig.im: post|posição → versão);
    a imagem fica em igim_<carreira>_<versão> na conta e no IndexedDB deste aparelho. Sem a imagem, aparece a arte do app. */
 const IGIM={},igImW={};
@@ -1338,7 +1343,7 @@ async function pullRemote(){if(!db||!uidV||pulling||busy())return;pulling=true;c
  const R=await fetchRemote(db.collection('data/users/'+uidV));if(!R||rev!==r0||busy())return;
  const changed=R.list.some(e=>!e.bad&&e.keys.some(k=>lastSaved[k]!==canon(R.got[k])))||canon(R.I.ids||[])!==canon(S.careers.map(c=>c.id));
  if(!changed)return;
- S.careers=mergeRemote(R,true);lastSaved.index=canon(R.I);if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;if(!cur&&view.v!=='home'&&view.v!=='new')view={v:'home'};saveLocal();applyHist();render();sync('Atualizado da sua conta');
+ S.careers=mergeRemote(R,true);lastSaved.index=canon(R.I);if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;if(!cur&&view.v!=='home'&&view.v!=='new')view={v:'home'};saveLocal();applyHist();bgRender();sync('Atualizado da sua conta');
  if(S.careers.some(unsynced))pushRemote()}catch(e){}finally{pulling=false}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pullRemote();pullFoto();pullNiv()}else flushPush()});window.addEventListener('pagehide',flushPush);window.addEventListener('focus',()=>pullRemote());setInterval(()=>{if(document.visibilityState==='visible'&&$('#modal').hidden)pullRemote()},45000);
 async function boot(){
@@ -1354,9 +1359,40 @@ async function boot(){
   if(!R){sync('Salvo na sua conta');pushRemote();loadBaseRemote();return}
   S.careers=mergeRemote(R,false);lastSaved.index=canon(R.I);
   if(cur)cur=S.careers.find(c=>c.id===cur.id)||null;
-  saveLocal();sync('Salvo na sua conta');if(S.careers.some(unsynced))pushRemote();applyHist();if($('#modal').hidden)render();pullFoto();pullNiv();loadBaseRemote();
+  saveLocal();sync('Salvo na sua conta');if(S.careers.some(unsynced))pushRemote();applyHist();if($('#modal').hidden)bgRender();pullFoto();pullNiv();loadBaseRemote();
  }catch(e){sync('Salvo neste navegador')}
 }
+
+/* ---------- Digitação ---------- */
+/* Tocar em outro campo dispara o change do anterior. Redesenhar a tela nessa hora troca o campo que a pessoa acabou de tocar,
+   então o dado é gravado na hora e o desenho espera ela terminar de digitar. Vale também para o que chega da conta e para as fotos. */
+const TXT='textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=date]):not([type=button])';
+const typing=(root='body')=>{const a=document.activeElement;return a&&a.matches(TXT)&&!a.readOnly&&a.closest(root)?a:null};
+let chg=false,rWait=false,rTm=0;
+function askRender(){rWait=true;clearTimeout(rTm);rTm=setTimeout(()=>{if(rWait&&!typing('#app'))render()},250)}
+const bgRender=()=>typing('#app')?askRender():render();
+window.addEventListener('change',e=>{chg=!!(e.target.closest&&e.target.closest('#app')&&e.target.matches('textarea,input:not([type=file])'))},true);
+window.addEventListener('change',()=>{chg=false});
+document.addEventListener('focusout',()=>{if(rWait)askRender()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#app input[type=number]'))e.target.blur()});
+/* Teclado do celular: a janela passa a ocupar só a parte visível, os botões fixos saem de cima dos campos
+   e o campo tocado só rola se estiver escondido, sempre dentro da própria janela */
+if(matchMedia('(pointer:coarse)').matches){const vv=window.visualViewport,D=document.documentElement;let off=0,moved=false,tms=[],low=0;
+ const area=()=>{const z=vv&&vv.scale>1.05;return vv&&!z?[vv.offsetTop,vv.height]:[0,innerHeight]};
+ const size=()=>{const[t,h]=area();D.style.setProperty('--vt',t+'px');D.style.setProperty('--vh',h+'px');D.style.setProperty('--kb',Math.max(0,innerHeight-h)+'px')};
+ const show=()=>{const a=typing();if(!a||moved)return;const inM=a.closest('.modal'),top=document.querySelector('.top'),[vt,vh]=area();
+  const f=a.closest('.f')||a,pick=a.closest('.cpk')?200:0;
+  for(let n=f.parentElement;n;n=n.parentElement){const pg=n===document.body;if(pg&&inM)break;
+   if(!pg&&!(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)))continue;
+   const b=f.getBoundingClientRect(),c=pg?{top:top?top.getBoundingClientRect().bottom:0,bottom:1e9}:n.getBoundingClientRect(),y0=Math.max(vt,c.top)+10,y1=Math.min(vt+vh,c.bottom)-14;
+   if(b.top>=y0&&b.bottom+pick<=y1)continue;const d=b.top<y0||b.height+pick>y1-y0?b.top-y0:b.bottom+pick-y1;pg?window.scrollBy(0,d):n.scrollTop+=d}};
+ const later=()=>{tms.forEach(clearTimeout);tms=[60,380].map(t=>setTimeout(show,t))};
+ document.addEventListener('focusin',()=>{if(!typing())return;clearTimeout(off);moved=false;low=area()[1];size();document.body.classList.add('typing');later()});
+ document.addEventListener('focusout',()=>{clearTimeout(off);off=setTimeout(()=>{if(!typing())document.body.classList.remove('typing')},160)});
+ document.addEventListener('touchmove',()=>{moved=true},{passive:true});
+ /* no Android dá para fechar o teclado e o campo continuar escolhido: o menu e os botões voltam */
+ const kbd=()=>{if(!typing())return;const h=area()[1];if(h>low+120){low=h;tms.forEach(clearTimeout);document.body.classList.remove('typing');return}if(h<low-120)document.body.classList.add('typing');low=Math.min(low,h);size();if(document.body.classList.contains('typing'))later()};
+ if(vv){vv.addEventListener('resize',kbd);vv.addEventListener('scroll',()=>{if(typing())size()})}else window.addEventListener('resize',kbd)}
 
 /* ---------- Utilidades de UI ---------- */
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}
@@ -1616,7 +1652,7 @@ function divsModal(sid){const s=cur.seasons.find(x=>x.id===sid);if(!s)return;let
    <div class="card" style="padding:4px 12px;max-height:52vh;overflow:auto">${f.map(t=>`<div class="row" style="gap:8px;flex-wrap:nowrap;padding:6px 0;border-bottom:1px solid var(--line)">${crestOf(t,'cr sm')}<span class="sp" style="${t===cur.club?'font-weight:800;color:var(--acc)':''}">${esc(t)}</span>${edT?(t!==cur.club?`<button type="button" class="btn s d" data-drm="${esc(t)}" aria-label="Tirar ${esc(t)}" style="min-height:34px;padding:0 12px">×</button>`:''):tb(t,m.champ===t,'champ','🏆','#f5c518','Campeão')+(qu?tb(t,m.up.includes(t),'up','▲','#34c759','Subiu'):'')+(qd?tb(t,m.down.includes(t),'down','▼','#ff6b60','Caiu'):'')}</div>`).join('')||'<p class="small mut">Nenhum clube.</p>'}</div>
    <div class="card" style="margin-top:10px;padding:10px 12px"><b class="small">Série ${k} na próxima temporada</b><div class="small" style="margin-top:4px">${outs.length?`<span style="color:#ff6b60">Saem:</span> ${outs.map(esc).join(', ')}`:'<span class="mut">Ninguém sai ainda.</span>'}</div><div class="small" style="margin-top:2px">${ins.length?`<span style="color:#34c759">Entram:</span> ${ins.map(esc).join(', ')}`:`<span class="mut">Ninguém entra ainda${ab||be?' (marque '+[ab?'quem caiu da Série '+ab:'',be?'quem subiu da Série '+be:''].filter(Boolean).join(' e ')+')':''}.</span>`}</div></div>
    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn p" data-dok="1">Concluir</button></div>`;
-   const inp=W.querySelector('#dvQ');if(inp)inp.addEventListener('input',()=>{q=inp.value;const p=inp.selectionStart;draw();const n=W.querySelector('#dvQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}})};
+   const inp=W.querySelector('#dvQ');if(inp)inp.addEventListener('input',()=>{q=inp.value;const p=inp.selectionStart;draw();const n=W.querySelector('#dvQ');n.focus({preventScroll:true});try{n.setSelectionRange(p,p)}catch(e){}})};
   W.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;
    if(x.dataset.dk){k=x.dataset.dk;q='';edT=false;draw();return}
    if(x.dataset.dok){changed();close();return}
@@ -2464,8 +2500,8 @@ const ovrDelta=p=>{if(!p.ovrs||cur.seasons.length<2)return 0;const i=cur.seasons
 function cleanLineup(){if(!cur||!cur.lineup)return;const ok=id=>cur.squad.some(p=>p.id===id&&p.loan!=='out');const L=cur.lineup;let ch=0;
  for(const k in L.slots)if(!ok(L.slots[k])){delete L.slots[k];ch=1}if(Array.isArray(L.bench)){const xs=Object.values(L.slots),b=Array.from(L.bench,id=>id&&ok(id)&&!xs.includes(id)?id:'');if(b.some((id,i)=>id!==L.bench[i])){L.bench=b;ch=1}}if(ch)setTimeout(save,0)}
 function applyAgePend(){const a=cur&&cur.agePend;if(!a)return;const s=cur.seasons.find(x=>x.id===a.sid);if(s){const ids=new Set(a.ids||[]);for(const p of cur.squad)if(ids.has(p.id)&&num(p.age))p.age=num(p.age)+1;s.aged=(s.aged||[]).concat(a.ids||[])}delete cur.agePend;setTimeout(save,0)}
-function render(){dosSync();igCorte();cleanLineup();applyAgePend();syncAges();trackOvr();applyTheme();crumbs();document.body.classList.toggle('incar',!!cur);const tabX=[...document.querySelectorAll('#app>.tabs,#app>.mcs')].map(t=>t.scrollLeft);$('#app').classList.toggle('enter',entering);entering=false;$('#app').innerHTML=(cur||['home','new','tales'].includes(view.v))?V[view.v]():V.home();
- document.querySelectorAll('#app>.tabs,#app>.mcs').forEach((t,i)=>{const o=t.querySelector('.on');if(tabX[i])t.scrollLeft=tabX[i];if(!o)return;const a=o.offsetLeft-t.offsetLeft-28,z=a+o.offsetWidth+56;if(a<t.scrollLeft)t.scrollLeft=a;else if(z>t.scrollLeft+t.clientWidth)t.scrollLeft=z-t.clientWidth});fxHints($('#app'));achWatch();objWatch();storyWatch();igAfter()}
+function render(){if(chg){askRender();return}rWait=false;const ctu=[...document.querySelectorAll('#app .ctb')].flatMap(l=>[...l.querySelectorAll('input[data-o]')].filter(i=>i.value!==i.dataset.o).map(i=>[l.dataset.ctp,'cty' in i.dataset?'cty':'ctw',i.value]));dosSync();igCorte();cleanLineup();applyAgePend();syncAges();trackOvr();applyTheme();crumbs();document.body.classList.toggle('incar',!!cur);const tabX=[...document.querySelectorAll('#app>.tabs,#app>.mcs')].map(t=>t.scrollLeft);$('#app').classList.toggle('enter',entering);entering=false;$('#app').innerHTML=(cur||['home','new','tales'].includes(view.v))?V[view.v]():V.home();
+ document.querySelectorAll('#app>.tabs,#app>.mcs').forEach((t,i)=>{const o=t.querySelector('.on');if(tabX[i])t.scrollLeft=tabX[i];if(!o)return;const a=o.offsetLeft-t.offsetLeft-28,z=a+o.offsetWidth+56;if(a<t.scrollLeft)t.scrollLeft=a;else if(z>t.scrollLeft+t.clientWidth)t.scrollLeft=z-t.clientWidth});for(const[p,k,v]of ctu){const i=document.querySelector(`#app .ctb[data-ctp="${CSS.escape(p)}"] [data-${k}]`);if(i&&i.value!==v){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}fxHints($('#app'));achWatch();objWatch();storyWatch();igAfter()}
 /* Festa ao cadastrar um título conquistado na carreira */
 function champion(comp,year){const ti=(cur.tImg||{})[comp]||IMG.tr[comp];const el=document.createElement('button');el.className='champ';el.type='button';el.setAttribute('aria-label','Fechar');el.innerHTML=`<div class="cupw">${ti?`<img src="${esc(ti)}" alt="">`:cupSvg('#f7c948')}</div><b>Campeão!</b><span>${esc(comp)} · ${esc(year)}</span>`;document.body.append(el);
  const st=getComputedStyle(document.documentElement),C=[st.getPropertyValue('--acc'),st.getPropertyValue('--cA'),'#fff','#f7c948'];
@@ -2665,7 +2701,7 @@ $('#homeBtn').onclick=()=>go('home');
 $('#crumb').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go({v:b.dataset.go})});
 const app=$('#app');
 app.addEventListener('input',e=>{const t=e.target;
- if(t.id==='nQ'){draft.q=t.value;const pos=t.selectionStart;render();const n=$('#nQ');n.focus();n.setSelectionRange(pos,pos)}
+ if(t.id==='nQ'){draft.q=t.value;const pos=t.selectionStart;render();const n=$('#nQ');n.focus({preventScroll:true});n.setSelectionRange(pos,pos)}
  if(['nName','nCoach','nStart','nFmt'].includes(t.id))draft[{nName:'name',nCoach:'coach',nStart:'start',nFmt:'fmt'}[t.id]]=t.value;
 });
 app.addEventListener('change',e=>{const t=e.target;
