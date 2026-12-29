@@ -512,6 +512,22 @@ test('clássico: a vitória ganha a segunda imagem e o torcedor rival aparece no
   assert.ok(await rival.count() >= 2);
 });
 
+test('comentários: o adversário que ganhou vem zoar mesmo sem ser rival, e quem recebe resposta do treinador volta a falar', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 0, 2);
+  await p.menu('ig'); await p.evaluate(() => { const x = igFeed().find(x => x.ty === 'res'); igSheet(x.id); });
+  const com = p.locator('.icq');
+  await com.first().waitFor();
+  const dados = await p.evaluate(() => { const x = igFeed().find(x => x.ty === 'res'), T = igThr(x); return { rv: T.filter(c => c.rv).map(c => c.u), falas: T.flatMap(c => [c, ...c.r]).map(c => c.s), fã: T.find(c => c.k < 0 && !c.rv).u }; });
+  assert.ok(dados.rv.length >= 1, 'torcedor adversário nos comentários');
+  assert.ok(!dados.falas.some(s => /undefined|null|\{\w/.test(s)), 'nenhuma fala com lacuna');
+  await p.locator(`[data-cr="${dados.fã}"]`).first().click();
+  await p.locator('#icI').fill('A culpa foi minha, vou corrigir'); await p.locator('.icf .icg').click();
+  const fio = com.filter({ hasText: 'A culpa foi minha' });
+  await fio.locator('.icu b', { hasText: dados.fã }).nth(1).waitFor();
+});
+
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
