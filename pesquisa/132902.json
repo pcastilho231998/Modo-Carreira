@@ -6,7 +6,7 @@
  "apelido": [
   "o Rei do Norte",
   "gladiador",
-  "",
+  "northec",
   "06-27"
  ],
  "nome": "o North Esporte Clube",
@@ -20,6 +20,10 @@
  "estadio": [
   "Arena Credinor",
   4600
+ ],
+ "sociosIni": 150,
+ "sem": [
+  "base"
  ],
  "visual": {
   "e": "⚔️",
@@ -151,7 +155,10 @@
     "As sete estrelas do escudo tão acesas hoje",
     "Escolhi o North no lugar do time de BH que meu pai torce. Zero arrependimento ~ meu pai até hoje não aceitou > leva ele no Juvenção que passa",
     "Salgado plantou, {k} tá regando. E olha que aqui chove pouco ~ chove gol > hoje choveu",
-    "Time pra frente e sem se abrir todo. Era isso que o Salgado queria no North"
+    "Time pra frente e sem se abrir todo. Era isso que o Salgado queria no North",
+    "Até a Serra do Mel ouviu esse gol ~ daqui de cima deu pra ouvir mesmo > ouviu e comemorou",
+    "Hoje a janta é carne de sol na nata e ninguém me segura",
+    "Tropeiro parava em Montes Claros pra vender. Hoje o visitante para e entrega três pontos"
    ],
    "a:casa": [
     "João Botelho não dorme hoje ~ moro na rua de trás e confirmo > então desce que ainda tem gente na Guaporé",
@@ -163,7 +170,8 @@
    "a:fora": [
     "Quem sai de Montes Claros pra jogar já sai cansado. E ganhou",
     "Em 2024 a gente morria era fora de casa. Aprendeu, hein",
-    "Pode voltar pra Moc cantando ~ com parada pro pastel > e sem pressa hoje"
+    "Pode voltar pra Moc cantando ~ com parada pro pastel > e sem pressa hoje",
+    "Mais de quatrocentos quilômetros até BH e esse povo ainda canta na volta"
    ],
    "a:gol": [
     "Isso aí foi do tamanho daquele 5 a 2 no Pouso Alegre",
@@ -230,7 +238,8 @@
     "Cheerleader, fogos, mascote, telão... só faltou o gol"
    ],
    "n": [
-    "Eu acho pouco. E vocês, Norte de Minas?"
+    "Eu acho pouco. E vocês, Norte de Minas?",
+    "Dois pontos perdidos ou um ganho? O Mercado Municipal já tá dividido ~ a banca do queijo diz ganho > a do doce tá furiosa"
    ],
    "z": [
     "{N} segurou um time de 2022 e tá achando que é título"
@@ -253,13 +262,14 @@
     "Fênix no escudo não é enfeite. Levanta, North",
     "Gladiador cai no meio da arena, não na saída ~ bonito isso > li no caminhão, mas vale",
     "Quem é do sertão sabe esperar chuva. Espera esse time também",
-    "Ninguém larga no meio o que o Salgado começou por causa de um jogo. Segue, {k}"
+    "Ninguém larga no meio o que o Salgado começou por causa de um jogo. Segue, {k}",
+    "Cabeça erguida. Segunda tem banca aberta no Mercado e a gente tá lá de camisa do North"
    ],
    "b": [
     "Vídeo com inteligência artificial o clube faz. Marcação no segundo pau, não",
     "Internacionalizar a marca é lindo. Hoje eu queria só marcar o lateral deles",
     "Todo mundo falando de Série A em cinco anos e a gente não segura uma bola parada",
-    "Tanta seletiva pelo Norte de Minas e não acham um pra marcar o meio?",
+    "Tem gruta na Lapa Grande menos escura que esse meio de campo ~ lá pelo menos tem guia > e lanterna",
     "O Salgado queria a bola no pé. Hoje a gente nem viu a cor dela"
    ],
    "b:casa": [
@@ -328,7 +338,8 @@
     "Dia de almoçar cedo: arroz com pequi, camisa e North",
     "A TJI já tá afinando o tambor",
     "Hoje até a Sapucaia escuta a gente",
-    "Sai da frente que o Rei do Norte vai jogar"
+    "Sai da frente que o Rei do Norte vai jogar",
+    "Ônibus de Janaúba, carona de Bocaiúva, moto de Pirapora. Hoje todo caminho dá no North"
    ],
    "a:cl": [
     "Contra a URT eu nem almoço ~ almoça sim, vai ser longo > então só um pequizinho"
@@ -349,11 +360,12 @@
     "Vestiu a camisa das sete estrelas, já é nosso, {pn}",
     "Chegou mais um gladiador! Já levaram ele no Mercado?",
     "CT ele tem, campo bom ele tem, torcida ele tem. Agora joga, {pn}",
-    "{pn}, o Salgado achou esse CT bom e olha que ele vinha de Madri. Aproveita"
+    "{pn}, o Salgado achou esse CT bom e olha que ele vinha de Madri. Aproveita",
+    "Bem-vindo, {pn}. Aqui tem Serra do Mel, Lapa Grande e um sol pra cada um"
    ],
    "b": [
     "Nome bonito não ganha jogo em Patos. Quero ver suando no sol das quatro",
-    "Mais um de fora? E as crias do North, sobem quando?"
+    "Contrataram. Agora quero ver se aguenta viagem de ônibus até BH e volta sem reclamar"
    ],
    "n": [
     "Será que ele aguenta uma preparação em Montes Claros no calor de outubro? ~ ninguém aguenta > a gente aguenta reclamando"
@@ -365,10 +377,10 @@
     "Quem jogou nessa casa de ferro com a gente não é esquecido, {pn}",
     "Obrigado, gladiador. Leva um pedaço do Norte de Minas na mala",
     "Defendeu as sete estrelas direito. Boa sorte, {pn}",
-    "O plano do Salgado era formar e vender. Vai lá e mostra de onde você saiu, {pn}"
+    "{pn} vai embora sabendo o que é pequi, sol e Rua Guaporé. Isso ninguém tira"
    ],
    "b": [
-    "O plano não era revelar e vender caro? Vou esperar sentado esse caro",
+    "Espero que tenham vendido caro, porque barato aqui só o pastel do Mercado",
     "Todo ano o North troca metade do time e eu decoro tudo de novo"
    ],
    "n": [
@@ -380,11 +392,12 @@
     "Ficou em Montes Claros! O pequi segura ~ ninguém larga depois que aprende a roer > é ciência",
     "Esse já sabe até o atalho pro João Botelho, tem que ficar mesmo",
     "Boa, {pn}! Mais um ano de sol na cabeça com a gente",
-    "Manter a base do time é o que faltou em outros anos, gostei, North"
+    "Manter o time de um ano pro outro é o que faltou antes, gostei, North",
+    "Vai ter mais uma Expomontes com a gente, {pn}. Já escolhe a bota"
    ],
    "b": [
     "Renovou, agora honra igual o time que ganhou da URT",
-    "Bom. Mas quero ver renovar também com as crias daqui"
+    "Boa renovação. Agora segura também quem tá jogando bem"
    ],
    "n": [
     "Já dá título de cidadão montes-clarense pra ele ou espera mais um ano?"
@@ -412,7 +425,8 @@
     "Mais uma taça pro clube que muita gente chamou de fogo de palha ~ fogo sim, palha não > escreve isso na faixa",
     "Sete estrelas e mais uma taça pra estante",
     "Meu filho nasceu junto com o North. Já viu mais título que muito avô por aí",
-    "Chama os catopês, chama a charanga, hoje é Festa de Agosto fora de época"
+    "Chama os catopês, chama a charanga, hoje é Festa de Agosto fora de época",
+    "Pode tocar o sino da Catedral que hoje a missa é do North ~ de camisa e tudo > o padre é que não sabe ainda"
    ],
    "b": [
     "Agora aumentem esse estádio, pelo amor de Deus, que essa torcida não cabe mais nele"
@@ -424,7 +438,7 @@
   "up": {
    "a": [
     "SUBIU! O Norte de Minas subiu junto",
-    "De peneira em Januária pra isso aqui. Eu vi tudo",
+    "Do campo do Cassimiro pra isso aqui. Eu vi tudo",
     "Dessa vez sem precisar esperar tribunal ~ em 2025 foram onze dias de agonia > envelheci uns três anos",
     "Quem riu do nome em inglês vai ter que aprender a pronunciar ~ Nórti > é Nórti mesmo",
     "Rei do Norte de mudança pra um andar de cima",
@@ -458,7 +472,7 @@
     "Já tivemos penta e campeão da Europa no banco. Agora é a sua vez, {k}",
     "Só um pedido, {k}: lateral que ataca ~ herança do homem > essa parte a gente quer manter",
     "Pega a charanga, a praça e a responsabilidade, {k}",
-    "Segue os passos do Salgado, {k}: time pra frente e portão do CT aberto pra base ~ e lateral no ataque > esse item é obrigatório",
+    "Segue os passos do Salgado, {k}: time pra frente, bola no pé e sem se abrir todo ~ e lateral no ataque > esse item é obrigatório",
     "O Salgado abriu a picada no sertão. Agora caminha, {k}"
    ],
    "b": [
@@ -860,7 +874,10 @@
     "z": [
      "Meu sonho é escalar um time com gente das sete microrregiões. *Uma estrela do escudo para cada um*."
     ]
-   }
+   },
+   "quando": [
+    "nunca"
+   ]
   },
   {
    "q": "{k}, muita gente ainda estranha um clube do sertão mineiro com nome em inglês. Você também estranhou?",
@@ -994,7 +1011,10 @@
     "c": [
      "Assumo, mas preciso de campo, gente e paciência. *Base não se faz só com discurso*."
     ]
-   }
+   },
+   "quando": [
+    "nunca"
+   ]
   },
   {
    "q": "{k}, Míchel Salgado reclamou que o calendário do Mineiro não deixa tempo para treinar. Você pensa igual?",
@@ -1015,6 +1035,43 @@
      "Penso igual, só reclamo com outro sotaque. *Meu portunhol não ajudaria*."
     ]
    }
+  },
+  {
+   "q": "{k}, Míchel Salgado disse que o jogador brasileiro precisa de liberdade dentro do sistema. Quanto de liberdade o seu time tem?",
+   "r": {
+    "e": [
+     "Sem a bola, nenhuma. *Com ela, eu quero ver quem tem coragem*."
+    ],
+    "s": [
+     "A que eu dou. *Se der errado, a cobrança é comigo*."
+    ],
+    "l": [
+     "O elenco sabe usar. *Tem jogador aqui que resolve o que nenhuma prancheta resolve*."
+    ],
+    "b": [
+     "A mesma de quem vai ao Mercado com dinheiro contado. *Pode escolher, mas tem que voltar com o troco*."
+    ]
+   }
+  },
+  {
+   "q": "{k}, vem gente de Janaúba, Bocaiúva e Pirapora para ver o North. O time sente que joga por uma região inteira?",
+   "quando": [
+    "casa"
+   ],
+   "r": {
+    "u": [
+     "Sente. *Tem gente que viaja horas para ver noventa minutos, e isso mexe comigo*."
+    ],
+    "t": [
+     "Tem que sentir. *São sete estrelas no peito, não é enfeite*."
+    ],
+    "g": [
+     "Eu agradeço a cada um deles. *Quem pega estrada pela gente merece time inteiro em campo*."
+    ],
+    "a": [
+     "Sente, sem virar peso. *A região quer ajudar, não cobrar*."
+    ]
+   }
   }
  ],
  "resumo": [
@@ -1028,7 +1085,7 @@
   ],
   [
    "Os passos do Salgado",
-   "O que ele deixou dito antes de a bola rolar: futebol ofensivo e com posse, mas com equilíbrio; conhecer os atletas antes de escolher o sistema; dar liberdade ao jogador brasileiro; montar uma base que forme e venda atletas. Em dezembro de 2026 reclamou do calendário do Mineiro, que quase não deixa tempo para treinar. A sua carreira começa daí: o que vier em 2027 é você quem escreve."
+   "O que ele deixou dito antes de a bola rolar: futebol ofensivo e com posse, mas com equilíbrio; conhecer os atletas antes de escolher o sistema; e dar liberdade ao jogador brasileiro. Em dezembro de 2026 reclamou do calendário do Mineiro, que quase não deixa tempo para treinar. A sua carreira começa daí: o que vier em 2027 é você quem escreve."
   ],
   [
    "Fora de campo",
@@ -1037,6 +1094,10 @@
   [
    "A identidade",
    "O torcedor é gladiador, e o clube é o Rei do Norte. O escudo tem uma fênix, o sol do sertão e sete estrelas, uma para cada microrregião do Norte de Minas: Montes Claros, Bocaiúva, Janaúba, Januária, Grão Mogol, Salinas e Pirapora. As cores são azul e preto."
+  ],
+  [
+   "A cidade",
+   "Montes Claros tinha 414 mil habitantes no Censo de 2022 e fica a pouco mais de 420 km de Belo Horizonte. O Mercado Municipal nasceu em 1889, com os tropeiros, e é onde se acham pequi, queijo, doce e cachaça. Em volta ficam as grutas da Lapa Grande e a Serra do Mel. Em julho tem Expomontes."
   ],
   [
    "A casa",
@@ -1137,10 +1198,6 @@
    "https://noataque.com.br/futebol/campeonato-mineiro/time/north-ec/noticia/2026/11/07/idolo-do-real-madrid-michel-salgado-e-apresentado-como-novo-tecnico-do-north/"
   ],
   [
-   "Flashscore: a base e os planos de Míchel Salgado",
-   "https://www.flashscore.com.br/noticias/futebol-serie-d-por-que-um-time-da-serie-d-contratou-michel-salgado-ex-real-madrid/YmHyg1z2/"
-  ],
-  [
    "Itatiaia: Salgado e o calendário do Mineiro",
    "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/campeonato-mineiro/ex-real-madrid-michel-salgado-condena-campeonato-mineiro-nunca-vivi-algo-assim/"
   ],
@@ -1151,6 +1208,18 @@
   [
    "ge: Jequié na estreia da Copa do Brasil de 2027",
    "https://ge.globo.com/mg/grande-minas-vales/noticia/2026/12/12/em-estreia-na-copa-do-brasil-north-vai-enfrentar-o-jequie.ghtml"
+  ],
+  [
+   "IBGE: Montes Claros",
+   "https://www.ibge.gov.br/cidades-e-estados/mg/3143302.html"
+  ],
+  [
+   "Itatiaia: guia de Montes Claros",
+   "https://www.itatiaia.com.br/turismo/itatiaia-por-ai/guia-completo-de-montes-claros-e-os-tesouros-naturais-e-culturais-do-norte-de-minas/"
+  ],
+  [
+   "Diário do Grande ABC: Montes Claros e o Norte de Minas",
+   "https://www.dgabc.com.br/Noticia/4238131/montes-claros-se-firma-como-destino-completo-no-norte-de-minas"
   ],
   [
    "Instagram do North",

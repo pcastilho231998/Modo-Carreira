@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '.
 const arq = process.argv[2], D = JSON.parse(fs.readFileSync(arq, 'utf8')), base = JSON.parse(fs.readFileSync(path.join(raiz, 'base.json'), 'utf8'));
 const E = [], A = [], erro = (c, m) => { if (!c) E.push(m); }, aviso = (c, m) => { if (!c) A.push(m); };
 const T = base.teams.find(t => t[0] === D.id), nomes = new Set(base.teams.map(t => t[1])), dia = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s)) && new Date(s).toISOString().slice(0, 10) === s;
-const TIPOS = 'V E D claV claD dia new out ren inj cup up mar coach mem'.split(' '), COND = 'cl casa fora gol bom mau'.split(' '), TONS = [...'aegnsltfzjwuvkcrpxbi'], QUANDO = 'antes depois V E D casa fora classico bom mau'.split(' ');
+const TIPOS = 'V E D claV claD dia new out ren inj cup up mar coach mem'.split(' '), COND = 'cl casa fora gol bom mau'.split(' '), TONS = [...'aegnsltfzjwuvkcrpxbi'], QUANDO = 'antes depois V E D casa fora classico bom mau nunca'.split(' ');
 const LEG = [...'VED'].flatMap(k => [k, k + ':cl']).concat('new back stay ren cup up cla dia bye out loan sai coach mar num mes kit spo anv bday hist tbt ann idol'.split(' '));
 const campos = (s, ok, onde) => { for (const m of s.matchAll(/\{(\w+)\}/g)) erro(ok.includes(m[1]), `${onde}: campo {${m[1]}} não existe`); erro(!/[{}]/.test(s.replace(/\{\w+\}/g, '')), `${onde}: chave solta`); };
 
@@ -17,6 +17,8 @@ erro((D.rivais || []).length, 'falta rival'); for (const r of D.rivais || []) er
 for (const r of D.femininos || []) erro(nomes.has(r), `femininos: "${r}" não está no patch com esse nome`);
 if (D.estadio) erro(D.estadio[0] && D.estadio[1] > 500 && D.estadio[1] < 100000, 'estadio: [nome, capacidade]');
 if (D.socios !== undefined) erro(Number.isInteger(D.socios) && D.socios > 0, 'socios: número inteiro');
+if (D.sociosIni !== undefined) erro(Number.isInteger(D.sociosIni) && D.sociosIni > 0, 'sociosIni: número inteiro');
+for (const s of D.sem || []) erro(s === 'base', `sem: "${s}" não existe`);
 if (D.visual) { erro(!D.visual.s || /^[lh]$/.test(D.visual.s), 'visual.s: l ou h'); erro(!D.visual.l || D.visual.l.length === 2 && D.visual.l.every(x => x.length <= 22), 'visual.l: duas linhas de até 22 letras'); erro(!D.visual.c || D.visual.c.every(x => /^#[0-9a-f]{6}$/i.test(x)), 'visual.c: cores #rrggbb'); }
 const dd = new Set(); for (const [d, a, b, t] of D.datas || []) { erro(dia(d) && d < D.em, `datas: ${d} inválida`); erro(!dd.has(d), `datas: ${d} repetida`); dd.add(d); erro(a && b && t, `datas ${d}: faltam textos`); aviso(t && t[0] === t[0].toLowerCase(), `datas ${d}: o texto continua a frase "Há X anos, ..."`); aviso(a && a.length <= 14 && b.length <= 26, `datas ${d}: manchete comprida para a arte`); }
 aviso((D.datas || []).length >= 6, 'menos de 6 datas');

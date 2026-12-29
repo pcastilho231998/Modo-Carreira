@@ -1066,8 +1066,9 @@ test('pesquisa: arquivos publicados passam na conferência e o do North fala com
   await p.locator('[data-go="new"]').click(); await p.locator('#nQ').fill('North'); await p.locator('[data-club="North"]').click();
   await p.locator('[data-stw="0"]').click(); await p.locator('[data-act="create"]').click();
   await p.locator('.hcard[data-nav="dos"]', { hasText: 'chegou' }).waitFor();
-  const r = await p.dentro(() => { igFeed(); const k = igKit(), a = [igOc('URT'), k.h, k.nick, estOf().c, cur.trophies.length, dosPro('URT'), dosNv(), igCap({ id: 'x', ty: 'coach', d: '2027-01-02', t: { name: 'Pedro' } })]; delete cur.pq; render(); return { a, d: [igOc('URT'), dosPro('Portuguesa'), !!dosNv(), igKit().h] } });
-  assert.deepEqual(r.a.slice(0, 7), ['a URT', '💙🖤', 'o Rei do Norte', 4600, 3, 'pra URT', true]); assert.match(r.a[7], /torcida gladiadora/); assert.doesNotMatch(r.a[7], /#/);
+  const r = await p.dentro(() => { igFeed(); const k = igKit(), a = [igOc('URT'), k.h, k.nick, estOf().c, cur.trophies.length, dosPro('URT'), dosNv(), igCap({ id: 'x', ty: 'coach', d: '2027-01-02', t: { name: 'Pedro' } })]; const s = [socIni(), dosTem('dá chance pra base'), dosTem('bora North'), dosOf().perguntas.some(q => /base|seletiva/.test(q.q) && (q.quando || [])[0] !== 'nunca')]; delete cur.pq; render(); return { a, s, d: [igOc('URT'), dosPro('Portuguesa'), !!dosNv(), igKit().h] } });
+  assert.deepEqual(r.a.slice(0, 7), ['a URT', '💙🖤', 'o Rei do Norte', 4600, 3, 'pra URT', true]); assert.match(r.a[7], /torcida gladiadora/); assert.match(r.a[7], /#northec$/);
+  assert.deepEqual(r.s, [150, false, true, false]);
   assert.deepEqual(r.d, ['o URT', 'pro Portuguesa', false, '💙🧡']);
   assert.deepEqual(p.erros, []);
 });
