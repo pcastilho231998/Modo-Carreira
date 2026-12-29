@@ -1203,7 +1203,7 @@ test('digitação: contrato, salário e valor ficam à vista acima do teclado, e
   await p.locator('[data-act="addTransfer"]').click();
   for (const [s, v] of [['#tfY', '3'], ['#tfW', '50000'], ['#tfF', '12000000'], ['#tfXV', '1000'], ['#tfN', 'x']]) {
     await p.locator(s).tap(); await p.evaluate(() => window.__teclado(336));
-    await aVista(p, s); await p.keyboard.type(v);
+    await aVista(p, s); await p.keyboard.type(v); await p.waitForTimeout(400); /* dois toques seguidos no mesmo ponto virariam toque duplo */
     assert.equal(await p.locator(s).inputValue(), v);
   }
   assert.equal(await p.evaluate(() => scrollY), 0);
@@ -1231,4 +1231,67 @@ test('digitação: tocar no campo seguinte não perde o toque nem o que já foi 
   await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400);
   assert.equal(await a.locator('[data-cty]').inputValue(), '4');
   assert.equal(await b.locator('[data-ctw]').inputValue(), '70000');
+});
+
+/* ---------- Escolha do clube ---------- */
+const formClube = {
+  venda: async p => { await p.menu('transfers'); await p.locator('[data-act="addTransfer"]').click(); await p.locator('#tfT').selectOption('venda'); return ['#tfC', '#tfCL']; },
+  adversário: async p => { await p.menu('results'); await p.locator('[data-act="addMatch"]').click(); return ['#mfO', '#mfOL']; },
+};
+for (const [nome, abre] of Object.entries(formClube)) test(`clube (${nome}): o toque vale na linha toda, com a lista mudando no meio e depois de fechar o teclado`, async () => {
+  const p = await novo(conta()); await comTeclado(p); await p.abrir(); await criar(p);
+  const [I, L] = await abre(p), dedo = await p.context().newCDPSession(p);
+  const abrir = async () => { await p.locator(I).tap(); await p.evaluate(() => window.__teclado(336)); await p.waitForTimeout(500); };
+  const linha = i => p.locator(`${L} button`).nth(i), rotulo = i => linha(i).getAttribute('data-cn');
+  const toca = async (x, y, meio, ms = 60) => { await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); if (meio) await meio(); await p.waitForTimeout(ms); await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300); };
+  const conf = async n => { assert.equal(await p.locator(I).inputValue(), n); assert.ok(await p.locator(L).isHidden(), 'a lista fecha depois da escolha'); };
+  /* escudo, meio e ponta direita da linha */
+  for (const f of [.06, .5, .97]) { await abrir(); const n = await rotulo(2), b = await linha(2).boundingBox(); assert.ok(b.height >= 48); await toca(b.x + b.width * f, b.y + 4); await conf(n); }
+  /* beirada da lista, fora do botão */
+  { await abrir(); const n = await rotulo(1), b = await linha(1).boundingBox(); await toca(b.x - 2, b.y + 20); await conf(n); }
+  /* a lista é redesenhada com o dedo na tela */
+  { await abrir(); const n = await rotulo(2), b = await linha(2).boundingBox(); await toca(b.x + 80, b.y + 20, () => p.locator(I).evaluate(e => e.dispatchEvent(new Event('input', { bubbles: true })))); await conf(n); }
+  /* fecha o teclado e só depois escolhe */
+  { await abrir(); await p.locator(I).evaluate(e => e.blur()); await p.evaluate(() => window.__teclado(0)); await p.waitForTimeout(400); const n = await rotulo(2), b = await linha(2).boundingBox(); await toca(b.x + 80, b.y + 20); await conf(n); }
+  /* rolar a lista não escolhe nada */
+  { await abrir(); const antes = await p.locator(I).inputValue(), b = await linha(2).boundingBox(); await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 150, y: b.y + 20 }] }); for (let k = 1; k < 6; k++) await dedo.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 150, y: b.y + 20 - k * 15 }] }); await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300); assert.equal(await p.locator(I).inputValue(), antes); assert.ok(await p.locator(L).isVisible()); }
+  /* tocar fora fecha a lista */
+  await p.locator('#mTitle').tap(); await p.locator(L).waitFor({ state: 'hidden' });
+});
+
+/* iPhone (visto em gravação de tela): o app não fica sabendo do teclado; na primeira tecla o iOS empurra a tela inteira se o campo
+   estiver perto do teclado; e o iOS engole o clique quando algo muda na tela, então o app precisa valer pelo toque. */
+const iphone = p => p.addInitScript(() => {
+  Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)' });
+  /* só passam os cliques que o próprio app faz */
+  addEventListener('click', e => { if (e.isTrusted && !e.target.closest('select,input,a,label')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+});
+/* com a página ainda rolando, o app deixa o toque para o iPhone, que só para a rolagem */
+const toque = async l => { await l.evaluate(e => e.scrollIntoView({ block: 'center' })); await l.page().waitForTimeout(350); await l.tap(); };
+for (const encolhe of [false, true]) test(`digitação no iPhone: o campo fica na parte de cima e nada rola ao digitar nem ao fechar o teclado${encolhe ? ', mesmo se a página encolher' : ''}`, async () => {
+  const p = await novo(conta()); await iphone(p);
+  await p.abrir(); await toque(p.locator('[data-go="new"]')); await p.locator('#nQ').fill('Coritiba'); await toque(p.locator('[data-club="Coritiba"]'));
+  const zero = p.locator('[data-stw="0"]'); if (await zero.count()) await zero.tap();
+  await toque(p.locator('[data-act="create"]')); await toque(p.locator('#navB button', { hasText: 'Mercado' })); await toque(p.locator('#navT [data-nav="transfers"]'));
+  await toque(p.locator('[data-act="addTransfer"]')); await p.locator('#tfT').selectOption('venda');
+  await toque(p.locator('#tfPick')); await toque(p.locator('#mBody [data-i]').nth(3));
+  const topo = s => p.locator(s).evaluate(e => e.getBoundingClientRect().top);
+  for (const [s, v, fecha] of [['#tfF', '240000'], ['#tfW', '5000', 1], ['#tfO', '71', 1], ['#tfN', 'fim'], ['#tfF', '250000', 1]]) {
+    await toque(p.locator(s)); if (encolhe) await p.setViewportSize({ width: 390, height: 430 });
+    const t = await topo(s); assert.ok(t >= 0 && t < 844 * .36, `${s} em ${t}`);
+    await p.keyboard.type(v); await p.waitForTimeout(500);
+    assert.ok(Math.abs(await topo(s) - t) < 2, s + ' andou ao digitar'); assert.equal(await p.locator(s).inputValue(), v);
+    if (!fecha) continue;
+    await p.evaluate(() => document.activeElement.blur()); if (encolhe) await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
+    if (await p.evaluate(() => document.querySelector('#modal .sheet').scrollTop)) assert.ok(Math.abs(await topo(s) - t) < 2, s + ' andou ao fechar o teclado');
+  }
+  /* com o teclado aberto, um toque só escolhe o clube e um toque só salva */
+  await toque(p.locator('#tfC')); await p.keyboard.type('Hoff'); await toque(p.locator('#tfCL button', { hasText: 'Hoffenheim II' }));
+  assert.match(await p.locator('#tfC').inputValue(), /Hoffenheim II/); await p.locator('#tfCL').waitFor({ state: 'hidden' });
+  await toque(p.locator('#tfN')); await toque(p.locator('#tfS')); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const tr = (await p.local()).transfers.at(-1); assert.equal(tr.fee, 250000); assert.match(tr.club, /Hoffenheim II/);
+  /* rolar a página com o dedo em cima de um botão não clica nele */
+  const dedo = await p.context().newCDPSession(p), b = await p.locator('[data-act="addTransfer"]').boundingBox(), x = b.x + 40, y = b.y + 10;
+  await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let k = 1; k < 5; k++) await dedo.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - k * 15 }] }); await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await p.waitForTimeout(200); assert.ok(await p.locator('#modal').isHidden());
 });

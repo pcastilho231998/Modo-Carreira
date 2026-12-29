@@ -979,9 +979,12 @@ small.us{font:500 .82em/1.3 Poppins,sans-serif;color:var(--mut);letter-spacing:0
 .iga .fmr{z-index:2;left:7cqw;right:7cqw;top:28cqw;bottom:7cqw;display:flex;flex-direction:column;justify-content:space-evenly;color:#fff}.fmr>span{display:flex;align-items:center;gap:3cqw;text-align:left}.fmr b{flex:none;min-width:17cqw;font:800 9cqw/1 "Bodoni Moda",serif;white-space:nowrap}.fmr i{flex:1;font:600 4.2cqw/1.2 Montserrat,sans-serif;font-style:normal}.fmr u{display:flex;gap:1cqw;text-decoration:none}.fmr .c{width:8cqw;height:9.5cqw;object-fit:contain}.fmr.n1 b{font-size:7.6cqw}.fmr.n2 b{font-size:6.2cqw}.fmr.n2 i{font-size:3.7cqw}.fmr.n2 .c{width:6.5cqw;height:8cqw}
 /* digitando no celular: ver "Digitação" no script */
 @media(pointer:coarse){html:has(#modal:not([hidden])){overflow:hidden}
- body.typing .modal:not(.gone){top:var(--vt,0px);bottom:auto;height:var(--vh,100%)}body.typing .modal:not(.gone)>.sheet{max-height:calc(var(--vh,100dvh) - 10px)}
- body.typing .sheet .stick{position:static}body.typing .cta,body.typing #navB,body.typing main:has(>.cta)::after{visibility:hidden}
- body.typing main{padding-bottom:calc(140px + var(--kb,0px))}}
+ @media(max-width:600px){.modal:has(>.sheet.kpad){place-items:start stretch;padding-top:calc(34px + env(safe-area-inset-top,0px))}}.sheet.kpad{padding-bottom:var(--kp)!important}main.kpad{padding-bottom:var(--kp)!important}
+ body.typing .sheet .stick{position:static}body.typing .cta,body.typing #navB,body.typing main:has(>.cta)::after{translate:0 320px}}
+/* listas de clube: linha inteira é o alvo do toque */
+.cpl:not([hidden]){max-height:var(--pk,320px)!important;touch-action:pan-y;-webkit-user-select:none;user-select:none}.cpl button{min-height:50px;touch-action:manipulation}.cpl button *{pointer-events:none}.cpl button:active{background:var(--card2)}
+/* botões pequenos: a área do toque passa um pouco do desenho */
+@media(pointer:coarse){:is(.chip,.chipb,.ib,.btn.s):is(button,[data-mk],[data-sp],[data-th],[data-vw]):not(.cta,.stick *){position:relative}:is(.chip,.chipb,.ib,.btn.s):is(button,[data-mk],[data-sp],[data-th],[data-vw]):not(.cta,.stick *)::after{content:"";position:absolute;inset:-6px -3px}.thb{position:relative}.thb::after{content:"";position:absolute;inset:-7px -5px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1375,24 +1378,40 @@ window.addEventListener('change',e=>{chg=!!(e.target.closest&&e.target.closest('
 window.addEventListener('change',()=>{chg=false});
 document.addEventListener('focusout',()=>{if(rWait)askRender()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#app input[type=number]'))e.target.blur()});
-/* Teclado do celular: a janela passa a ocupar só a parte visível, os botões fixos saem de cima dos campos
-   e o campo tocado só rola se estiver escondido, sempre dentro da própria janela */
-if(matchMedia('(pointer:coarse)').matches){const vv=window.visualViewport,D=document.documentElement;let off=0,moved=false,tms=[],low=0;
- const area=()=>{const z=vv&&vv.scale>1.05;return vv&&!z?[vv.offsetTop,vv.height]:[0,innerHeight]};
- const size=()=>{const[t,h]=area();D.style.setProperty('--vt',t+'px');D.style.setProperty('--vh',h+'px');D.style.setProperty('--kb',Math.max(0,innerHeight-h)+'px')};
- const show=()=>{const a=typing();if(!a||moved)return;const inM=a.closest('.modal'),top=document.querySelector('.top'),[vt,vh]=area();
-  const f=a.closest('.f')||a,pick=a.closest('.cpk')?200:0;
-  for(let n=f.parentElement;n;n=n.parentElement){const pg=n===document.body;if(pg&&inM)break;
-   if(!pg&&!(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)))continue;
-   const b=f.getBoundingClientRect(),c=pg?{top:top?top.getBoundingClientRect().bottom:0,bottom:1e9}:n.getBoundingClientRect(),y0=Math.max(vt,c.top)+10,y1=Math.min(vt+vh,c.bottom)-14;
-   if(b.top>=y0&&b.bottom+pick<=y1)continue;const d=b.top<y0||b.height+pick>y1-y0?b.top-y0:b.bottom+pick-y1;pg?window.scrollBy(0,d):n.scrollTop+=d}};
- const later=()=>{tms.forEach(clearTimeout);tms=[60,380].map(t=>setTimeout(show,t))};
- document.addEventListener('focusin',()=>{if(!typing())return;clearTimeout(off);moved=false;low=area()[1];size();document.body.classList.add('typing');later()});
- document.addEventListener('focusout',()=>{clearTimeout(off);off=setTimeout(()=>{if(!typing())document.body.classList.remove('typing')},160)});
- document.addEventListener('touchmove',()=>{moved=true},{passive:true});
+/* Teclado do celular. No iPhone o app roda dentro de outra página e não sabe o tamanho do teclado. Na primeira tecla, se o campo estiver
+   perto do teclado, o iOS empurra a tela inteira e o campo some por cima. Por isso o campo tocado vai
+   sempre para a parte de cima da janela, em uma rolagem só, junto com o foco. */
+if(matchMedia('(pointer:coarse)').matches){const vv=window.visualViewport,B=document.body,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+ let off=0,low=0,big=innerHeight,up=false,t0=null,scr=0;
+ const H=()=>vv&&vv.scale<=1.05?vv.height:innerHeight,box=a=>{const m=a.closest('.modal');return m?m.querySelector('.sheet'):$('#app')};
+ const stuck=a=>a.closest('.icw');
+ /* espaço no fim para o último campo também poder subir */
+ const pad=(n,v)=>{n.classList.toggle('kpad',v>0);v>0?n.style.setProperty('--kp',v+'px'):n.style.removeProperty('--kp')};
+ const open=a=>{clearTimeout(off);if(up)return false;up=true;low=H();if(!stuck(a)){pad(box(a),Math.round(innerHeight*.6));B.classList.add('typing')}return true};
+ const place=a=>{if(stuck(a))return;big=Math.max(big,innerHeight);const S=box(a),pg=S.id==='app',f=a.closest('.f')||a,pk=a.closest('.cpk'),top=pg?document.querySelector('.top').getBoundingClientRect().bottom:Math.max(0,S.getBoundingClientRect().top),h=big,zone=Math.min((pk?.2:.34)*h,H()-120);
+  for(let n=f.parentElement;n&&n!==S;n=n.parentElement)if(n.scrollTop&&/auto|scroll/.test(getComputedStyle(n).overflowY)){const r=f.getBoundingClientRect(),c=n.getBoundingClientRect();if(r.top<c.top)n.scrollTop+=r.top-c.top-8}
+  const r=f.getBoundingClientRect();if(!(r.top>=top+6&&r.bottom<=zone)){const d=r.top-top-(pk?10:Math.min(52,h*.07));pg?window.scrollBy(0,d):S.scrollTop+=d}
+  if(pk)pk.style.setProperty('--pk',Math.max(170,Math.min(h*.5,H())-pk.getBoundingClientRect().bottom-12)+'px')};
+ /* fechou o teclado: tira só o espaço que sobra, sem mexer no que está na tela */
+ const shut=()=>{if(!up)return;up=false;B.classList.remove('typing');document.querySelectorAll('.kpad').forEach(n=>{const k=parseFloat(n.style.getPropertyValue('--kp'))||0,pg=n.id==='app',y=pg?scrollY:n.scrollTop,v=pg?innerHeight:n.clientHeight,t=pg?document.documentElement.scrollHeight:n.scrollHeight;pad(n,y>0?Math.max(0,Math.ceil(y+v-(t-k))):0)})};
+ /* Toque no iPhone. O iOS só manda o clique depois de fechar o teclado e de olhar se algo mudou na tela; se mudou, ele engole o clique
+    e a pessoa precisa tocar de novo. Aqui o toque vale na hora em que o dedo sai da tela, no lugar em que ele encostou. */
+ if(IOS){document.addEventListener('scroll',()=>{scr=Date.now()},{capture:true,passive:true});
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length===1&&Date.now()-scr>90?{x:t.clientX,y:t.clientY,n:Date.now(),el:e.target}:null},{capture:true,passive:true});
+  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(t0&&Math.hypot(t.clientX-t0.x,t.clientY-t0.y)>10)t0=null},{capture:true,passive:true});
+  document.addEventListener('touchcancel',()=>{t0=null},true);
+  document.addEventListener('touchend',e=>{const T=t0;t0=null;if(!T||e.defaultPrevented||e.touches.length||!e.cancelable||Date.now()-T.n>700)return;/* a tela pode ter se redesenhado com o dedo encostado */const el=T.el.isConnected?T.el:document.elementFromPoint(T.x,T.y);if(!el||!el.closest)return;
+   const l=el.closest('label'),b=el.closest('button,a,select,input,textarea,summary,video,audio'),a=b&&b.matches(TXT)?b:!b&&l&&l.control&&l.control.matches(TXT)?l.control:null,act=document.activeElement;
+   if(a){if(a.disabled||a.readOnly||a===act)return;e.preventDefault();open(a);place(a);a.focus({preventScroll:true});a.click();
+    try{a.type==='number'?a.value&&a.select():a.closest('.cpk')||a.setSelectionRange(a.value.length,a.value.length)}catch(x){}return}
+   if(b?!b.matches('button,summary'):l||getComputedStyle(el).cursor!=='pointer')return;if(b&&b.disabled)return;
+   e.preventDefault();if(typing()&&!el.closest('.icw'))act.blur();
+   el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:T.x,clientY:T.y}))},{passive:false})}
+ document.addEventListener('focusin',()=>{const a=typing();if(a){open(a);place(a)}});
+ document.addEventListener('focusout',()=>{clearTimeout(off);off=setTimeout(()=>{if(!typing())shut()},200)});
  /* no Android dá para fechar o teclado e o campo continuar escolhido: o menu e os botões voltam */
- const kbd=()=>{if(!typing())return;const h=area()[1];if(h>low+120){low=h;tms.forEach(clearTimeout);document.body.classList.remove('typing');return}if(h<low-120)document.body.classList.add('typing');low=Math.min(low,h);size();if(document.body.classList.contains('typing'))later()};
- if(vv){vv.addEventListener('resize',kbd);vv.addEventListener('scroll',()=>{if(typing())size()})}else window.addEventListener('resize',kbd)}
+ const kbd=()=>{const h=H();if(up&&h>low+120)shut();else if(!up&&typing()&&h<low-120){open(typing())}low=up?Math.min(low,h):h};
+ (vv||window).addEventListener('resize',kbd)}
 
 /* ---------- Utilidades de UI ---------- */
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}
@@ -1402,15 +1421,32 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[da
 function steppers(root){fxHints(root);root.querySelectorAll('input[type=number]:not([data-nostep])').forEach(inp=>{if(inp.parentNode.classList.contains('stp'))return;const w=document.createElement('div');w.className='stp';inp.parentNode.insertBefore(w,inp);const m=document.createElement('button'),pl=document.createElement('button');m.type=pl.type='button';m.textContent='−';pl.textContent='+';m.setAttribute('aria-label','Diminuir');pl.setAttribute('aria-label','Aumentar');w.append(m,inp,pl);
  const st=+(inp.dataset.step||1);const bump=d=>{const mn=inp.min!==''?+inp.min:-Infinity,mx=inp.max!==''?+inp.max:Infinity;inp.value=Math.min(mx,Math.max(mn,num(inp.value)+d*st));inp.dispatchEvent(new Event('input',{bubbles:true}))};m.onclick=()=>bump(-1);pl.onclick=()=>bump(1)})}
 let ghost=null;const dropGhost=()=>{if(ghost){ghost.remove();ghost=null}};
-function modal(title,html,onMount){const M=$('#modal'),was=!M.hidden||!!(ghost&&ghost.sync);dropGhost();if(!was){M.classList.add('in');setTimeout(()=>M.classList.remove('in'),450)}$('#mTitle').textContent=title;$('#mBody').innerHTML=html;$('#modal').hidden=false;$('#modal .sheet').scrollTop=0;onMount&&onMount($('#mBody'));steppers($('#mBody'))}
-function clubPicker(inp,box){const nr=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- const draw=()=>{const q=nr(inp.value.trim());let html='',n=0;const seen=new Set();
+function modal(title,html,onMount){const M=$('#modal'),was=!M.hidden||!!(ghost&&ghost.sync);dropGhost();if(!was){M.classList.add('in');setTimeout(()=>M.classList.remove('in'),450)}$('#mTitle').textContent=title;$('#mBody').innerHTML=html;$('#modal').hidden=false;{const h=$('#modal .sheet');h.classList.remove('kpad');h.style.removeProperty('--kp');h.scrollTop=0}onMount&&onMount($('#mBody'));steppers($('#mBody'))}
+/* Toque nas listas de clube. O clube é guardado quando o dedo encosta: se a lista se redesenha (escudo que chega, corretor do teclado)
+   ou o toque cai na beirada da linha, a escolha vale do mesmo jeito. Fechar o teclado não fecha mais a lista. */
+function pickTap(inp,box,draw,pick){let d=null,tm=0;
+ const near=e=>{const b=e.target.closest('button');if(b)return b;let m=null,k=13;for(const x of box.querySelectorAll('button')){const r=x.getBoundingClientRect(),y=Math.max(r.top-e.clientY,e.clientY-r.bottom,0);if(y<k){k=y;m=x}}return m};
+ const val=b=>b&&(b.dataset.cn||b.dataset.ta),done=v=>{clearTimeout(tm);tm=0;d=null;if(v)pick(v)};
+ box.addEventListener('mousedown',e=>{if(e.target.closest('button')||e.offsetX<box.clientWidth)e.preventDefault()});
+ box.addEventListener('pointerdown',e=>{clearTimeout(tm);tm=0;const v=e.isPrimary&&!e.button&&val(near(e));d=v?{v,x:e.clientX,y:e.clientY,s:box.scrollTop}:null;
+  const up=u=>{for(const t of['pointerup','pointercancel'])document.removeEventListener(t,up,true);if(!d||u.type==='pointercancel'||Math.hypot(u.clientX-d.x,u.clientY-d.y)>12||box.scrollTop!==d.s){d=null;return}
+   /* espera o clique normal; se ele não vier, escolhe assim mesmo */
+   const w=d.v;tm=setTimeout(()=>done(w),70)};
+  for(const t of['pointerup','pointercancel'])document.addEventListener(t,up,true)});
+ box.addEventListener('touchend',e=>{if(d&&tm&&e.cancelable){e.preventDefault();done(d.v)}},{passive:false});
+ box.addEventListener('click',e=>{const v=d?d.v:e.detail===0?val(e.target.closest('button')):'';if(v)done(v)});
+ inp.addEventListener('click',()=>{if(box.hidden)draw()});
+ const F=inp.closest('.f');if(F)F.addEventListener('click',e=>{if(!e.target.closest('input,select,button,label,.cpl'))inp.focus()});
+ inp.addEventListener('blur',()=>setTimeout(()=>{const v=inp.value.trim();if(inp.dataset.dig&&v&&document.activeElement!==inp&&[...box.querySelectorAll('button:not([data-livre])')].some(b=>val(b)===v))box.hidden=true},150));
+ inp.addEventListener('focus',()=>{delete inp.dataset.dig});inp.addEventListener('input',()=>{inp.dataset.dig=1})}
+{const off=e=>{const t=e.target,L=[...document.querySelectorAll('.cpl:not([hidden])')];if(L.length)setTimeout(()=>L.forEach(b=>{if(!(b.closest('.f')||b.parentNode).contains(t))b.hidden=true}),200)};document.addEventListener('pointerup',off);document.addEventListener('focusin',off)}
+function clubPicker(inp,box){const nr=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();let all=false;
+ const draw=()=>{const q=all?'':nr(inp.value.trim());let html='',n=0;const seen=new Set();
   for(const l of LEAGUES){const ts=l.t.filter(t=>!q||nr(t).includes(q));if(!ts.length)continue;html+=`<div class="gh">${esc(l.liga)}</div>`;for(const t of ts.slice().sort((a,b)=>a.localeCompare(b,'pt'))){if(n>=80)break;seen.add(t);html+=`<button type="button" data-cn="${esc(t)}"><span data-crn="${esc(t)}">${crestOf(t,'cr sm')}</span>${esc(t)}</button>`;n++}if(n>=80)break}
-  if(q&&!seen.has(inp.value.trim()))html+=`<button type="button" data-cn="${esc(inp.value.trim())}"><span class="cr sm cri">+</span>Usar “${esc(inp.value.trim())}”</button>`;
+  if(q&&!seen.has(inp.value.trim()))html+=`<button type="button" data-cn="${esc(inp.value.trim())}" data-livre><span class="cr sm cri">+</span>Usar “${esc(inp.value.trim())}”</button>`;
   box.innerHTML=html||'<p class="mut small" style="padding:10px">Nenhum clube.</p>';box.hidden=false};
- inp.addEventListener('focus',draw);inp.addEventListener('input',draw);
- box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-cn]');if(b){inp.value=b.dataset.cn;box.hidden=true;inp.blur()}});
- inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150))}
+ /* ao tocar aparece a lista toda; digitando, filtra */inp.addEventListener('focus',()=>{all=true;draw();setTimeout(()=>{if(document.activeElement===inp)inp.select()},0)});inp.addEventListener('input',()=>{all=false;draw()});
+ pickTap(inp,box,draw,v=>{inp.value=v;box.hidden=true;inp.blur()})}
 /* Adversário do resultado: campo de busca com escudos. Série A/B vêm da classificação da temporada; digitando, aparecem também os outros clubes do FC 27 */
 function oppPicker(inp,box,crest,getComp,sid){const nr=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let showAll=false;
  const btn=t=>`<button type="button" data-cn="${esc(t)}"><span data-crn="${esc(t)}">${crestOf(t,'cr sm')}</span>${esc(t)}</button>`;
@@ -1418,13 +1454,12 @@ function oppPicker(inp,box,crest,getComp,sid){const nr=x=>String(x).normalize('N
   for(const[g,ts]of oppGroups(getComp(),sid)){const f=ts.filter(t=>!q||nr(t).includes(q));f.forEach(t=>seen.add(t));if(f.length)html+=`<div class="gh">${esc(g)}</div>`+f.map(btn).join('')}
   if(q){let n=0,o='';for(const l of LEAGUES){const ts=l.t.filter(t=>t!==cur.club&&!seen.has(t)&&nr(t).includes(q)).sort((a,b)=>a.localeCompare(b,'pt'));for(const t of ts){if(n>=40)break;seen.add(t);o+=btn(t);n++}}
    if(o)html+=`<div class="gh">Outros clubes do FC 27</div>`+o;
-   if(!seen.has(raw))html+=`<button type="button" data-cn="${esc(raw)}"><span class="cr sm cri">+</span>Usar “${esc(raw)}”</button>`}
+   if(!seen.has(raw))html+=`<button type="button" data-cn="${esc(raw)}" data-livre><span class="cr sm cri">+</span>Usar “${esc(raw)}”</button>`}
   else html+='<p class="mut small" style="padding:8px 10px 10px">Outro clube: digite o nome para buscar em todo o FC 27.</p>';
   box.innerHTML=html||'<p class="mut small" style="padding:10px">Nenhum clube.</p>';box.hidden=false};
  const setCrest=()=>{const v=inp.value.trim();crest.dataset.crn=v;crest.innerHTML=v?crestOf(v,'cr sm'):'<span class="cr sm cri">?</span>'};
  inp.addEventListener('focus',()=>{showAll=true;draw();setTimeout(()=>inp.select(),0)});inp.addEventListener('input',()=>{showAll=false;draw();setCrest()});
- box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-cn]');if(b){inp.value=b.dataset.cn;box.hidden=true;setCrest();inp.blur()}});
- inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));setCrest()}
+ pickTap(inp,box,draw,v=>{inp.value=v;box.hidden=true;setCrest();inp.blur()});setCrest()}
 function listSearch(b){const L=b.querySelector('.list');if(!L||b.querySelector('.lsq'))return;const w=document.createElement('div');w.className='f';w.innerHTML='<input class="lsq" type="search" placeholder="Buscar jogador" aria-label="Buscar jogador">';L.before(w);const nr=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  w.firstChild.oninput=e=>{const q=nr(e.target.value.trim());L.querySelectorAll('.li').forEach(li=>{li.style.display=!q||nr(li.textContent).includes(q)?'':'none'})}}
 const close=()=>{const M=$('#modal');dropGhost();if(!M.hidden){const g=ghost=M.cloneNode(true);const y=M.querySelector('.sheet').scrollTop;g.className='modal gone';g.inert=true;g.setAttribute('aria-hidden','true');g.removeAttribute('id');const vs=M.querySelectorAll('input,select,textarea');g.querySelectorAll('input,select,textarea').forEach((e,i)=>{if(e.type!=='file')e.value=vs[i].value});g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.sync=true;M.after(g);g.querySelector('.sheet').scrollTop=y;setTimeout(()=>{g.sync=false},0);setTimeout(()=>{g.remove();if(ghost===g)ghost=null},280)}M.classList.remove('in');M.hidden=true;$('#mBody').innerHTML=''};
@@ -1571,12 +1606,11 @@ function teamsModal(sid,comp){const nr=x=>String(x).normalize('NFD').replace(/[\
   const draw=()=>{const raw=inp.value.trim();const q=nr(raw);let html='';const seen=new Set(have());
    for(const[gl,ts]of groups()){const f=ts.filter(t=>!q||nr(t).includes(q));f.forEach(t=>seen.add(t));if(f.length)html+=`<div class="gh">${esc(gl)}</div>`+f.map(btn).join('')}
    if(q){let n=0,o='';for(const l of LEAGUES){for(const t of l.t.filter(t=>!seen.has(t)&&nr(t).includes(q))){if(n>=30)break;seen.add(t);o+=btn(t);n++}}if(o)html+=`<div class="gh">Outros clubes do FC 27</div>`+o;
-    if(!seen.has(raw))html+=`<button type="button" data-ta="${esc(raw)}"><span class="cr sm cri">+</span>Usar “${esc(raw)}”</button>`}
+    if(!seen.has(raw))html+=`<button type="button" data-ta="${esc(raw)}" data-livre><span class="cr sm cri">+</span>Usar “${esc(raw)}”</button>`}
    box.innerHTML=html||'<p class="mut small" style="padding:10px">Nenhum clube.</p>';box.hidden=false};
   const add=t=>{const X=T();if(t&&t!==cur.club&&!X.teams.includes(t))X.teams.push(t);save();drawCur();render()};
   inp.addEventListener('focus',draw);inp.addEventListener('input',draw);
-  box.addEventListener('mousedown',e=>e.preventDefault());
-  box.addEventListener('click',e=>{const x=e.target.closest('[data-ta]');if(!x)return;add(x.dataset.ta);inp.value='';draw()});
+  pickTap(inp,box,draw,v=>{add(v);inp.value='';draw()});
   b.addEventListener('click',e=>{const x=e.target.closest('[data-tx]');if(x){const X=T();X.teams=X.teams.filter(t=>t!==x.dataset.tx);if(X.adj)delete X.adj[x.dataset.tx];if(Array.isArray(X.ord))X.ord=X.ord.filter(t=>t!==x.dataset.tx);save();drawCur();render();if(!box.hidden)draw();return}
    if(e.target.closest('[data-tall]')){M.mates.forEach(t=>{const X=T();if(!X.teams.includes(t)&&t!==cur.club)X.teams.push(t)});save();drawCur();render();if(!box.hidden)draw();return}
    if(!e.target.closest('.cpk'))box.hidden=true});
