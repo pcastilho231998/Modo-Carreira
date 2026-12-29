@@ -1035,11 +1035,12 @@ test('pesquisa: quando o arquivo chega, imprensa, torcida, legenda, estádio e d
     const s = cur.seasons[0].id;
     for (let i = 0; i < 24; i++) cur.matches.push({ id: 'z' + i, season: s, comp: 'Brasileirão Série D', phase: 'Regular', round: String(i + 1), opp: i % 6 ? 'Itabaiana' : 'CRB', venue: i % 2 ? 'casa' : 'fora', gf: [2, 1, 0][i % 3], ga: 1, period: 'reg', date: `2026-0${3 + (i / 6 | 0)}-${10 + i % 6 * 3}`, goals: [] });
     render();
-    const F = igFeed().filter(q => q.ty === 'res'), com = F.map(q => igThr(q).flatMap(c => [c.s, ...c.r.map(r => r.s)])), cap = F.map(q => igCap(q)), Q = F.map(q => pressOf(q.m));
-    return { nick: igKit().nick, com, cap, ve: Q.flatMap(q => q.qs.map(x => x.v)), loc: Q.filter(q => q.qs.some(x => /^dq/.test(x.key))).length, est: estOf().n, datas: igKit().hist.length, n: F.length };
+    const pq = new Set(Object.values(dosHas().falas).flatMap(g => Object.values(g).flat()).map(t => t.split(' ~ ')[0]));
+    const F = igFeed().filter(q => q.ty === 'res'), loc0 = F.filter(q => igThr(q).some(c => pq.has(c.tp))).length, com = F.map(q => igThr(q).flatMap(c => [c.s, ...c.r.map(r => r.s)])), cap = F.map(q => igCap(q)), Q = F.map(q => pressOf(q.m));
+    return { loc0, nick: igKit().nick, com, cap, ve: Q.flatMap(q => q.qs.map(x => x.v)), loc: Q.filter(q => q.qs.some(x => /^dq/.test(x.key))).length, est: estOf().n, datas: igKit().hist.length, n: F.length };
   });
   assert.equal(d.n, 24); assert.equal(d.nick, 'o Azulão'); assert.equal(d.datas, 2);
-  const T = d.com.flat(), loc = d.com.filter(c => c.some(s => /trapich|mutange|maceió|azulão|azulin|2026|paju|da d pra a|campeão que resiste|regata|galo cantou/i.test(s))).length;
+  const T = d.com.flat(), loc = d.loc0;
   if (process.env.VER) console.log('posts com fala do clube', loc, 'coletivas com pergunta da cidade', d.loc, 'legendas', d.cap.filter(s => /União e força|Maceió dorme|Multidões é azul|gente resiste/i.test(s)).length);
   assert.ok(loc >= 12, 'metade dos posts tem fala do clube'); assert.ok(d.loc >= 5);
   assert.ok(d.cap.some(s => /União e força|Maceió dorme|Multidões é azul|gente resiste/i.test(s)));
