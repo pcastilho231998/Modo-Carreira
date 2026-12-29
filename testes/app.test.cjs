@@ -856,3 +856,26 @@ test('escalação: a vaga vazia usa a faixa do Simulador pela importância e lev
   await p.locator('.pitch [data-slot="1"]').click(); await p.locator('#bwX').click();
   await p.locator('.bneed', { hasText: 'Falta 1 jogador' }).waitFor();
 });
+
+/* ---------- Sócio-torcedor ---------- */
+test('sócio-torcedor: sobe com vitória, cai na má fase e o número inicial pode ser editado', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const soc = async () => { await p.menu('public'); return +(await p.locator('.soc .kyn').innerText()).replace(/\D/g, ''); };
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 0);
+  const a = await soc();
+  assert.ok(a > 35000, 'o Coritiba parte de 35.000 sócios e a vitória soma');
+  await temporada(p, 'results');
+  for (const t of ['Grêmio', 'Bahia', 'Vitória']) await jogo(p, t, 0, 1);
+  const b = await soc();
+  assert.ok(b < a);
+  await p.locator('.soc').click();
+  await p.locator('.kyl .li', { hasText: 'Má fase' }).first().waitFor();
+  /* a soma dos motivos fecha com a diferença da temporada */
+  const v = await p.locator('.kyl').first().locator('.kyn').allInnerTexts();
+  assert.equal(v.reduce((s, x) => s + (x.startsWith('−') ? -1 : 1) * +x.replace(/\D/g, ''), 0), b - 35000);
+  await p.locator('[data-soc]').click();
+  await p.locator('#soN').fill('10000'); await p.locator('#soO').click();
+  await p.locator('.note', { hasText: '10.000' }).waitFor();
+  await naConta(c, k => k.soc === 10000, 'número inicial na conta');
+});
