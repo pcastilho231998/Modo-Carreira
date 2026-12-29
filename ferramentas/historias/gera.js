@@ -1,4 +1,4 @@
-/* junta textos e capítulos e grava historias.json. Uso: node gera.js <saida> */
+/* junta textos e capítulos e grava historias.json. Uso: node gera.js <saida> [todas]. Sem "todas", a Série A escrita e ainda não aprovada fica de fora */
 const fs=require('fs'),D=require('./v0.js'),C=require('./caps.js'),ID={vas:569,int:1048,gua:111049,csa:113677};
 const T={/* textos ajustados para oito temporadas */
 'O último ano de Alan Patrick':{t:'O herdeiro de Alan Patrick',g:'Ele tem 35 anos e ainda é dos melhores do time. Falta alguém para depois.',h:'Alan Patrick podia ter saído depois da queda. No patch, ele continua no elenco, com 76 de OVR, ao lado de Rochet e Maripán. Você tem uma ou duas temporadas com ele para voltar à Série A, e as seguintes para mostrar quem fica com a 10.',r:'Enquanto quiser jogar, Alan Patrick não pode ser vendido nem emprestado.'},
@@ -13,6 +13,6 @@ const T={/* textos ajustados para oito temporadas */
 'O Gre-Nal que sobrou':{h:'O Grêmio ganhou o Gauchão, chegou à final da Copa do Brasil e viu o Inter cair, tudo no mesmo ano. Enquanto os dois não estiverem na mesma divisão, os clássicos são poucos. O primeiro é logo no estadual.'}};
 const O={v:1,clubes:{}};for(const k in D){if(D[k].h.length!==C[k].length)throw k;O.clubes[ID[k]]={de:D[k].de,h:D[k].h.map((s,i)=>{const {n,...x}={...s,...(T[s.t]||{})};if(C[k][i].length!==8)throw s.t;return{...x,c:C[k][i]}})}}
 /* demais clubes: já escritos com oito capítulos (pecas.js). Capítulo repetido na mesma história ganha "de novo" */
-for(const X of [require('./serie_a1.js'),require('./serie_a2.js')])for(const id in X){if(O.clubes[id])throw id;for(const h of X[id].h){const S=new Set();for(const c of h.c){if(S.has(c[0]))c[0]+=' de novo';S.add(c[0])}}O.clubes[id]=X[id]}
+for(const X of [...(process.argv[3]==='todas'?[require('./serie_a1.js'),require('./serie_a2.js')]:[]),require('./serie_cd1.js'),require('./serie_cd2.js')])for(const id in X){if(O.clubes[id])throw id;for(const h of X[id].h){const S=new Set();for(const c of h.c){if(S.has(c[0]))c[0]+=' de novo';S.add(c[0])}}O.clubes[id]=X[id]}
 for(const t in T)if(!Object.values(D).some(d=>d.h.some(s=>s.t===t)))throw'sem '+t;
 fs.writeFileSync(process.argv[2],JSON.stringify(O,null,1).replace(/\n {5,}/g,' '));console.log(fs.statSync(process.argv[2]).size)
