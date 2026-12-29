@@ -306,7 +306,7 @@ test('imprensa: a promessa fica guardada, volta uma vez quando é cumprida e a t
   await tom(p, 1, 'Prometer');
   await q.locator('.cvz').waitFor();
   const frase = (await q.locator('.cvr p').innerText());
-  assert.match(await p.locator('.sect', { hasText: 'O que a imprensa guardou' }).locator('+ .list').innerText(), /Em aberto/);
+  assert.match(await p.locator('.sect', { hasText: 'Promessas e apostas' }).locator('+ .list').innerText(), /Em aberto/);
   /* o fim da temporada com o time campeão cumpre qualquer meta da liga */
   await editar(p, k => { const s = k.seasons[0], m = k.matches[0]; k.trophies.push({ id: 'tx', comp: 'Brasileirão Série A', year: s.label }); k.matches.push({ ...m, id: 'fim', opp: 'Athletico-PR', date: String(+m.date.slice(0, 4) + 1) + m.date.slice(4), goals: [] }); });
   await p.menu('press');
@@ -319,7 +319,7 @@ test('imprensa: a promessa fica guardada, volta uma vez quando é cumprida e a t
   await p.menu('press');
   await p.locator('.cvi').nth(1).waitFor();
   assert.equal(await p.locator('.cvq p', { hasText: 'você disse' }).count(), 0, 'cada promessa é cobrada uma vez só');
-  await p.locator('.sect', { hasText: 'O que a imprensa guardou' }).locator('+ .list button', { hasText: 'Cumprida' }).click();
+  await p.locator('.sect', { hasText: 'Promessas e apostas' }).locator('+ .list button', { hasText: 'Cumprida' }).click();
   await p.locator('.cvr p', { hasText: frase }).waitFor();
 });
 
