@@ -6973,8 +6973,8 @@ function storyWatch(){if(!cur||!cur.story){stB=null;return}let R;try{R=storyRun(
 const DSI=NAVI('<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>');
 let DOS={},DOSU=[],DOSK='',DOSF={};
 const dosId=()=>cur&&(cur.clubId||(TEAMN[cur.club]||{}).id)||0;
-/* null = ainda não existe; undefined = ainda não sei */
-function loadDos(id){if(!id||DOS[id]!==undefined||DOSF[id]>3||LB['dos'+id])return;LB['dos'+id]=fetch(`pesquisa/${id}.json`,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{let o=null;try{o=JSON.parse(t)}catch(e){}DOS[id]=o&&o.clube?o:null;reRender()}).catch(()=>{DOSF[id]=(DOSF[id]||0)+1;setTimeout(()=>{delete LB['dos'+id];if(dosId()===id)loadDos(id)},4000)})}
+/* null = ainda não existe; undefined = ainda não sei (sem internet, o pedido aparece do mesmo jeito) */
+function loadDos(id){if(!id||DOS[id]!==undefined||DOSF[id]>3||LB['dos'+id])return;LB['dos'+id]=fetch(`pesquisa/${id}.json`,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{let o=null;try{o=JSON.parse(t)}catch(e){}DOS[id]=o&&o.clube?o:null;reRender()}).catch(()=>{DOSF[id]=(DOSF[id]||0)+1;reRender();setTimeout(()=>{delete LB['dos'+id];if(dosId()===id)loadDos(id)},4000)})}
 const dosHas=()=>DOS[dosId()]||null,dosOf=()=>cur&&cur.pq&&cur.pq.on?dosHas():null;
 /* condição das falas: "a:cl" só entra em clássico, e assim por diante */
 const DOSC={cl:x=>x.cl,casa:x=>x.ca,fora:x=>x.fo,gol:x=>x.df>=3,bom:x=>x.bom,mau:x=>x.mau};
@@ -6997,7 +6997,7 @@ const dosV=(m,i,v)=>{const D=dosOf(),L=D&&D.imprensa;if(!L||!L.length)return v;c
 const prVe=v=>v[0]==='='?esc(v.slice(1)):'Repórter de '+esc(v);
 /* cartão do Início: só em carreira criada depois desta tela, até a pesquisa chegar ou ele esconder */
 function dosCard(){const q=cur.pq,D=dosOf();if(!q||!q.on||cur.fim)return'';if(D)return q.v===D.em?'':`<button class="hcard" data-nav="dos"><span class="hi">${DSI}</span><span class="sp"><b>A pesquisa ${esc(igDoc(cur.club))} chegou</b><small>Imprensa, torcida e posts já falam do clube</small></span><span class="go" aria-hidden="true">›</span></button>`;
- return q.x||DOS[dosId()]!==null?'':`<button class="hcard" data-nav="dos"><span class="hi">${DSI}</span><span class="sp"><b>Deixar a carreira com a cara ${esc(igDoc(cur.club))}</b><small>Copie o pedido de pesquisa e cole no chat do projeto</small></span><span class="go" aria-hidden="true">›</span></button>`}
+ return q.x||DOS[dosId()]===undefined&&!DOSF[dosId()]?'':`<button class="hcard" data-nav="dos"><span class="hi">${DSI}</span><span class="sp"><b>Deixar a carreira com a cara ${esc(igDoc(cur.club))}</b><small>Copie o pedido de pesquisa e cole no chat do projeto</small></span><span class="go" aria-hidden="true">›</span></button>`}
 /* história para quem começou do zero, enquanto está na primeira temporada */
 const talePick=()=>!cur.story&&!cur.fim&&cur.seasons.length===1&&(loadTales(),talesOf(cur.club))?`<button class="hcard" data-nav="tales" style="margin-bottom:12px"><span class="hi">${STI}</span><span class="sp"><b>Escolher uma história</b><small>Vale enquanto você está na primeira temporada</small></span><span class="go" aria-hidden="true">›</span></button>`:'';
 /* O pedido, já com o que o app sabe da carreira e com o que falta para este clube */
@@ -7043,7 +7043,7 @@ REGRAS
 NO FIM
 Rode a conferência e os testes. Se passarem, publique no app e abra o pull request. Depois me conte em poucas linhas o que você achou de mais interessante, o que não conseguiu confirmar e onde vou ver as mudanças.${H?'':'\n\nOs recordes vêm do Transfermarkt. Se ele não abrir na nuvem, me avise para eu deixar o computador ligado com o app do Claude aberto.'}`}
 V.dos=()=>{const D=dosHas(),on=!!(cur.pq&&cur.pq.on),d=igDoc(cur.club);if(!dosId())return'<h1>Pesquisa do clube</h1><div class="empty">A pesquisa vale para clubes que estão no patch.</div>';
- if(DOS[dosId()]===undefined)return`<h1>Pesquisa do clube</h1><div class="empty">${DOSF[dosId()]?'Não consegui conferir se já existe uma pesquisa. Confira a internet.':'Procurando a pesquisa…'}</div>`;
+ if(DOS[dosId()]===undefined&&!DOSF[dosId()])return'<h1>Pesquisa do clube</h1><div class="empty">Procurando a pesquisa…</div>';
  if(D&&on){if(cur.pq.v!==D.em){cur.pq.v=D.em;save()}
   return`<h1>Pesquisa ${esc(d)}</h1><p class="stx" style="margin-top:8px">Feita em ${fmtDate(D.em)}. Vale para a imprensa, a torcida, o Instagram e as datas do clube nesta carreira.</p>${talePick()}
 ${(D.resumo||[]).map(([t,x])=>`<div class="sect">${esc(t)}</div><p class="stx" style="margin-top:4px">${esc(x)}</p>`).join('')}

@@ -1076,3 +1076,8 @@ test('pesquisa: quem começou do zero escolhe a história na primeira temporada'
   await p.locator('.obj.stf').first().waitFor();
   assert.equal((await p.local()).story.c.length, 8);
 });
+
+test('pesquisa: se a busca do arquivo falhar, o pedido aparece do mesmo jeito', async () => {
+  const p = await novo(); await p.route('**/pesquisa/*.json', r => r.abort()); await p.abrir(); await csa(p);
+  await p.locator('.hcard[data-nav="dos"]').click(); await p.locator('#dosT').waitFor();
+});
