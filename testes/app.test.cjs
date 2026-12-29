@@ -291,6 +291,63 @@ test('coletiva: outra resposta, resposta escrita à mão e outra fala do jogador
   assert.deepEqual(p.erros, []);
 });
 
+/* ---------- Memória da imprensa ---------- */
+const editar = async (p, f, ...a) => { await p.waitForTimeout(900); await p.evaluate(([src, a]) => { const L = JSON.parse(localStorage.getItem('fc27_careers_v1')); (0, eval)('(' + src + ')')(L[0], ...a); L[0].upd = Date.now(); localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); }, [f.toString(), a]); await p.abrir(); await p.locator('.scard[data-open]').click(); };
+
+test('imprensa: a promessa fica guardada, volta uma vez quando é cumprida e a troca de tom desfaz', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Athletico-PR', 2, 1);
+  await p.menu('press');
+  const q = p.locator('.cvi').nth(1);
+  await q.locator('.cvq p', { hasText: 'Série A' }).waitFor();
+  await tom(p, 1, 'Acalmar');
+  assert.equal(await p.locator('.cvz').count(), 0, 'pedir calma não é promessa');
+  await tom(p, 1, 'Prometer');
+  await q.locator('.cvz').waitFor();
+  const frase = (await q.locator('.cvr p').innerText());
+  assert.match(await p.locator('.sect', { hasText: 'Promessas e apostas' }).locator('+ .list').innerText(), /Em aberto/);
+  /* o fim da temporada com o time campeão cumpre qualquer meta da liga */
+  await editar(p, k => { const s = k.seasons[0], m = k.matches[0]; k.trophies.push({ id: 'tx', comp: 'Brasileirão Série A', year: s.label }); k.matches.push({ ...m, id: 'fim', opp: 'Athletico-PR', date: String(+m.date.slice(0, 4) + 1) + m.date.slice(4), goals: [] }); });
+  await p.menu('press');
+  const cob = p.locator('.cvi').nth(1);
+  await cob.locator('.cvq p', { hasText: 'Promessa cumprida' }).waitFor();
+  const lembra = (await cob.locator('.cvq p').innerText()).match(/“(.+)”/)[1];
+  assert.ok(frase.toLowerCase().includes(lembra.toLowerCase()), 'a imprensa repete a frase dele');
+  await tom(p, 1, 'Comemorar'); await tom(p, 0, 'Acalmar');
+  await editar(p, k => { const m = k.matches.find(x => x.id === 'fim'); k.matches.push({ ...m, id: 'fim2', date: m.date.slice(0, 8) + '28' }); });
+  await p.menu('press');
+  await p.locator('.cvi').nth(1).waitFor();
+  assert.equal(await p.locator('.cvq p', { hasText: 'você disse' }).count(), 0, 'cada promessa é cobrada uma vez só');
+  await p.locator('.sect', { hasText: 'Promessas e apostas' }).locator('+ .list button', { hasText: 'Cumprida' }).click();
+  await p.locator('.cvr p', { hasText: frase }).waitFor();
+});
+
+test('imprensa: aposta em jogador volta com os gols dele, e resposta escrita só vale se ele quiser', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Athletico-PR', 1, 0);
+  /* um atacante recém-chegado */
+  await p.waitForTimeout(900);
+  const nome = await p.evaluate(() => JSON.parse(localStorage.getItem('fc27_careers_v1'))[0].squad.filter(x => x.pos === 'ATA').sort((a, b) => b.ovr - a.ovr)[0].name);
+  await editar(p, (k, n) => { const m = k.matches[0], j = k.squad.find(x => x.name === n); j.ovr = 90; k.squad.forEach(x => { if (x !== j && x.age <= 20) x.age = 25; }); k.transfers.push({ id: 'tr', pid: j.id, name: n, type: 'compra', season: m.season, date: m.date, club: 'Santos', fee: 0 }); }, nome);
+  await p.menu('press');
+  const q = p.locator('.cvi').nth(1);
+  for (let i = 0; i < 8 && !(await q.locator('.cvq p').innerText()).includes(nome); i++) await q.locator('[data-prq]').click();
+  await q.locator('.cvq p', { hasText: nome }).waitFor();
+  await q.locator('.cvs .all').click(); await p.locator('#prO').click();
+  await p.locator('#prT').fill('Esse menino vai fazer história. Escrevam.');
+  await p.locator('#prV').uncheck(); await p.locator('#prOk').click();
+  await p.locator('.cvn').waitFor();
+  assert.equal(await p.locator('.cvz').count(), 0);
+  await q.locator('[data-pro]').click(); await p.locator('#prV').check(); await p.locator('#prOk').click();
+  await p.locator('.cvz').waitFor();
+  await naConta(c, k => Object.values(k.press || {})[0]?.k?.apo?.length === 5, 'aposta na conta');
+  await editar(p, (k, n) => { const m = k.matches[0], j = k.squad.find(x => x.name === n); for (let i = 1; i < 7; i++) k.matches.push({ ...m, id: 'g' + i, date: String(+m.date.slice(0, 4)) + '-12-0' + i, goals: [{ who: j.id }] }); }, nome);
+  await p.menu('press');
+  await p.locator('.cvq p', { hasText: `Esse menino vai fazer história”. Era sobre ${nome}, que fez 6 gols` }).waitFor();
+});
+
 test('coletiva: a imprensa só vem nos jogos importantes, e dá para pedir', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
@@ -424,6 +481,38 @@ test('clube: público, viagens, uniforme e craque do mês saem dos jogos lançad
   await p.locator('[data-mesig$="|p"]').click(); await p.locator('[data-mesig$="|ver"]').click();
   await p.locator('.igp', { hasText: 'CRAQUE DO MÊS' }).first().waitFor();
   assert.deepEqual(p.erros, []);
+});
+
+test('melhor em campo: o post do resultado já sai com o vencedor, e a escolha do treinador vale mais', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 0);
+  const ler = () => p.evaluate(() => { const x = igFeed().find(q => q.ty === 'res'); return { arte: igArts(x)[0], legenda: igCap(x) }; });
+  const a = await ler();
+  assert.match(a.legenda, /Melhor em campo: .+, com \d+% dos votos nos stories/); assert.match(a.arte, /Melhor em campo: /);
+  assert.deepEqual(await ler(), a, 'não muda sozinho');
+  await p.locator('[data-match]').first().click(); await p.locator('#mvE').click();
+  const op = p.locator('#mfM option').nth(1), nome = await op.innerText();
+  assert.match(await p.locator('#mfM option').first().innerText(), /torcida escolhe/);
+  await p.locator('#mfM').selectOption(await op.getAttribute('value')); await p.locator('#mfS').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+  assert.ok((await ler()).legenda.includes('Melhor em campo: ' + nome + '\n'));
+});
+
+test('melhor em campo: jogo antigo fica sem o nome e quem vence conta para o craque do mês', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  const nome = await p.evaluate(() => {
+    const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], s = c.seasons[0].id, [a, b, x] = c.squad.filter(q => q.pos !== 'GOL'), y = c.start;
+    const m = (id, d, gf, goals, o) => ({ id, season: s, comp: 'Brasileirão Série A', phase: 'Regular', round: 1, date: y + '-' + d, opp: 'Santos', venue: 'casa', gf, ga: 1, goals: goals.map(who => ({ who })), ...o });
+    /* x não marcou, mas foi o escolhido no j2 */
+    c.matches = [m('j1', '09-02', 1, [a.id]), m('j2', '09-09', 0, [], { motm: x.id, vt: { f: [a.id, b.id] } }), m('j3', '09-16', 1, [b.id]), m('j4', '10-03', 0, [])];
+    localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); return x.name;
+  });
+  await p.abrir(); await p.locator('.scard[data-open]').click();
+  await p.menu('month');
+  assert.match(await p.locator('.kyv').innerText(), /Melhor em campo em 1 jogo/); assert.ok((await p.locator('.kyv').innerText()).includes(nome));
+  assert.equal(await p.evaluate(() => igFeed().filter(q => q.ty === 'res' && /Melhor em campo/.test(igCap(q))).length), 2, 'só o j2 e o último');
 });
 
 test('patrocínios: o orçamento vira 50/35/10/5, com três propostas por lugar, e a escolha fica gravada', async () => {
@@ -766,4 +855,27 @@ test('escalação: a vaga vazia usa a faixa do Simulador pela importância e lev
   /* tirar a marcação */
   await p.locator('.pitch [data-slot="1"]').click(); await p.locator('#bwX').click();
   await p.locator('.bneed', { hasText: 'Falta 1 jogador' }).waitFor();
+});
+
+/* ---------- Sócio-torcedor ---------- */
+test('sócio-torcedor: sobe com vitória, cai na má fase e o número inicial pode ser editado', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const soc = async () => { await p.menu('public'); return +(await p.locator('.soc .kyn').innerText()).replace(/\D/g, ''); };
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 0);
+  const a = await soc();
+  assert.ok(a > 35000, 'o Coritiba parte de 35.000 sócios e a vitória soma');
+  await temporada(p, 'results');
+  for (const t of ['Grêmio', 'Bahia', 'Vitória']) await jogo(p, t, 0, 1);
+  const b = await soc();
+  assert.ok(b < a);
+  await p.locator('.soc').click();
+  await p.locator('.kyl .li', { hasText: 'Má fase' }).first().waitFor();
+  /* a soma dos motivos fecha com a diferença da temporada */
+  const v = await p.locator('.kyl').first().locator('.kyn').allInnerTexts();
+  assert.equal(v.reduce((s, x) => s + (x.startsWith('−') ? -1 : 1) * +x.replace(/\D/g, ''), 0), b - 35000);
+  await p.locator('[data-soc]').click();
+  await p.locator('#soN').fill('10000'); await p.locator('#soO').click();
+  await p.locator('.note', { hasText: '10.000' }).waitFor();
+  await naConta(c, k => k.soc === 10000, 'número inicial na conta');
 });
