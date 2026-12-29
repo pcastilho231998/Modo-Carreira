@@ -565,12 +565,12 @@ test('incentivo: soma na verba do ano em todas as telas, sem mexer na divisão d
   await p.locator('#icO').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
   let k = await naConta(c, k => k.seasons[0].inc, 'incentivo na conta');
   assert.equal(k.seasons[0].inc[0].n, marca); assert.equal(k.seasons[0].inc[0].v, 2500000); assert.equal(k.seasons[0].budget, 10000000);
-  assert.match(await p.locator('#app').innerText(), /Verba restante\s+Verba do ano: US\$ 12,5 mi\s+US\$ 12,5 mi/);
+  assert.match(await p.locator('#app').innerText(), /Verba restante\s+Verba do ano: R\$ 70,9 mi US\$ 12,5 mi\s+R\$ 70,9 mi\s+US\$ 12,5 mi/);
   await p.locator('[data-bgo]').click(); assert.equal(await p.locator('#bgIn').count(), 0, 'toca de novo e recolhe');
   await p.menu('sim');
   assert.match(await p.locator('#app').textContent(), /Orçamento restante[^%]*12,5 mi/);
   await p.menu('kit');
-  assert.match(await p.locator('.spd').innerText(), /Master 35%\s+US\$ 3,5 mi/);
+  assert.match(await p.locator('.spd').innerText(), /Master 35%\s+R\$ 19,8 mi\s+US\$ 3,5 mi/);
   await p.locator('.inc [data-inc]').first().click(); await p.locator('#icX').click();
   await naConta(c, k => !k.seasons[0].inc, 'incentivo excluído na conta');
   assert.equal(await p.locator('.inc p').count(), 0);
@@ -878,4 +878,22 @@ test('sócio-torcedor: sobe com vitória, cai na má fase e o número inicial po
   await p.locator('#soN').fill('10000'); await p.locator('#soO').click();
   await p.locator('.note', { hasText: '10.000' }).waitFor();
   await naConta(c, k => k.soc === 10000, 'número inicial na conta');
+});
+
+test('moeda: digita em dólar, mostra em reais com o dólar pequeno, e a cotação não mexe no que está salvo', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await temporada(p, 'transfers');
+  await p.locator('[data-bgo]').click();
+  await p.locator('#bgIn').fill('10000000');
+  assert.equal(await p.locator('#bgIn + .fxh').innerText(), 'R$ 56,7 mi US$ 10 mi', 'converte enquanto digita');
+  await p.locator('#bgIn').blur();
+  assert.equal(await p.locator('.bgh .kyn .us').innerText(), 'US$ 10 mi');
+  await p.locator('[data-fx]').click(); await p.locator('#fxV').fill('abc'); await p.locator('#fxO').click();
+  assert.equal(await p.locator('#modal').isVisible(), true, 'cotação inválida não salva');
+  await p.locator('#fxV').fill('6,00'); await p.locator('#fxO').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const k = await naConta(c, k => k.fx === 6, 'cotação na conta');
+  assert.equal(k.seasons[0].budget, 10000000, 'o valor guardado segue em dólar');
+  assert.match(await p.locator('.bgh .kyn').innerText(), /R\$ 60 mi\s+US\$ 10 mi/);
+  await p.locator('[data-fx]').click(); await p.locator('#fxX').click();
+  await naConta(c, k => !('fx' in k), 'volta à cotação original');
 });
