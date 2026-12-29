@@ -13,6 +13,7 @@ do que já sabia. Carreiras criadas antes disso só passam a usar se o treinador
 3. Anotar cada fato com o link. Data, placar, título e capacidade precisam de duas fontes que concordem.
 4. Escrever o arquivo. Primeiro os fatos, depois as falas, que nascem dos fatos.
 5. `node ferramentas/pesquisa/confere.cjs pesquisa/<id>.json` até não sobrar erro, e resolver os avisos.
+   Se o estadual do clube ainda não tem os campeões desde 2010 no mural (`MCR`, `MVR` e `MSR` no `index.html`), incluir com duas fontes.
 6. Abrir uma carreira do clube no app, ler 15 posts com comentários e 5 coletivas. Trocar o que serviria para qualquer clube.
 7. Rodar `testes/`, publicar o arquivo ao lado do `index.html` (só os arquivos que mudaram) e abrir o pull request.
 

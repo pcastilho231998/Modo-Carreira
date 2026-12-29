@@ -688,6 +688,18 @@ test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e 
   await naConta(c, k => k.seasons.length === 1 && !Object.keys(k.goals || {}).length, 'metas apagadas com a temporada');
 });
 
+test('objetivos: a meta do estadual vem da força diante dos clubes que o disputam, e a gravada pela regra antiga é refeita', async () => {
+  const meta = async (clube, est) => {
+    const p = await novo(); await p.abrir(); await criar(p, clube);
+    await p.evaluate(e => { const l = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = l[0]; c.goals = { [c.seasons[0].id]: { c: { [e]: 2 } } }; localStorage.setItem('fc27_careers_v1', JSON.stringify(l)); }, est);
+    await p.abrir(); if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click();
+    await p.menu('goals');
+    return p.locator('#app').innerText();
+  };
+  assert.match(await meta('North', 'Campeonato Mineiro'), /Passar da fase de grupos do Campeonato Mineiro\s+Seu elenco é o \dº mais forte entre os 9 clubes/);
+  assert.match(await meta('Cruzeiro', 'Campeonato Mineiro'), /Ser campeão do Campeonato Mineiro/);
+});
+
 test('objetivos: passar do grupo da Libertadores vem da tabela, não do tempo até as oitavas', async () => {
   const p = await novo(), C = 'CONMEBOL Libertadores';
   await p.abrir(); await criar(p);
@@ -810,6 +822,49 @@ test('mural: informar o campeão e depois o vice do ano, sem repetir o time', as
   await p.locator('#mcL [data-ct="Santos"]').click();
   await ano.locator('.vc', { hasText: 'Santos' }).waitFor();
   await naConta(c, k => k.champs?.['Copa do Brasil']?.[y] === 'Fortaleza' && k.vices?.['Copa do Brasil']?.[y] === 'Santos', 'campeão e vice na conta');
+});
+
+test('estadual: só o do estado do clube aparece nas competições, no Simulador, no resultado, nas taças e no mural', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p, 'North'); await temporada(p, 'results');
+  await p.locator('[data-act="addMatch"]').click();
+  assert.deepEqual((await p.locator('#mfC option').allTextContents()).filter(x => x.startsWith('Campeonato')), ['Campeonato Mineiro']);
+  await p.locator('#mfC').selectOption('Campeonato Mineiro');
+  assert.equal(await p.locator('#mfF').inputValue(), 'Fase de Grupos');
+  await p.locator('#mfO').fill('Cruzeiro'); await p.locator('#mfO').blur();
+  await p.locator('#mfGF').fill('1'); await p.locator('#mfS').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+  /* o primeiro jogo não tira as outras competições da temporada */
+  await p.locator('[data-act="addMatch"]').click();
+  assert.deepEqual(await p.locator('#mfC option').allTextContents(), ['Brasileirão Série D', 'Copa do Brasil', 'Campeonato Mineiro', 'Amistoso']);
+  await p.locator('#mfCE').click();
+  const est = p.locator('.cchip input[value^="Campeonato"]');
+  await est.first().waitFor();
+  assert.deepEqual(await est.evaluateAll(l => l.map(i => [i.value, i.checked])), [['Campeonato Mineiro', true]]);
+  await p.locator('#cmOk').click();
+  await naConta(c, k => k.seasons[0].comps?.includes('Campeonato Mineiro'), 'Mineiro nas competições da temporada');
+  await p.abrir(); if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click();
+  await p.menu('sim');
+  assert.equal(await p.locator('[data-simc="Campeonato Mineiro"]').isChecked(), true);
+  await p.menu('trophies'); await p.locator('[data-act="addTrophy"]').click();
+  assert.deepEqual((await p.locator('#atC option').allTextContents()).filter(x => /^Campeonato (Mineiro|Paulista|Carioca|Paraense)$/.test(x)), ['Campeonato Mineiro']);
+  await p.abrir(); if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click();
+  await p.menu('mural');
+  assert.deepEqual(await p.locator('[data-mc^="Campeonato"]').evaluateAll(l => l.map(b => b.dataset.mc)), ['Campeonato Mineiro']);
+  await p.locator('[data-mc="Campeonato Mineiro"]').click();
+  await p.locator('.mct[data-my="2025"]', { hasText: 'Atlético-MG' }).waitFor();
+  await p.locator('[data-mv="sc"]').click();
+  await p.locator('.ms[data-ms="2025"]', { hasText: 'Hulk' }).waitFor();
+});
+
+test('estadual: carreira de outro estado e estadual sem campeões antigos abrem sem erro', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p, 'Amazonas'); await p.menu('mural');
+  await p.locator('[data-mc="Campeonato Amazonense"]').click();
+  await p.locator('.mct').first().waitFor();
+  await p.locator('[data-mv="sc"]').click();
+  await p.locator('.ms').first().waitFor();
+  assert.equal(await p.locator('[data-mc="Campeonato Mineiro"]').count(), 0);
 });
 
 test('escalação: a vaga vazia usa a faixa do Simulador pela importância e leva até ele', async () => {
