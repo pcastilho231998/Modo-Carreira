@@ -975,7 +975,8 @@ test('história: confere os capítulos pelos lançamentos e fecha depois da oita
   assert.equal(await estado(), 'wlllllll');
   await p.locator('#navB button', { hasText: 'Início' }).click(); assert.equal(await p.locator('.objk').count(), 0);
   await p.locator('#navB button', { hasText: 'Clube' }).click(); await p.locator('.objk[data-nav="story"]').waitFor();
-  await p.locator('#app [data-nav="fim"]').first().click(); await p.locator('#app', { hasText: '1 de 8 capítulos cumpridos' }).waitFor();
+  await p.locator('#app [data-nav="fim"]').first().click(); await p.locator('#app', { hasText: '1 de 8 capítulos cumprido' }).waitFor();
+});
 
 test('finalizar carreira: cancelar não muda nada, finalizar mostra o resumo e o post, e reabrir desfaz sem perder jogos', async () => {
   const c = conta(), p = await novo(c);
