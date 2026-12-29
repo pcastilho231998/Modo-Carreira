@@ -26,7 +26,7 @@ do que já sabia. Carreiras criadas antes disso só passam a usar se o treinador
 | Campo | O que é |
 |---|---|
 | `v`, `id`, `clube`, `em` | 1, id no patch, nome igual ao do patch, data da pesquisa (AAAA-MM-DD) |
-| `apelido` | `[apelido com artigo, nome do torcedor no masculino, # sem o sinal, fundação MM-DD]` |
+| `apelido` | `[apelido com artigo, nome do torcedor no masculino, # sem o sinal, fundação MM-DD]`. Se o clube não usa # nos posts, deixar `""`: as legendas saem sem nenhuma |
 | `nome` | nome completo com artigo: `"o Centro Sportivo Alagoano"` |
 | `cidade` | cidade |
 | `rivais` | nomes iguais aos do patch, o maior primeiro |

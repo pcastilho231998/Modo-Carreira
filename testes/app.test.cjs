@@ -1067,7 +1067,7 @@ test('pesquisa: arquivos publicados passam na conferência e o do North fala com
   await p.locator('[data-stw="0"]').click(); await p.locator('[data-act="create"]').click();
   await p.locator('.hcard[data-nav="dos"]', { hasText: 'chegou' }).waitFor();
   const r = await p.dentro(() => { igFeed(); const k = igKit(), a = [igOc('URT'), k.h, k.nick, estOf().c, cur.trophies.length, dosPro('URT'), dosNv(), igCap({ id: 'x', ty: 'coach', d: '2027-01-02', t: { name: 'Pedro' } })]; delete cur.pq; render(); return { a, d: [igOc('URT'), dosPro('Portuguesa'), !!dosNv(), igKit().h] } });
-  assert.deepEqual(r.a.slice(0, 7), ['a URT', '💙🖤', 'o Rei do Norte', 4600, 3, 'pra URT', true]); assert.match(r.a[7], /torcida gladiadora/);
+  assert.deepEqual(r.a.slice(0, 7), ['a URT', '💙🖤', 'o Rei do Norte', 4600, 3, 'pra URT', true]); assert.match(r.a[7], /torcida gladiadora/); assert.doesNotMatch(r.a[7], /#/);
   assert.deepEqual(r.d, ['o URT', 'pro Portuguesa', false, '💙🧡']);
   assert.deepEqual(p.erros, []);
 });
