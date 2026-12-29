@@ -688,6 +688,18 @@ test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e 
   await naConta(c, k => k.seasons.length === 1 && !Object.keys(k.goals || {}).length, 'metas apagadas com a temporada');
 });
 
+test('objetivos: a meta do estadual vem da força diante dos clubes que o disputam, e a gravada pela regra antiga é refeita', async () => {
+  const meta = async (clube, est) => {
+    const p = await novo(); await p.abrir(); await criar(p, clube);
+    await p.evaluate(e => { const l = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = l[0]; c.goals = { [c.seasons[0].id]: { c: { [e]: 2 } } }; localStorage.setItem('fc27_careers_v1', JSON.stringify(l)); }, est);
+    await p.abrir(); if (await p.locator('[data-open]').count()) await p.locator('[data-open]').first().click();
+    await p.menu('goals');
+    return p.locator('#app').innerText();
+  };
+  assert.match(await meta('North', 'Campeonato Mineiro'), /Passar da fase de grupos do Campeonato Mineiro\s+Seu elenco é o \dº mais forte entre os 9 clubes/);
+  assert.match(await meta('Cruzeiro', 'Campeonato Mineiro'), /Ser campeão do Campeonato Mineiro/);
+});
+
 test('objetivos: passar do grupo da Libertadores vem da tabela, não do tempo até as oitavas', async () => {
   const p = await novo(), C = 'CONMEBOL Libertadores';
   await p.abrir(); await criar(p);
