@@ -14,6 +14,7 @@ erro(dia(D.em || ''), 'em: data da pesquisa inválida');
 erro(Array.isArray(D.apelido) && D.apelido.length === 4 && /^[oa] /.test(D.apelido[0]) && !/[#\s]/.test(D.apelido[2]) && dia('2024-' + D.apelido[3]), 'apelido: [com artigo, torcedor, # sem sinal nem espaço, MM-DD]');
 erro(/^[oa] /.test(D.nome || ''), 'nome: começa com artigo'); erro(D.cidade, 'falta cidade');
 erro((D.rivais || []).length, 'falta rival'); for (const r of D.rivais || []) erro(nomes.has(r), `rival "${r}" não está no patch com esse nome`);
+for (const r of D.femininos || []) erro(nomes.has(r), `femininos: "${r}" não está no patch com esse nome`);
 if (D.estadio) erro(D.estadio[0] && D.estadio[1] > 500 && D.estadio[1] < 100000, 'estadio: [nome, capacidade]');
 if (D.socios !== undefined) erro(Number.isInteger(D.socios) && D.socios > 0, 'socios: número inteiro');
 if (D.visual) { erro(!D.visual.s || /^[lh]$/.test(D.visual.s), 'visual.s: l ou h'); erro(!D.visual.l || D.visual.l.length === 2 && D.visual.l.every(x => x.length <= 22), 'visual.l: duas linhas de até 22 letras'); erro(!D.visual.c || D.visual.c.every(x => /^#[0-9a-f]{6}$/i.test(x)), 'visual.c: cores #rrggbb'); }

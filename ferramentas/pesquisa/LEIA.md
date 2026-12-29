@@ -30,9 +30,10 @@ do que já sabia. Carreiras criadas antes disso só passam a usar se o treinador
 | `nome` | nome completo com artigo: `"o Centro Sportivo Alagoano"` |
 | `cidade` | cidade |
 | `rivais` | nomes iguais aos do patch, o maior primeiro |
+| `femininos` | clubes que pedem "a" e que o app ainda trata por "o", com o nome do patch (`["URT"]`). Vale só nas carreiras deste clube |
 | `estadio` | `[nome, capacidade, segundo estádio, capacidade]` (os dois últimos são opcionais) |
 | `socios` | número de sócios publicado na imprensa; sem fonte, não colocar |
-| `visual` | `e` emoji do mascote, `s` listras do perfil (`l` verticais, `h` horizontais), `l` lema em duas linhas curtas, `c` duas cores se as do patch estiverem erradas |
+| `visual` | `e` emoji do mascote, `s` listras do perfil (`l` verticais, `h` horizontais), `l` lema em duas linhas curtas, `c` duas cores se as do patch estiverem erradas, `h` corações do time se os do patch não baterem com as cores do clube (`"💙🖤"`) |
 | `datas` | `[AAAA-MM-DD, manchete, complemento, texto, competição da taça]`. O texto completa "Há 9 anos, ..." e começa em minúscula. Só coisa boa de lembrar |
 | `imprensa` | `[tipo, nome do veículo]`, com tipo rádio, TV, site ou jornal |
 | `falas` | comentários da torcida, abaixo |
@@ -50,6 +51,7 @@ do que já sabia. Carreiras criadas antes disso só passam a usar se o treinador
 - Condição, se precisar, depois de dois pontos: `a:cl` clássico, `a:casa`, `a:fora`, `a:gol` (3 ou mais de diferença), `a:bom` e `a:mau` (fase do time).
 - Resposta de outro torcedor: `fala ~ resposta > quem comentou volta ; outra resposta`.
 - Campos: `{A}` autor do gol, `{gk}` goleiro, `{N}` adversário, `{O}` adversário com artigo, `{dO}` "do Fulano", `{f}` e `{g}` gols a favor e contra, `{k}` treinador, `{pn}` primeiro nome do jogador do post, `{H}` corações do time. Se o campo não existir no post, a fala não entra.
+- Fala que só faz sentido no estádio (calor da cidade, setor, portão) vai em `a:casa`, `b:casa`, `n:casa` ou `z:casa`. Em `dia` o app não sabe se o jogo é em casa: fala e legenda servem para os dois.
 - Não usar `|` nem `~` no texto.
 
 Pelo menos 12 falas em V, E e D, com elogio e crítica, e 5 nos outros tipos que usar.
