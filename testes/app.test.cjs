@@ -674,6 +674,40 @@ test('comentários: todo jogo tem alguém do outro time, poucos comentários e s
   assert.ok(r.igual, 'mesmo post, mesmos comentários');
 });
 
+test('post: chegada e despedida usam os modelos novos, e post com imagem própria não muda', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 2, 1);
+  await p.menu('ig');
+  const r = await p.evaluate(() => {
+    const t = { id: 'tx', type: 'compra', name: 'Zé Teste', pos: 'ATA', club: 'Santos', date: '2027-01-10', season: '' };
+    const B = { j: 12, g: 5, a: 0, cs: 0, T: [], up: [], mom: [], hat: [], ss: 1, lv: 1 };
+    const novo = igArts({ id: 'tx', ty: 'new', t, date: t.date })[0], sai = igArts({ id: 'ty', ty: 'bye', t: { ...t, type: 'venda' }, B, date: t.date })[0];
+    return { novo, sai };
+  });
+  assert.match(r.novo, /iga px nv/); assert.match(r.novo, /Bem-vindo/); assert.match(r.novo, /Contratado/);
+  assert.match(r.sai, /iga px ob/); assert.match(r.sai, /Boa sorte no Santos/); assert.match(r.sai, /<b>5<\/b>Gols/); assert.doesNotMatch(r.sai, /Assist/);
+});
+
+test('post: colar uma imagem copiada troca a arte, e texto colado não', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 2, 1);
+  await p.menu('ig');
+  await p.evaluate(() => { igMenu(igFeed().find(x => x.ty === 'res').id); });
+  await p.click('[data-o="cola"]');
+  const colar = tipo => p.evaluate(async tipo => {
+    const d = new DataTransfer(), c = document.createElement('canvas'); c.width = 400; c.height = 500; c.getContext('2d').fillRect(0, 0, 400, 500);
+    if (tipo === 'texto') d.setData('text/plain', 'oi'); else d.items.add(new File([await new Promise(r => c.toBlob(r))], 'arte.png', { type: 'image/png' }));
+    document.querySelector('.igcb').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+  }, tipo);
+  await colar('texto'); await p.waitForTimeout(500);
+  assert.equal(await p.textContent('#mTitle'), 'Colar imagem');
+  await colar('imagem');
+  await p.click('[data-z="ok"]');
+  await p.waitForSelector('.iga.igmy', { state: 'attached' });
+});
+
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
