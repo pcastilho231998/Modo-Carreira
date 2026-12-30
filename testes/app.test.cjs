@@ -826,6 +826,49 @@ test('mural: informar o campeão e depois o vice do ano, sem repetir o time', as
   await naConta(c, k => k.champs?.['Copa do Brasil']?.[y] === 'Fortaleza' && k.vices?.['Copa do Brasil']?.[y] === 'Santos', 'campeão e vice na conta');
 });
 
+test('números antes de chegar: vão para a ficha e os posts, e não contam para o clube', async () => {
+  const c = conta(), p = await novo(c);
+  await porDentro(p);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  await temporada(p, 'transfers');
+  await p.locator('[data-act="addTransfer"]').click();
+  await p.locator('#anD summary').click();
+  for (const [k, v] of Object.entries({ anaj: 34, anag: 12, anaa: 5, anbj: 10, anbg: 4 })) await p.locator('#' + k).fill(String(v));
+  /* escolher o jogador reabre o formulário: o que já foi digitado fica */
+  await p.locator('#tfPick').click(); await p.locator('#o1').click();
+  await p.locator('#pkQ').fill('Santos');
+  await p.locator('#pkL [data-pk]').filter({ has: p.locator('.pos', { hasText: /ATA|PE|PD/ }) }).first().click();
+  assert.equal(await p.locator('#anaj').inputValue(), '34');
+  await p.locator('#tfS').click();
+  const k = await naConta(c, k => k.transfers.length === 1, 'transferência na conta'), t = k.transfers[0], j = k.squad.find(x => x.id === t.pid), sid = k.seasons[0].id;
+  assert.deepEqual(j.prv[sid], { a: { a: 5, g: 12, j: 34 }, b: { g: 4, j: 10 } });
+  assert.deepEqual(k.stats[sid] || [], [], 'nada entra nas estatísticas do clube');
+  const r = await p.dentro(pid => { const q = igFeed().find(x => x.ty === 'new' && x.t.pid === pid); return { cap: igCap(q), n: igArts0(q).length, clube: (f => { const a = f(), v = P(pid).prv; delete P(pid).prv; const b = f(); P(pid).prv = v; return [a, b]; })(() => JSON.stringify([careerTotals(), achievements(pid, P(pid).name, cur.seasons[0].id)])), mar: antMar({ k: 'gs', n: 10, s: cur.seasons[0] }, pid) }; }, t.pid);
+  assert.match(r.cap, /Na temporada passada foram 34 jogos, 12 gols e 5 assistências pel[oa] /);
+  assert.match(r.cap, /Nesta, ele já soma 10 jogos e 4 gols\./);
+  assert.match(r.mar, /Com os 4 gols .* já soma 14 no ano/);
+  assert.equal(r.n, 3); assert.equal(r.clube[0], r.clube[1], 'totais e marcos do clube são os mesmos com e sem os números');
+  /* na ficha: aparece, dá para corrigir e apagar */
+  await p.dentro(pid => playerCard(pid), t.pid);
+  assert.match(await p.locator('#mBody').innerText(), /não conta para o clube/);
+  await p.locator('[data-ane]').click();
+  for (const x of ['anaj', 'anag', 'anaa', 'anbj', 'anbg']) await p.locator('#' + x).fill('');
+  await p.locator('#anOk').click();
+  await naConta(c, k => !k.squad.find(x => x.id === t.pid).prv, 'números apagados');
+  assert.doesNotMatch(await p.dentro(pid => igCap(igFeed().find(x => x.ty === 'new' && x.t.pid === pid)), t.pid), /📊|undefined|NaN/);
+});
+
+test('números antes de chegar: são opcionais e quem já estava no elenco também pode ter', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const id = (await naConta(c, k => k.squad.length, 'carreira na conta')).squad[0].id;
+  await p.evaluate(id => playerCard(id), id);
+  await p.locator('[data-ane]').click(); await p.locator('#anaj').fill('21'); await p.locator('#anOk').click();
+  const k = await naConta(c, k => k.squad.find(x => x.id === id).prv, 'números na conta');
+  assert.deepEqual(k.squad.find(x => x.id === id).prv, { [k.seasons[0].id]: { a: { j: 21 } } });
+  assert.match(await p.locator('#mBody').innerText(), /Antes de chegar/i);
+});
+
 test('estadual: só o do estado do clube aparece nas competições, no Simulador, no resultado, nas taças e no mural', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p, 'North'); await temporada(p, 'results');
