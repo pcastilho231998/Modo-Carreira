@@ -427,6 +427,20 @@ test('próximo jogo: a data só vale para a temporada depois do resultado, e sai
   assert.equal(await p.locator('.iga.d1').count(), 1, 'o post continua no feed depois do jogo');
 });
 
+test('próximo jogo: a data estimada cai no domingo ou na quarta', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await temporada(p, 'results'); await jogo(p, 'Mirassol', 1, 0);
+  /* último jogo -> data estimada: seg a dom da mesma semana, e a virada do ano */
+  const casos = [['2026-10-05', '2026-10-11'], ['2026-10-06', '2026-10-11'], ['2026-10-07', '2026-10-11'], ['2026-10-08', '2026-10-11'], ['2026-10-09', '2026-10-14'], ['2026-10-10', '2026-10-14'], ['2026-10-11', '2026-10-14'], ['2026-12-30', '2027-01-03']];
+  for (const [ultimo, estimada] of casos) {
+    await p.evaluate(d => { const L = JSON.parse(localStorage.getItem('fc27_careers_v1')); L[0].matches[0].date = d; localStorage.setItem('fc27_careers_v1', JSON.stringify(L)); }, ultimo);
+    await p.abrir(); await p.locator('.scard[data-open]').click(); await p.menu('dash');
+    await p.locator('[data-act="nextMatch"]').click();
+    assert.equal(await p.locator('#nxD').inputValue(), estimada, 'depois de ' + ultimo);
+  }
+});
+
 test('próximo jogo: a fase aparece no cartão, na coletiva, no Dia de jogo e no resultado', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);

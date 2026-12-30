@@ -6319,8 +6319,8 @@ function nxCard(){const n=nxGet();if(!n)return`<button class="hcard" data-act="n
  const s=prAll()[n.id],ok=s&&pressOf(nxOf(n)).done;
  return`<div class="hcard nxc"><button class="nxm" data-act="nextMatch" aria-label="Próximo jogo contra ${esc(n.opp)}, mudar">${crestOf(n.opp,'cr')}<span class="sp"><small>Próximo jogo${nxPh(n)?' · '+esc(nxPh(n).replace(/ de Final$/,'').replace('Semi-Final','Semifinal')):''}</small><b>${esc(n.opp)}</b><small>${esc(cpNm(n.comp))}${igOk(n.d)?' · '+nxDay(n.d):''}</small></span></button>${preBig(nxOf(n))?`<button class="btn s${ok?'':' p'}" data-prm="${n.id}">${ok?'Ver coletiva':'Coletiva'}</button>`:''}</div>`}
 const nxWk=d=>['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][new Date(d+'T12:00:00Z').getUTCDay()],nxDay=d=>nxWk(d).slice(0,3)+', '+d.slice(8)+'/'+d.slice(5,7);
-/* data sugerida: três dias depois da data da carreira, só para o calendário já abrir no ano certo */
-const nxSug=()=>{const d=new Date(gameDate()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+3);return d.toISOString().slice(0,10)};
+/* data sugerida: o primeiro domingo ou quarta-feira com pelo menos dois dias de descanso depois da data da carreira */
+const nxSug=()=>{const d=new Date(gameDate()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+3);while(d.getUTCDay()&&d.getUTCDay()!==3)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
 const nxPh=g=>/Amistoso/.test(g.comp)?'':igPh({phase:g.ph,round:g.r}),nxRd=ph=>RPH.includes(ph)||ph==='Quadrangular';
 /* fase sugerida: a do último jogo na competição; confronto resolvido ou grupo terminado passa para a seguinte (a que veio depois em outra temporada, ou a ordem normal) */
 function nxFase(s,comp){const l=lastOf(s.id,comp),M=cur.matches.filter(x=>x.comp===comp&&x.phase&&x.season!==s.id).sort(byDate);
