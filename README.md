@@ -22,7 +22,7 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincron
 - `pesquisa/`: um arquivo por clube, com imprensa, torcida, datas e perguntas da coletiva. Nasce quando uma carreira começa e o pedido do app é enviado; formato e conferência em `ferramentas/pesquisa/`.
 - `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
-- `testes/`: abre o app num navegador e confere salvamento, contratos, idade, tabela, telas, fotos, menu, planejamento, escalação, coletiva, próximo jogo e telas do clube, com uma carreira de exemplo.
+- `testes/`: abre o app num navegador e confere salvamento, contratos, idade, tabela, telas, fotos, menu, planejamento, escalação, coletiva, próximo jogo, pré-contrato e telas do clube, com uma carreira de exemplo.
 
 ## Testes
 

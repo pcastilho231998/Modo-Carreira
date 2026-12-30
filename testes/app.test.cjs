@@ -883,6 +883,93 @@ test('números antes de chegar: são opcionais e quem já estava no elenco tamb�
   assert.match(await p.locator('#mBody').innerText(), /Antes de chegar/i);
 });
 
+/* ---------- Pré-contrato ---------- */
+const preContrato = async (p, tipo, { busca, idx = 0, clube, valor, salario, anos }) => {
+  await p.locator('[data-act="addTransfer"]').click();
+  await p.locator('#tfT').selectOption(tipo);
+  await p.locator('#tfPick').click();
+  if (tipo === 'pre_in') { await p.locator('#o1').click(); await p.locator('#pkQ').fill(busca); await p.locator('#pkL [data-pk]').nth(idx).click(); }
+  else await p.locator('#mBody [data-i]').nth(idx).click();
+  if (clube) { await p.locator('#tfC').fill(clube); await p.locator('#tfC').blur(); }
+  if (valor) await p.locator('#tfF').fill(String(valor));
+  if (salario) await p.locator('#tfW').fill(String(salario));
+  if (anos) await p.locator('#tfY').fill(String(anos));
+  await p.locator('#tfS').click();
+  await p.locator('#modal').waitFor({ state: 'hidden' });
+};
+
+test('pré-contrato: ninguém muda de time até a virada, aí vale sozinho, e excluir a temporada volta tudo', async () => {
+  const c = conta(), p = await novo(c);
+  await porDentro(p);
+  await p.abrir(); await criar(p);
+  await temporada(p, 'transfers');
+  const n0 = (await naConta(c, k => k.squad.length, 'carreira na conta')).squad.length;
+  await preContrato(p, 'pre_out', { idx: 3, clube: 'Santos' });
+  await preContrato(p, 'pre_out', { idx: 5, clube: 'Bahia', valor: 2000000 });
+  await preContrato(p, 'pre_in', { busca: 'Santos', salario: 9000, anos: 3 });
+  await preContrato(p, 'pre_in', { busca: 'Bahia', valor: 1000000, anos: 2 });
+  let k = await naConta(c, k => (k.pre || []).length === 4, 'pré-contratos na conta');
+  assert.equal(k.squad.length, n0); assert.equal(k.transfers.length, 0);
+  const [s1, s2, e1, e2] = k.pre;
+  assert.equal(await p.locator('[data-prego]').count(), 4);
+  /* o mesmo jogador não entra duas vezes */
+  await p.locator('[data-act="addTransfer"]').click(); await p.locator('#tfT').selectOption('pre_in');
+  await p.locator('#tfPick').click(); await p.locator('#o1').click(); await p.locator('#pkQ').fill('Santos'); await p.locator('#pkL [data-pk]').first().click();
+  await p.locator('#tfS').click(); assert.equal(await p.locator('#modal').isVisible(), true); await p.locator('#mClose').click();
+  await p.menu('squad'); assert.equal(await p.locator('.pcard', { hasText: 'Pré-contrato' }).count(), 2);
+  const pl = await p.dentro(() => { const R = planRows(), a = R.flatMap(r => r.L.filter(p => p.preIn).map(p => [planIn(p, 0), planIn(p, 1)])), o = cur.squad.filter(q => preOut(q.id)).map(q => [planIn(q, 0), planIn(q, 1)]); planList(); return { a, o }; });
+  assert.deepEqual(pl, { a: [[false, true], [false, true]], o: [[true, false], [true, false]] });
+  await p.menu('plan'); await p.locator(`button.plr[data-pl="${await p.dentro(x => fpos(x), e1.pos)}"]`).click();
+  assert.match(await p.locator('#app').innerText(), /pré-contrato, chega em/);
+
+  /* virada: pular a conferência não impede de valer */
+  await p.menu('dash'); await p.locator('[data-act="newSeason"]').click();
+  assert.match(await p.locator('#mBody').innerText(), /4 pré-contratos passam a valer/);
+  await p.locator('#mBody [data-x="yes"]').click();
+  assert.match(await p.locator('#mBody').innerText(), /Pré-contratos que passaram a valer/);
+  await p.locator('#tnX').click(); await p.locator('#cmOk').click();
+  k = await naConta(c, k => k.seasons.length === 2 && k.transfers.length === 4, 'virada na conta');
+  assert.equal(k.squad.length, n0); assert.ok(!(k.pre || []).length);
+  const [y1, y2] = k.seasons.map(s => s.id), t = x => k.transfers.find(t => t.pre.id === x.id), j = x => k.squad.find(q => q.id === t(x).pid);
+  assert.deepEqual([s1, s2, e1, e2].map(x => [t(x).type, t(x).season === y1 ? 1 : 2, t(x).fee]), [['fim', 1, 0], ['venda', 2, 2000000], ['livre', 2, 0], ['compra', 2, 1000000]]);
+  assert.ok(![s1, s2].some(x => k.squad.some(q => q.id === x.pid)) && [s1, s2].every(x => k.ex.some(q => q.id === x.pid)));
+  assert.equal(+j(e1).contract, await p.dentro(() => ctEndY()) + 2); assert.equal(j(e1).wage, 9000);
+  const cap = await p.dentro(ids => ids.map(id => igCap(igFeed().find(q => q.ty === 'new' && q.t.pid === id))), [t(e1).pid, t(e2).pid]);
+  assert.ok(cap.every(x => !/livre no mercado|undefined|NaN/i.test(x)), cap.join('\n'));
+  await p.dentro(id => trHist(id), t(e1).pid); assert.match(await p.locator('#mBody').innerText(), /Pré-contrato[\s\S]*Veio do Santos/); await p.locator('#thOk').click();
+
+  /* excluir a temporada nova: volta a ficar pendente */
+  await temporada(p, 'transfers'); await p.locator('[data-act="delSeason"]').click(); await p.locator('#mBody [data-x="yes"]').click();
+  k = await naConta(c, k => k.seasons.length === 1, 'temporada excluída');
+  assert.equal(k.transfers.length, 0); assert.equal(k.squad.length, n0);
+  assert.deepEqual(k.pre.map(x => x.id).sort(), [s1, s2, e1, e2].map(x => x.id).sort());
+  assert.ok([s1, s2].every(x => k.squad.some(q => q.id === x.pid)));
+});
+
+test('pré-contrato: cancelar, adiantar a chegada e ficar com quem está emprestado', async () => {
+  const c = conta(), p = await novo(c);
+  await porDentro(p);
+  await p.abrir(); await criar(p);
+  await temporada(p, 'transfers');
+  await preContrato(p, 'pre_out', { idx: 2, clube: 'Santos' });
+  await p.locator('[data-predel]').click(); await p.locator('#mBody [data-x="yes"]').click();
+  await naConta(c, k => k.pre && !k.pre.length, 'cancelado');
+  /* emprestado ao clube assina para ficar */
+  const n0 = await p.dentro(() => { const b = BP.find(q => q.club === 'Santos'), t = { id: 'emp', season: cur.seasons[0].id, type: 'emp_in', date: gameDate(), club: 'Santos', fee: 0, wage: 0, name: b.name, foto: b.foto, pos: b.pos, ovr: b.ovr, age: b.age, pid: null }; applyTransfer(t, { ...b, id: undefined }); cur.transfers.push(t); save(); render(); return cur.squad.length; });
+  const nome = await p.dentro(() => cur.transfers[0].name);
+  await preContrato(p, 'pre_in', { busca: nome, anos: 4 });
+  await preContrato(p, 'pre_in', { busca: 'Bahia', anos: 1 });
+  let k = await naConta(c, k => (k.pre || []).length === 2, 'dois acordos');
+  assert.equal(k.pre[0].pid, k.transfers[0].pid);
+  await p.locator('.tcard', { hasText: k.pre[1].name }).locator('[data-prego]').click(); await p.locator('#mBody [data-x="yes"]').click();
+  k = await naConta(c, k => k.squad.length === n0 + 1, 'chegou antes'); assert.equal(k.pre.length, 1); assert.equal(k.transfers[1].season, k.seasons[0].id);
+  await p.menu('dash'); await p.locator('[data-act="newSeason"]').click(); await p.locator('#mBody [data-x="yes"]').click();
+  await p.locator('#tnX').click(); await p.locator('#cmOk').click();
+  k = await naConta(c, k => k.seasons.length === 2 && k.transfers.length === 3, 'virada');
+  assert.equal(k.squad.length, n0 + 1, 'não duplica'); const j = k.squad.find(q => q.id === k.transfers[0].pid);
+  assert.equal(j.loan, ''); assert.equal(+j.contract, await p.dentro(() => ctEndY()) + 3);
+});
+
 test('estadual: só o do estado do clube aparece nas competições, no Simulador, no resultado, nas taças e no mural', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p, 'North'); await temporada(p, 'results');
