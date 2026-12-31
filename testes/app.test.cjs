@@ -1540,3 +1540,49 @@ for (const encolhe of [false, true]) test(`digitação no iPhone: o campo fica n
   await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let k = 1; k < 5; k++) await dedo.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - k * 15 }] }); await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await p.waitForTimeout(200); assert.ok(await p.locator('#modal').isHidden());
 });
+
+/* ---------- Ler foto ---------- */
+/* Claude de mentira: devolve a leitura combinada, sem olhar a imagem */
+const comLeitura = async respostas => {
+  const p = await novo();
+  await p.addInitScript(R => {
+    const s = () => {}; s.limits = async () => ({ images: { maxCount: 4 } });
+    s.json = async (t, o) => { window.__pedido = t; if (!o.images.length) throw { code: 'invalid_request' }; const r = R.shift(); if (r.code) throw r; return r; };
+    window.claude = { use: async n => n === 'sample' ? s : null };
+  }, respostas);
+  await p.abrir(); await criar(p); return p;
+};
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const lerFoto = async p => { await p.locator('[data-scf][multiple]').setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: PNG }); await p.locator('#scGo').click(); };
+const lin = (pos, time, j, v, e, d, gp, gc, pts) => ({ pos, lido: time, time, j, v, e, d, gp, gc, sg: gp - gc, pts });
+
+test('foto da tabela: aponta a conta que não fecha, grava depois de corrigir, não conta duas vezes o jogo lançado e desfaz', async () => {
+  const p = await comLeitura([{ titulo: 'BRASILEIRÃO', linhas: [lin(1, 'Palmeiras', 2, 2, 0, 0, 5, 1, 6), lin(2, 'Coritiba', 1, 1, 0, 0, 2, 1, 3), lin(3, 'Santos', 2, 1, 1, 1, 4, 2, 3)] }]);
+  await temporada(p, 'results'); await jogo(p, 'Santos', 2, 1);
+  await temporada(p, 'table'); const antes = JSON.stringify((await p.local()).tables);
+  await p.locator('[data-act="scT"]').click(); await lerFoto(p);
+  await p.locator('#scZ', { hasText: '1 para conferir' }).waitFor();
+  assert.match(await p.locator('.lfr.w .lfw').innerText(), /V \+ E \+ D dá 3, mas J está 2/);
+  assert.equal(JSON.stringify((await p.local()).tables), antes, 'nada é gravado antes de salvar');
+  await p.locator('[data-sck="e"]').fill('0');
+  await p.locator('#scZ', { hasText: 'As contas fecham' }).waitFor();
+  await p.locator('#scOk').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const cel = async t => (await (await linha(p, t)).innerText()).replace(/\s+/g, ' ');
+  assert.match(await cel('Palmeiras'), /^1 Palmeiras 6 2 2 0 0 5 1 \+4/);
+  assert.match(await cel('Santos'), /Santos 3 2 1 0 1 4 2 \+2/);
+  assert.match(await cel('Coritiba'), /Coritiba 3 1 1 0 0 2 1 \+1/);
+  assert.equal((await p.local()).tables[(await p.local()).seasons[0].id]['Brasileirão Série A'].upd, 2);
+  await p.locator('[data-act="scUndo"]').click();
+  assert.match(await cel('Palmeiras'), /Palmeiras 0 0/);
+});
+
+test('foto das estatísticas: grava quem reconheceu, deixa de fora quem não reconheceu e mantém o que veio vazio', async () => {
+  const p = await comLeitura([{ code: 'upstream_error', message: '' }, { titulo: null, linhas: [{ lido: 'Primeiro', n: 1, j: 10, g: 0, a: 1, cs: 4, nt: '7,2' }, { lido: 'Fulano', n: null, j: 3, g: 1, a: 0, cs: null, nt: null }] }]);
+  await temporada(p, 'stats'); await p.locator('[data-act="scE"]').click(); await lerFoto(p);
+  await p.locator('.lfav', { hasText: 'A leitura falhou' }).waitFor(); await p.locator('#scGo').click();
+  await p.locator('#scZ', { hasText: '1 para conferir' }).waitFor();
+  assert.match(await p.locator('#scB').innerText(), /Não reconheci “Fulano”/);
+  await p.locator('#scOk').click(); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const c = await p.local(), L = c.stats[c.seasons[0].id];
+  assert.equal(L.length, 1); assert.deepEqual([L[0].j, L[0].ga, L[0].aa, L[0].nt], [10, 0, 1, 7.2]);
+});
