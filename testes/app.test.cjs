@@ -1586,3 +1586,24 @@ test('rivalidade: aparece no próximo jogo, na coletiva, no público, nos sócio
   assert.equal(await p.locator('.rvr').count(), 10);
   await p.locator('.rvr', { hasText: 'Cruzeiro' }).filter({ hasText: 'quase não ligam' }).waitFor();
 });
+
+test('transferências: saldo do jogador no histórico e ranking das maiores em Recordes, com as reais do clube', async () => {
+  const p = await novo();
+  await porDentro(p); await p.abrir(); await criar(p);
+  await p.dentro(() => {
+    const s = cur.seasons[0].id, t = (id, type, name, fee, x) => cur.transfers.push({ id, season: s, type, date: '2027-02-01', club: 'Santos', fee, name, pos: 'PD', pid: id.slice(0, 2), ...x });
+    t('p1a', 'compra', 'Lucro Silva', 1000000); t('p1b', 'venda', 'Lucro Silva', 3000000);
+    t('p2a', 'compra', 'Prejuízo Souza', 2000000); t('p2b', 'venda', 'Prejuízo Souza', 500000);
+    t('p3a', 'emp_in', 'Opção Lima', 0, { op: true, opt: 9000000 }); t('p4a', 'livre', 'Livre Reis', 0);
+    HIST = { ...HIST, Coritiba: { ...(HIST || {}).Coritiba, tr: { out: [['Venda Real', 'Porto', 2020, 2000000]], in: [] } } };
+  });
+  const saldo = async id => { await p.dentro(id => trHist(id), id); const x = await p.locator('#mBody').innerText(); await p.locator('#thOk').click(); return x; };
+  let x = await saldo('p1'); assert.match(x, /Saldo\s*\+R\$ 11,3 mi/); assert.doesNotMatch(x, /Custou|Rendeu/);
+  assert.match(await saldo('p2'), /Saldo\s*−R\$ 8,5 mi/); assert.doesNotMatch(await saldo('p4'), /Saldo/);
+  await p.menu('records'); await p.locator('[data-mk="rmode"][data-v="tr"]').click();
+  const nomes = i => p.locator('.rank .card').nth(i).locator('.trr .sp>b').allInnerTexts();
+  assert.deepEqual(await nomes(0), ['Lucro Silva', 'Venda Real', 'Prejuízo Souza']);
+  assert.deepEqual(await nomes(1), ['Prejuízo Souza', 'Lucro Silva']);
+  await p.locator('button.trr').first().click(); assert.match(await p.locator('#mBody').innerText(), /Lucro Silva/); await p.locator('#thOk').click();
+  assert.deepEqual(p.erros, []);
+});
