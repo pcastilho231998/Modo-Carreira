@@ -3330,14 +3330,15 @@ function teamAch(){
  const on=m=>m?`${sLab(m.season)} · ${num(m.gf)}-${num(m.ga)} contra ${m.opp}`:'';
  const win=ms.filter(m=>outcome(m)==='V');
  const X=n=>n.toLocaleString('pt-BR');
- /* metas do app de referência */
- grpA('jogos','Jogos');for(const n of[1,50,100,200,500])add('j'+n,n===1?'1 jogo como treinador':n+' jogos como treinador','Jogos oficiais lançados em Resultados.',ms.length,n,{n,w:on(ms[n-1]),ms:[ms[n-1]]});
- grpA('vit','Vitórias');for(const n of[1,50,100,200,500])add('v'+n,n===1?'1 vitória':n+' vitórias','Vitória nos pênaltis também conta.',win.length,n,{n,w:on(win[n-1]),ms:[win[n-1]]});
- grpA('gols','Gols');{let c=0;const at={};for(const m of ms){const b=c;c+=num(m.gf);for(const n of[50,100,200,500,1000])if(b<n&&c>=n)at[n]=m}for(const n of[50,100,200,500,1000])add('g'+n,X(n)+' gols','Gols marcados pelo time desde que você assumiu.',c,n,{n,w:on(at[n]),ms:[at[n]]})}
+ /* Metas calibradas para uma carreira de até 8 temporadas; as mais altas só aparecem para quem começa na Série A (ou fora do Brasil), que joga mais desde o início. */
+ const topo=!br||!!SS[0]&&myDivK(SS[0])==='A';
+ grpA('jogos','Jogos');for(const n of[1,50,100,200,300,400].concat(topo?500:[]))add('j'+n,n===1?'1 jogo como treinador':n+' jogos como treinador','Jogos oficiais lançados em Resultados.',ms.length,n,{n,w:on(ms[n-1]),ms:[ms[n-1]]});
+ grpA('vit','Vitórias');for(const n of[1,50,100,150,200].concat(topo?250:[]))add('v'+n,n===1?'1 vitória':n+' vitórias','Vitória nos pênaltis também conta.',win.length,n,{n,w:on(win[n-1]),ms:[win[n-1]]});
+ grpA('gols','Gols');{let c=0;const at={};for(const m of ms){const b=c;c+=num(m.gf);for(const n of[50,100,200,400,600])if(b<n&&c>=n)at[n]=m}for(const n of[50,100,200,400,600])add('g'+n,X(n)+' gols','Gols marcados pelo time desde que você assumiu.',c,n,{n,w:on(at[n]),ms:[at[n]]})}
  const tr=cur.trophies.filter(t=>t.src!=='historico').map((t,i)=>[t,i]).sort((a,b)=>String(a[0].year).localeCompare(String(b[0].year))||a[1]-b[1]).map(x=>x[0]);
- grpA('trof','Troféus');for(const n of[1,2,5,10])add('t'+n,n===1?'1 troféu conquistado':n+' troféus conquistados','Títulos da sua carreira na Galeria de troféus.',tr.length,n,{n,w:tr[n-1]&&`${tr[n-1].year} · ${tr[n-1].comp}`});
+ grpA('trof','Troféus');for(const n of[1,2,3,5,8])add('t'+n,n===1?'1 troféu conquistado':n+' troféus conquistados','Títulos da sua carreira na Galeria de troféus.',tr.length,n,{n,w:tr[n-1]&&`${tr[n-1].year} · ${tr[n-1].comp}`});
  {const by={};for(const t of tr)(by[t.year]=by[t.year]||new Set()).add(t.comp);const L=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0]));const best=Math.max(0,...L.map(x=>x[1].size));for(const[n,t]of[[2,'Dois títulos na mesma temporada'],[3,'Três títulos na mesma temporada']]){const h=L.find(x=>x[1].size>=n);add('dob'+n,t,n===2?'A dobradinha.':'A tríplice coroa.',best,n,{ic:'cup',w:h&&`${h[0]} · ${[...h[1]].join(' e ')}`})}}
- grpA('anos','Tempo no cargo');for(const n of[1,3,5,10])add('y'+n,n===1?'1 temporada completa':n+' temporadas completas','Conta quando a temporada seguinte começa.',SS.length-1,n,{n,w:SS[n-1]&&'Até '+SS[n-1].label});
+ grpA('anos','Tempo no cargo');const lst=SS[SS.length-1],fimS=lst&&ms.some(m=>m.season===lst.id)&&(!!cur.fim||divDone(lst.id,myDivK(lst))),comp=SS.length-(fimS?0:1);for(const n of[1,3,5,8])add('y'+n,n===1?'1 temporada completa':n+' temporadas completas','Conta quando o campeonato termina ou a temporada seguinte começa.',comp,n,{n,w:SS[n-1]&&'Até '+SS[n-1].label});
  /* tabelas */
  const LG=SS.map((s,i)=>{const k=myDivK(s);if(!k)return null;let r=null,pos=0;try{const R=tableRows(s.id,DVN(k));pos=R.findIndex(x=>x.team===me)+1;r=R[pos-1];if(R.length<8)pos=0}catch(e){}const mv=divMv(s.id,k),nx=SS[i+1]&&myDivK(SS[i+1]);return{s,k,pos,pts:r?r.pts:0,end:!!nx||divDone(s.id,k),up:mv.up.includes(me)||!!nx&&nx<k,down:mv.down.includes(me)||!!nx&&nx>k}}).filter(Boolean);
  const cupT=re=>tr.find(t=>re.test(t.comp));
@@ -3386,9 +3387,11 @@ function teamAch(){
  const PL=Object.values(by),pp=x=>P(x.pid)||x;
  if(cur.history.length>=10){const T=careerTotals(),H={};for(const h of cur.history)H[h.name.toLowerCase()]=h;
   for(const[k,K,un,l]of[['g','G','gols','artilheiros'],['j','j','jogos','jogadores com mais jogos']]){const hist=cur.history.map(h=>num(h[k])).sort((a,b)=>b-a),t10=hist[9],t1=hist[0];const L=PL.filter(p=>p[K]>0).map(p=>{const h=H[p.name.toLowerCase()],o=h?num(h[k]):0;return{p,o,n:o+p[K]}}).sort((a,b)=>b.n-a.n);
+   /* recorde fora do alcance de 8 temporadas não vira meta */
+   const ant=Math.max(0,...L.map(x=>x.o),...cur.squad.map(p=>num((H[p.name.toLowerCase()]||{})[k]))),cabe=(q,lim)=>q[0]&&q[0].n>=lim||ant+(k==='g'?160:320)>=lim;
    const a=L.filter(x=>x.o<t10),b=L.filter(x=>x.o<t1);const pl=(q,lim)=>q.filter(x=>x.n>=lim).slice(0,5).map(x=>[pp(x.p),`${x.n} ${un} pelo clube`]);const ld=q=>q[0]?`Mais perto: ${q[0].p.name}`:'';
-   add('h10'+k,k==='g'?'Jogador no top 10 de artilheiros do clube':'Jogador no top 10 de jogos do clube',`Alcançar os 10 maiores da história, somando o que ele já tinha pelo clube.`,a[0]?a[0].n:0,t10,{n:'10',txt2:ld(a),w:a[0]&&`${a[0].p.name} · ${a[0].n} ${un}`,pl:pl(a,t10)});
-   add('h1'+k,k==='g'?'Maior artilheiro da história do clube':'Recordista de jogos do clube',`Passar o recorde de ${t1} ${un}.`,b[0]?b[0].n:0,t1+1,{ic:'crown',txt2:ld(b),w:b[0]&&`${b[0].p.name} · ${b[0].n} ${un}`,pl:pl(b,t1+1)})}}
+   if(t10>0&&cabe(a,t10))add('h10'+k,k==='g'?'Jogador no top 10 de artilheiros do clube':'Jogador no top 10 de jogos do clube',`Alcançar os 10 maiores da história, somando o que ele já tinha pelo clube.`,a[0]?a[0].n:0,t10,{n:'10',txt2:ld(a),w:a[0]&&`${a[0].p.name} · ${a[0].n} ${un}`,pl:pl(a,t10)});
+   if(cabe(b,t1+1))add('h1'+k,k==='g'?'Maior artilheiro da história do clube':'Recordista de jogos do clube',`Passar o recorde de ${t1} ${un}.`,b[0]?b[0].n:0,t1+1,{ic:'crown',txt2:ld(b),w:b[0]&&`${b[0].p.name} · ${b[0].n} ${un}`,pl:pl(b,t1+1)})}}
  /* sequências e placares */
  grpA('feitos','Feitos especiais');
  const run=(test,L)=>{const hit={};let c=0,b=0,a=[];for(const m of L){if(test(m)){a.push(m);c++;if(c>b){b=c;hit[c]=a.slice()}}else{c=0;a=[]}}return{b,hit}};
