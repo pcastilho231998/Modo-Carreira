@@ -708,6 +708,28 @@ test('post: colar uma imagem copiada troca a arte, e texto colado não', async (
   await p.waitForSelector('.iga.igmy', { state: 'attached' });
 });
 
+test('jogador: colar uma foto copiada no cadastro, sem perder o que já foi digitado', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await p.evaluate(() => { window.__salvo = null; playerForm(null, x => { window.__salvo = x; }); });
+  await p.fill('#pfN', 'Zé Teste'); await p.fill('#pfB', '2004-05-10');
+  await p.click('#pfImgC');
+  const colar = tipo => p.evaluate(async tipo => {
+    const d = new DataTransfer(), c = document.createElement('canvas'); c.width = 400; c.height = 500; c.getContext('2d').fillRect(100, 100, 200, 300);
+    if (tipo === 'texto') d.setData('text/plain', 'oi'); else d.items.add(new File([await new Promise(r => c.toBlob(r))], 'foto.png', { type: 'image/png' }));
+    document.querySelector('#pfCola .igcb').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+  }, tipo);
+  await colar('texto'); await p.waitForTimeout(500);
+  assert.equal(await p.locator('#pfCola .igcb').count(), 1, 'texto não fecha o quadro');
+  await colar('foto');
+  await p.waitForSelector('#pfImgV img[src^="data:image/"]');
+  assert.equal(await p.locator('#pfCola .igcb').count(), 0);
+  assert.equal(await p.inputValue('#pfN'), 'Zé Teste');
+  await p.click('#pfS');
+  const r = await p.evaluate(() => window.__salvo);
+  assert.equal(r.name, 'Zé Teste'); assert.match(r.img, /^data:image\//);
+});
+
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
