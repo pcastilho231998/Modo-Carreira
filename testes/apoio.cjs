@@ -65,7 +65,7 @@ async function aparelho(nav, url, cta) {
   p.local = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc27_careers_v1') || '[]')[0]);
   /* vai para uma tela como a pessoa faz: área embaixo, depois a aba (ou o bloco, em Clube) */
   p.menu = async k => {
-    const area = { dash: 'Início', club: 'Clube', results: 'Jogos', table: 'Jogos', stats: 'Jogos', press: 'Jogos', transfers: 'Mercado', market: 'Mercado', sim: 'Mercado', ig: 'Clube', trophies: 'Clube', ach: 'Clube', records: 'Clube', numbers: 'Clube', mural: 'Clube', goals: 'Clube', story: 'Clube', public: 'Clube', trips: 'Clube', kit: 'Clube', month: 'Clube' }[k] || 'Elenco';
+    const area = { dash: 'Início', club: 'Clube', results: 'Jogos', table: 'Jogos', stats: 'Jogos', press: 'Jogos', transfers: 'Mercado', market: 'Mercado', sim: 'Mercado', ig: 'Clube', trophies: 'Clube', ach: 'Clube', records: 'Clube', numbers: 'Clube', mural: 'Clube', goals: 'Clube', story: 'Clube', public: 'Clube', trips: 'Clube', kit: 'Clube', month: 'Clube', rivals: 'Clube' }[k] || 'Elenco';
     await p.locator('#navB button', { hasText: area }).click();
     if (k !== 'dash' && k !== 'club') await p.locator(`${k === 'goals' || k === 'story' ? '#app' : area === 'Clube' ? '.clb' : '#navT'} [data-nav="${k}"]`).click();
   };
