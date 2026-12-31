@@ -713,21 +713,53 @@ test('jogador: colar uma foto copiada no cadastro, sem perder o que já foi digi
   await p.abrir(); await criar(p);
   await p.evaluate(() => { window.__salvo = null; playerForm(null, x => { window.__salvo = x; }); });
   await p.fill('#pfN', 'Zé Teste'); await p.fill('#pfB', '2004-05-10');
-  await p.click('#pfImgC');
+  await p.click('[data-fc]');
   const colar = tipo => p.evaluate(async tipo => {
     const d = new DataTransfer(), c = document.createElement('canvas'); c.width = 400; c.height = 500; c.getContext('2d').fillRect(100, 100, 200, 300);
     if (tipo === 'texto') d.setData('text/plain', 'oi'); else d.items.add(new File([await new Promise(r => c.toBlob(r))], 'foto.png', { type: 'image/png' }));
-    document.querySelector('#pfCola .igcb').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+    document.querySelector('[data-fq] .igcb').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
   }, tipo);
   await colar('texto'); await p.waitForTimeout(500);
-  assert.equal(await p.locator('#pfCola .igcb').count(), 1, 'texto não fecha o quadro');
+  assert.equal(await p.locator('[data-fq] .igcb').count(), 1, 'texto não fecha o quadro');
   await colar('foto');
-  await p.waitForSelector('#pfImgV img[src^="data:image/"]');
-  assert.equal(await p.locator('#pfCola .igcb').count(), 0);
+  await p.waitForSelector('[data-fv] img[src^="data:image/"]');
+  assert.equal(await p.locator('[data-fq] .igcb').count(), 0);
   assert.equal(await p.inputValue('#pfN'), 'Zé Teste');
   await p.click('#pfS');
   const r = await p.evaluate(() => window.__salvo);
   assert.equal(r.name, 'Zé Teste'); assert.match(r.img, /^data:image\//);
+  /* sem fundo: guarda também a versão boa, com cor, contorno e medidas da cabeça */
+  assert.ok(r.imH);
+  assert.equal(await p.evaluate(x => igFo(x).split('|').length, r), 3);
+  assert.match(await p.evaluate(x => igFace(x, 50, 10, 10), r), /fig bst/);
+});
+
+test('contratação: a foto entra na transferência e o post de chegada já sai com ela', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await p.evaluate(() => { transferForm(); transferForm.setPl({ name: 'Zé Novo', pos: 'ATA', ovr: 70, age: 22, club: 'Santos' }); });
+  await p.setInputFiles('#tfFo [data-fi]', { name: 'ze.png', mimeType: 'image/png', buffer: Buffer.from(await p.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 400; c.height = 520; const g = c.getContext('2d'); g.fillStyle = '#a76';
+    g.beginPath(); g.arc(200, 90, 80, 0, 7); g.fill(); g.fillRect(150, 150, 100, 80); g.fillRect(20, 230, 360, 290); return c.toDataURL().split(',')[1];
+  }), 'base64') });
+  await p.waitForSelector('#tfFo [data-fv] img[src^="data:image/"]');
+  await p.click('#tfS');
+  const a = await p.evaluate(() => { const f = igFeed().find(x => x.ty === 'new' && x.t.name === 'Zé Novo'); return f && igArts(f)[0]; });
+  assert.match(a, /iga px nv/); assert.match(a, /fig bst/);
+});
+
+test('fotos do elenco: várias de uma vez, reconhecidas pela foto que já está salva', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  const r = await p.evaluate(async () => {
+    const foto = (cor, w) => { const c = document.createElement('canvas'); c.width = w; c.height = w * 1.3; const g = c.getContext('2d'); g.scale(w / 400, w / 400); g.fillStyle = cor;
+      g.beginPath(); g.arc(200, 90, 80, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(20, 230, 360, 290); return new Promise(ok => c.toBlob(ok)); };
+    const cores = ['#e8b090', '#5a3a28', '#a87050'], J = [], F = [];
+    for (const c of cores) { const o = await foLer(await foto(c, 180)); J.push({ p: { name: 'J' + c }, s: await foSig(o.img) }); }
+    for (const c of [...cores].reverse().concat('#2040ff')) { const b = await foto(c, 900); F.push({ n: 'IMG.png', s: await foSig(URL.createObjectURL(b)) }); }
+    return foPares(F, J);
+  });
+  assert.deepEqual(r, [2, 1, 0, null]);
 });
 
 test('objetivos: nascem com a temporada, dá para trocar até o primeiro jogo e o resultado marca sozinho', async () => {
