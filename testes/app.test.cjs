@@ -748,6 +748,19 @@ test('contratação: a foto entra na transferência e o post de chegada já sai 
   assert.match(a, /iga px nv/); assert.match(a, /fig bst/);
 });
 
+test('foto deixada na conta: o app põe no jogador uma vez, salva e tira da fila', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p);
+  const k = await naConta(c, k => k.squad && k.squad.length, 'carreira na conta'), j = k.squad[0], U = 'data/users/u_teste/';
+  const f = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 520; c.getContext('2d').fillRect(100, 0, 200, 520); return foLer(await new Promise(r => c.toBlob(r))); });
+  c.docs.set(U + 'igim_' + k.id + '_vtst', JSON.stringify({ img: f.hi }));
+  c.docs.set(U + 'fila_' + k.id, JSON.stringify({ L: [{ pid: j.id, img: f.img, v: 'vtst' }] }));
+  await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  await naConta(c, k => k.squad.find(x => x.id === j.id).imH === 'vtst', 'foto no jogador');
+  assert.match(await p.evaluate(async id => { const t = { id }; igFo(t); await new Promise(r => setTimeout(r, 600)); return igFo(t); }, j.id), /\|/);
+  await espera(async () => { await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); return !c.docs.has(U + 'fila_' + k.id); }, 'fila vazia');
+});
+
 test('fotos do elenco: várias de uma vez, reconhecidas pela foto que já está salva', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
