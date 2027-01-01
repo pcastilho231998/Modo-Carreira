@@ -7,7 +7,7 @@ Aplicativo para acompanhar o Modo Carreira (treinador) no EA FC 27 com o patch d
 - **GitHub Pages:** em *Settings → Pages*, escolha a branch `main` e a pasta `/ (root)`. O app fica em `https://pcastilho231998.github.io/Modo-Carreira/`.
 - **No computador:** sirva a pasta com um servidor local (por exemplo `python -m http.server`) e abra `http://localhost:8000`. Abrir o `index.html` direto do disco não carrega a base, porque o navegador bloqueia `fetch` em `file://`.
 
-Fora do Claude, as carreiras ficam salvas no navegador (localStorage). A sincronização com a conta só funciona dentro do Artifact no Claude.
+Fora do Claude, as carreiras ficam salvas no navegador (localStorage) e a leitura de fotos da tela do jogo não funciona. A sincronização com a conta só funciona dentro do Artifact no Claude.
 
 ## Arquivos
 
