@@ -165,7 +165,7 @@ test('tabela: editar pontos e marcar a rodada continuam depois de recarregar', a
 test('telas: todas abrem sem erro numa carreira nova', async () => {
   const p = await novo();
   await p.abrir(); await criar(p);
-  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'goals', 'ig', 'public', 'trips', 'kit', 'month', 'trophies', 'ach', 'records', 'numbers', 'mural'];
+  const menus = ['dash', 'squad', 'lineup', 'plan', 'contracts', 'injuries', 'results', 'table', 'stats', 'press', 'transfers', 'market', 'sim', 'club', 'goals', 'ig', 'public', 'rivals', 'trips', 'kit', 'month', 'trophies', 'ach', 'records', 'numbers', 'mural'];
   for (const m of menus) { await p.menu(m); await p.waitForTimeout(150); assert.ok((await p.locator('#app').innerText()).length > 20, 'tela vazia: ' + m); assert.doesNotMatch(await p.locator('#app').innerText(), /undefined|NaN/, m); assert.deepEqual(p.erros, [], m); }
 });
 
@@ -1539,6 +1539,73 @@ for (const encolhe of [false, true]) test(`digitação no iPhone: o campo fica n
   const dedo = await p.context().newCDPSession(p), b = await p.locator('[data-act="addTransfer"]').boundingBox(), x = b.x + 40, y = b.y + 10;
   await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let k = 1; k < 5; k++) await dedo.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - k * 15 }] }); await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await p.waitForTimeout(200); assert.ok(await p.locator('#modal').isHidden());
+});
+
+/* ---------- Rivalidades do estado ---------- */
+test('rivalidade: todo clube do estado conta, quem está muito acima quase não liga, e a divisão da temporada muda a conta', async () => {
+  const p = await novo();
+  await porDentro(p); await p.abrir(); await criar(p, 'Cruzeiro');
+  await p.locator('#navB').waitFor();
+  const d = await p.dentro(() => {
+    const s = cur.seasons[0], v = (o, i = s.id) => rivOf(o, i), r = { tam: v('Atlético-MG'), north: v('North'), fora: v('Santos'), eu: v('Cruzeiro'), n: rvAll(s.id).length, est: estUf().t.length };
+    /* o North sobe até a Série A */
+    const s2 = { ...s, id: 's2', label: '2099' }; cur.seasons.push(s2);
+    cur.divs = { s2: { A: { teams: [...divAll()[s.id].A, 'North'] } } }; cur.tables.s2 = {}; rev++;
+    r.north2 = v('North', 's2'); r.north1 = v('North'); return r;
+  });
+  assert.equal(d.tam.lv, 3); assert.equal(d.tam.lo, 3);
+  assert.equal(d.north.lv, 0, 'o grande quase não liga'); assert.ok(d.north.o >= 50, 'para o pequeno é jogo grande: ' + d.north.o);
+  assert.equal(d.fora, null); assert.equal(d.eu, null); assert.equal(d.n, d.est - 1);
+  assert.ok(d.north2.n > d.north.n + 20, `subiu de divisão, a rivalidade cresce: ${d.north.n} -> ${d.north2.n}`);
+  assert.equal(d.north1.n, d.north.n, 'a temporada antiga não muda');
+});
+
+test('rivalidade: aparece no próximo jogo, na coletiva, no público, nos sócios, no Instagram e na tela', async () => {
+  const p = await novo();
+  await porDentro(p); await p.abrir(); await criar(p, 'North');
+  const d = await p.dentro(() => {
+    const s = cur.seasons[0].id, j = (id, opp, gf, ga, date, comp = 'Campeonato Mineiro') => cur.matches.push({ id, season: s, comp, phase: 'Fase de Grupos', round: '1', opp, gf, ga, venue: 'casa', date, goals: [] });
+    const y = cur.start; j('r1', 'Cruzeiro', 2, 1, y + '-02-03'); j('r2', 'Cruzeiro', 0, 1, y + '-02-10'); j('r3', 'Cruzeiro', 1, 1, y + '-02-17'); j('r4', 'Jequié', 1, 0, y + '-02-24', 'Brasileirão Série D');
+    cur.next = { id: 'n1', s, opp: 'Cruzeiro', comp: 'Campeonato Mineiro', d: '', ph: 'Fase de Grupos', r: '4' }; rev++;
+    const F = igFeed(), f = id => F.find(q => q.ty === 'res' && q.m.id === id), tx = q => igThr(q).flatMap(c => [c, ...c.r]).map(c => c.s).join('\n');
+    return { lv: rivOf('Cruzeiro', s), cap: ['r1', 'r2', 'r3'].map(i => igCap(f(i))), com: ['r1', 'r2', 'r3', 'r4'].map(i => tx(f(i))), pre: preQs(nxOf(nxGet())).map(q => q[2]), big: [prBig(cur.matches[0]), prBig(cur.matches[3]), preBig(nxOf(nxGet()))], pos: cur.matches.slice(0, 3).map(m => postQs(m)[0][2]),
+      pub: pubAll().map(x => x.W.map(w => w[0]).join('|')), soc: socAll().ev.filter(e => e.m).map(e => e.p), dia: igCap(F.find(q => q.ty === 'dia')) };
+  });
+  if (process.env.VER) console.log(d);
+  assert.equal(d.lv.lv, 2); assert.equal(d.lv.lo, 0);
+  assert.match(d.cap.join(), /duelo mineiro|vizinho/i); assert.match(d.dia, /DUELO MINEIRO/);
+  assert.match(d.pre[0], /Série A|duelo mineiro/); assert.deepEqual(d.big, [true, false, true]);
+  assert.match(d.pub[0], /Rivalidade forte com o Cruzeiro/); assert.doesNotMatch(d.pub[3], /ivalidade/);
+  assert.ok(d.soc[0] > .008 && d.soc[3] === .008);
+  assert.match(d.com[1], /Teve jogo hoje|Nosso foco é outro/, 'o torcedor do grande nem liga');
+  assert.match(d.com[0], /reserva|nem sabia que era hoje/);
+  assert.doesNotMatch(d.com[3], /vizinho a gente|no estado|Série A/i);
+  for (const t of [...d.cap, ...d.com, ...d.pre, ...d.pos, d.dia]) assert.doesNotMatch(t, /undefined|null|NaN|\{\w/);
+  await p.menu('dash'); await p.locator('.nxc .chip', { hasText: 'Rivalidade forte' }).waitFor();
+  await p.menu('rivals');
+  assert.equal(await p.locator('.rvr').count(), 10);
+  await p.locator('.rvr', { hasText: 'Cruzeiro' }).filter({ hasText: 'quase não ligam' }).waitFor();
+});
+
+test('transferências: saldo do jogador no histórico e ranking das maiores em Recordes, com as reais do clube', async () => {
+  const p = await novo();
+  await porDentro(p); await p.abrir(); await criar(p);
+  await p.dentro(() => {
+    const s = cur.seasons[0].id, t = (id, type, name, fee, x) => cur.transfers.push({ id, season: s, type, date: '2027-02-01', club: 'Santos', fee, name, pos: 'PD', pid: id.slice(0, 2), ...x });
+    t('p1a', 'compra', 'Lucro Silva', 1000000); t('p1b', 'venda', 'Lucro Silva', 3000000);
+    t('p2a', 'compra', 'Prejuízo Souza', 2000000); t('p2b', 'venda', 'Prejuízo Souza', 500000);
+    t('p3a', 'emp_in', 'Opção Lima', 0, { op: true, opt: 9000000 }); t('p4a', 'livre', 'Livre Reis', 0);
+    HIST = { ...HIST, Coritiba: { ...(HIST || {}).Coritiba, tr: { out: [['Venda Real', 'Porto', 2020, 2000000]], in: [] } } };
+  });
+  const saldo = async id => { await p.dentro(id => trHist(id), id); const x = await p.locator('#mBody').innerText(); await p.locator('#thOk').click(); return x; };
+  let x = await saldo('p1'); assert.match(x, /Saldo\s*\+R\$ 11,3 mi/); assert.doesNotMatch(x, /Custou|Rendeu/);
+  assert.match(await saldo('p2'), /Saldo\s*−R\$ 8,5 mi/); assert.doesNotMatch(await saldo('p4'), /Saldo/);
+  await p.menu('records'); await p.locator('[data-mk="rmode"][data-v="tr"]').click();
+  const nomes = i => p.locator('.rank .card').nth(i).locator('.trr .sp>b').allInnerTexts();
+  assert.deepEqual(await nomes(0), ['Lucro Silva', 'Venda Real', 'Prejuízo Souza']);
+  assert.deepEqual(await nomes(1), ['Prejuízo Souza', 'Lucro Silva']);
+  await p.locator('button.trr').first().click(); assert.match(await p.locator('#mBody').innerText(), /Lucro Silva/); await p.locator('#thOk').click();
+  assert.deepEqual(p.erros, []);
 });
 
 /* ---------- Ler foto ---------- */
