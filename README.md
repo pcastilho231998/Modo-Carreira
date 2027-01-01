@@ -20,7 +20,7 @@ Fora do Claude, as carreiras ficam salvas no navegador (localStorage) e a leitur
   `camisa.json` guarda só as dobras e a sombra de uma camisa (foto gratuita 673898607 do Adobe Stock); as cores e o desenho são feitos no app. `marcas.json` traz os logos dos patrocinadores, em cores e em uma cor só para a camisa. As marcas pertencem às empresas e os contratos do app são inventados.
 - `historias.json`: histórias para começar uma carreira, por clube (gerado por `ferramentas/historias/gera.js`).
 - `pesquisa/`: um arquivo por clube, com imprensa, torcida, datas e perguntas da coletiva. Nasce quando uma carreira começa e o pedido do app é enviado; formato e conferência em `ferramentas/pesquisa/`.
-- `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B.
+- `hist/`: títulos e maiores jogadores/artilheiros dos clubes das Séries A e B. As fotos deles ficam em `hist/fotos/`, um arquivo por clube (o número é o campo `tm` do clube em `clubes.json`).
 - `ferramentas/`: scripts para regenerar a base e as imagens quando o patch for atualizado.
 - `testes/`: abre o app num navegador e confere salvamento, contratos, idade, tabela, telas, fotos, menu, planejamento, escalação, coletiva, próximo jogo, pré-contrato e telas do clube, com uma carreira de exemplo.
 

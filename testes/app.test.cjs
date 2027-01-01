@@ -104,6 +104,76 @@ test('salvamento: carreira grande é dividida e cabe no limite de cada documento
   assert.equal(c.recusados, 0, 'nenhum documento pode ser recusado por tamanho');
 });
 
+/* deixa a carreira grande, com fotos coladas, como fica depois de várias temporadas */
+const engordar = async p => {
+  await p.waitForTimeout(900);
+  await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = l[0]; c.squad.forEach((x, i) => { x.img = 'data:image/jpeg;base64,' + (i + 'Ab').repeat(4000).slice(0, 12000); }); c.transfers = c.squad.map((x, i) => ({ id: 't' + i, pid: x.id, name: x.name + ' 🎉', type: 'in', img: x.img, season: c.seasons[0].id })); c.upd = Date.now() + 1000; localStorage.setItem('fc27_careers_v1', JSON.stringify(l)); });
+  await p.abrir();
+};
+const U0 = 'data/users/u_teste/';
+const indice = c => JSON.parse(c.docs.get(U0 + 'index'));
+/* documentos de carreira que o índice não usa nem marcou para apagar */
+const soltos = c => { const I = indice(c), u = new Set([...Object.values(I.parts).flat(), ...Object.keys(I.old || {})]); return [...c.docs.keys()].map(k => k.replace(U0, '')).filter(k => /^[cm]_/.test(k) && !u.has(k)); };
+
+test('salvamento: numa carreira grande, uma mudança envia só o pedaço dela, e voltar ao app não baixa tudo de novo', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  await engordar(p); await naConta(c, k => k.transfers.length > 10, 'carreira grande na conta');
+  assert.ok(JSON.stringify(c.carreira()).length > 400000);
+  /* o primeiro jogo define a data da carreira e acerta a idade do elenco inteiro */
+  await p.locator('.scard[data-open]').click();
+  await temporada(p, 'results'); await jogo(p, 'Grêmio', 1, 0);
+  await naConta(c, k => k.matches.length === 1, 'primeiro jogo na conta'); await p.waitForTimeout(500);
+  const op = c.op; let env = 0, lidos = 0; c.op = (o, k, v) => { if (o === 'set') env += v.length; if (o === 'get') lidos++; return op(o, k, v); };
+  await jogo(p, 'Santos', 2, 1);
+  await naConta(c, k => k.matches.length === 2, 'jogo na conta'); await p.waitForTimeout(500);
+  assert.ok(env < 150000, 'enviou ' + env);
+  lidos = 0; await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForTimeout(600);
+  assert.ok(lidos <= 2, 'leu ' + lidos);
+  const l = await p.evaluate(() => localStorage.getItem('fc27_careers_v1'));
+  assert.ok(l.length < JSON.stringify(c.carreira()).length * 0.7, 'a foto repetida fica guardada uma vez só');
+  await p.abrir(); const b = await novo(c); await b.abrir();
+  for (const x of [p, b]) { await x.locator('.scard[data-open]').click(); await x.menu('transfers'); }
+  assert.deepEqual(c.carreira().transfers.map(t => t.img), c.carreira().squad.map(t => t.img));
+  assert.ok(c.carreira().transfers.every(t => t.name.endsWith(' 🎉')));
+  assert.equal(c.recusados, 0);
+});
+
+test('salvamento: pedaço fora de uso é apagado depois, mesmo que o app feche no meio, e nada fica solto', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  await engordar(p); await naConta(c, k => k.transfers.length > 10, 'carreira grande na conta');
+  await p.locator('.scard[data-open]').click(); await contratos(p); await renovar(p, 0, 2, 100000);
+  await naConta(c, k => k.squad.some(x => x.cth), 'renovação na conta'); await p.waitForTimeout(300);
+  assert.ok(indice(c).old, 'pedaço antigo anotado');
+  const ant = Object.keys(indice(c).old); assert.ok(ant.every(k => c.docs.has(U0 + k)), 'não apaga na hora');
+  const I = indice(c); for (const k in I.old) I.old[k] = 1; c.docs.set(U0 + 'index', JSON.stringify(I));
+  await p.abrir(); await p.locator('.scard[data-open]').click(); await contratos(p); await renovar(p, 1, 2, 100000);
+  await naConta(c, k => k.squad.filter(x => x.cth).length === 2, 'segunda renovação na conta');
+  await espera(() => ant.every(k => !c.docs.has(U0 + k)), 'pedaços antigos apagados');
+  assert.deepEqual(soltos(c), []);
+});
+
+test('salvamento: pedaço que outro aparelho já apagou é enviado de novo, e a carreira criada lá não some', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await naConta(c, () => 1, 'carreira na conta');
+  await engordar(p); await naConta(c, k => k.transfers.length > 10, 'carreira grande na conta');
+  await p.locator('.scard[data-open]').click(); await contratos(p);
+  /* o outro aparelho grava: some um pedaço da carreira e aparece outra carreira */
+  const I = indice(c), id = I.ids[0], ks = I.parts[id].filter(k => k.startsWith('c_')), some = ks[1];
+  await renovar(p, 0, 2, 100000, async () => {
+    I.parts[id] = I.parts[id].filter(k => k !== some); I.ids.push('outra'); I.parts.outra = ['c_outra']; I.upd.outra = 5;
+    c.docs.set(U0 + 'c_outra', JSON.stringify({ ...c.carreira(), id: 'outra', name: 'Criada no outro', matches: undefined, seasons: [{ id: 'so', label: '2026' }] }));
+    c.docs.set(U0 + 'index', JSON.stringify(I)); c.docs.delete(U0 + some);
+  });
+  await naConta({ carreira: () => indice(c).parts[id].filter(k => k.startsWith('c_')).every((k, i) => k.endsWith('__' + i) && c.docs.has(U0 + k)) && c.carreira() }, k => k.squad.filter(x => x.cth).length === 1, 'renovação na conta');
+  const J = indice(c);
+  assert.ok(J.ids.includes('outra'));
+  for (const k of J.parts[id]) assert.ok(c.docs.has(U0 + k), 'faltou ' + k);
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await espera(() => p.evaluate(() => localStorage.getItem('fc27_careers_v1').includes('Criada no outro')), 'carreira do outro aparelho');
+});
+
 /* ---------- Contratos ---------- */
 test('contratos: renovar grava anos, salário e histórico', async () => {
   const c = conta(), p = await novo(c);
