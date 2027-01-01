@@ -817,6 +817,28 @@ test('objetivos: a meta do estadual vem da força diante dos clubes que o disput
   assert.match(await meta('Cruzeiro', 'Campeonato Mineiro'), /Ser campeão do Campeonato Mineiro/);
 });
 
+test('objetivos: a Copa do Brasil não cobra semifinal de quem não é dos mais fortes, e a meta antiga só desce antes de a copa começar', async () => {
+  const p = await novo(), C = 'Copa do Brasil';
+  await p.abrir(); await criar(p);
+  /* ganhou as duas últimas; a temporada atual tem a semifinal gravada pela regra antiga */
+  const meta = async (jogou, q = 4) => {
+    await p.evaluate(([C, jogou, q]) => {
+      const L = JSON.parse(localStorage.getItem('fc27_careers_v1')), c = L[0], comps = ['Brasileirão Série A', C], a = c.seasons[0];
+      c.squad.forEach(x => { x.ovr = 73; });
+      c.seasons = [0, 1, 2].map(i => ({ ...a, id: 'z' + i, label: String(2027 + i), comps }));
+      const m = (i, phase, gf, ga) => ({ id: 'c' + i + phase, season: 'z' + i, comp: C, phase, date: 2027 + i + '-11-10', opp: 'Santos', venue: 'casa', gf, ga, period: 'reg', goals: [] });
+      c.matches = [m(0, 'Final', 1, 0), m(1, 'Final', 2, 0)].concat(jogou ? m(2, '1/64 Final', 2, 0) : []);
+      c.goals = { z2: { c: { [C]: q }, e: 1 } };
+      localStorage.setItem('fc27_careers_v1', JSON.stringify(L));
+    }, [C, jogou, q]);
+    await p.abrir(); await p.locator('.scard[data-open]').click(); await p.menu('goals');
+    return p.locator('.obj', { hasText: C }).first().innerText();
+  };
+  assert.match(await meta(false), /Chegar às quartas da Copa do Brasil/);
+  assert.match(await meta(false, 6), /Ser campeão da Copa do Brasil/, 'título escolhido fica');
+  assert.match(await meta(true), /Chegar à semifinal da Copa do Brasil/, 'com a copa em andamento a meta não muda');
+});
+
 test('objetivos: passar do grupo da Libertadores vem da tabela, não do tempo até as oitavas', async () => {
   const p = await novo(), C = 'CONMEBOL Libertadores';
   await p.abrir(); await criar(p);
