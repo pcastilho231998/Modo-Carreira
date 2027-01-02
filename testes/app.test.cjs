@@ -511,6 +511,29 @@ test('próximo jogo: a data estimada cai no domingo ou na quarta', async () => {
   }
 });
 
+test('rodada 1: liga e estadual já começam nela, Copa do Brasil fica sem rodada e o segundo jogo vai para a 2', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await p.locator('[data-act="nextMatch"]').click();
+  const nx = async c => { await p.locator('#nxC').selectOption(c); return [await p.locator('#nxF').inputValue(), await p.locator('#nxR').inputValue()]; };
+  assert.deepEqual(await nx('Brasileirão Série A'), ['Regular', '1']);
+  assert.equal((await nx('Copa do Brasil'))[1], '');
+  assert.deepEqual(await nx('Campeonato Paranaense'), ['Fase de Grupos', '1']);
+  await nx('Brasileirão Série A');
+  await p.locator('#nxF').selectOption('Final'); await p.locator('#nxF').selectOption('Regular');
+  assert.equal(await p.locator('#nxR').inputValue(), '1');
+  await p.locator('#nxO').fill('Santos'); await p.locator('#nxOL [data-cn]').first().click(); await p.locator('#nxS').click();
+  assert.match(await p.locator('.nxc').innerText(), /1ª rodada/);
+  await p.locator('[data-act="addMatch"]').click();
+  assert.equal(await p.locator('#mfR').inputValue(), '1');
+  await p.locator('#mfS').click();
+  await p.locator('[data-act="addMatch"]').click();
+  const mf = async c => { await p.locator('#mfC').selectOption(c); return p.locator('#mfR').inputValue(); };
+  assert.equal(await mf('Brasileirão Série A'), '2');
+  assert.equal(await mf('Copa do Brasil'), '');
+  assert.equal(await mf('Campeonato Paranaense'), '1');
+});
+
 test('próximo jogo: a fase aparece no cartão, na coletiva, no Dia de jogo e no resultado', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
