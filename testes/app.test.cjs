@@ -1777,21 +1777,26 @@ test('simulador: jogador de elenco pode virar reserva, só quando a opção est�
   if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO, fullPage: true });
 });
 
-test('simulador: dá a idade para buscar e, no sorteio, quantas propostas mandar (1 a 5)', async () => {
+test('simulador: o sorteio do OVR também sorteia a idade (até 35 anos) e quantas propostas mandar (1 a 5)', async () => {
   const p = await novo(conta());
   await p.abrir(); await criar(p); await p.menu('sim');
   await p.locator('#simPos').selectOption('ATA');
-  for (const k of ['tit', 'rot', 'ele']) assert.match(await p.locator(`[data-r="${k}"]`).textContent(), /\d\d a \d\d anos/);
   await p.locator('[data-r="tit"]').click();
-  assert.match(await p.locator('#ovAge').textContent(), /\d\d a \d\d anos/);
-  assert.doesNotMatch(await p.locator('#ovAge').textContent(), /proposta/);
-  /* sorteio fixo: sai OVR, nunca o reserva */
-  await p.evaluate(() => { crypto.getRandomValues = u => { u[0] = 99; return u; }; });
-  await p.locator('[data-act="ovDraw"]').click();
-  await p.locator('#ovAge', { hasText: /Mandar proposta para\s*[1-5] jogador/ }).waitFor();
+  /* antes do sorteio não aparece idade */
+  assert.equal(await p.locator('#ovAge').textContent(), '');
+  /* 99 nunca sai o reserva; os outros valores mudam a faixa de idade */
+  const faixas = new Set(), props = new Set();
+  for (const v of [99, 198, 295]) {
+    await p.evaluate(v => { crypto.getRandomValues = u => { u[0] = v; return u; }; }, v);
+    await p.locator('[data-act="ovDraw"]').click(); await p.waitForTimeout(2600);
+    const m = (await p.locator('#ovAge').textContent()).match(/(\d\d) a (\d\d) anos.*proposta para\s*([1-5]) jogador/);
+    assert.ok(m, 'idade e propostas'); assert.ok(+m[1] >= 15 && +m[2] <= 35 && +m[2] - +m[1] === 4, m[0]);
+    faixas.add(m[1]); props.add(m[3]);
+  }
+  assert.ok(faixas.size > 1 && props.size > 1, 'idade e propostas mudam de um sorteio para outro');
   /* mudar a faixa à mão apaga o sorteio antigo */
   await p.locator('#ovMin').fill('60'); await p.locator('#ovMin').blur();
   await p.locator('#ovR', { hasText: '—' }).waitFor();
-  assert.doesNotMatch(await p.locator('#ovAge').textContent(), /proposta/);
+  assert.equal(await p.locator('#ovAge').textContent(), '');
   assert.deepEqual(p.erros, []);
 });
