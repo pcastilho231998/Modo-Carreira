@@ -1776,3 +1776,22 @@ test('simulador: jogador de elenco pode virar reserva, só quando a opção est�
   assert.notEqual(ls[0].split(' (')[0], ls[1].split(' (')[0]);
   if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO, fullPage: true });
 });
+
+test('simulador: dá a idade para buscar e, no sorteio, quantas propostas mandar (1 a 5)', async () => {
+  const p = await novo(conta());
+  await p.abrir(); await criar(p); await p.menu('sim');
+  await p.locator('#simPos').selectOption('ATA');
+  for (const k of ['tit', 'rot', 'ele']) assert.match(await p.locator(`[data-r="${k}"]`).textContent(), /\d\d a \d\d anos/);
+  await p.locator('[data-r="tit"]').click();
+  assert.match(await p.locator('#ovAge').textContent(), /\d\d a \d\d anos/);
+  assert.doesNotMatch(await p.locator('#ovAge').textContent(), /proposta/);
+  /* sorteio fixo: sai OVR, nunca o reserva */
+  await p.evaluate(() => { crypto.getRandomValues = u => { u[0] = 99; return u; }; });
+  await p.locator('[data-act="ovDraw"]').click();
+  await p.locator('#ovAge', { hasText: /Mandar proposta para\s*[1-5] jogador/ }).waitFor();
+  /* mudar a faixa à mão apaga o sorteio antigo */
+  await p.locator('#ovMin').fill('60'); await p.locator('#ovMin').blur();
+  await p.locator('#ovR', { hasText: '—' }).waitFor();
+  assert.doesNotMatch(await p.locator('#ovAge').textContent(), /proposta/);
+  assert.deepEqual(p.erros, []);
+});
