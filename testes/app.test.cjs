@@ -1745,3 +1745,34 @@ test('foto das estatísticas: grava quem reconheceu, deixa de fora quem não rec
   const c = await p.local(), L = c.stats[c.seasons[0].id];
   assert.equal(L.length, 1); assert.deepEqual([L[0].j, L[0].ga, L[0].aa, L[0].nt], [10, 0, 1, 7.2]);
 });
+
+test('simulador: jogador de elenco pode virar reserva, só quando a opção está ligada', async () => {
+  const c = conta(), p = await novo(c);
+  await p.abrir(); await criar(p); await p.menu('sim');
+  await p.locator('#simPos').selectOption('ZAG');
+  const sorte = v => p.evaluate(v => { crypto.getRandomValues = u => { u[0] = v; return u; }; }, v);
+  const fim = () => p.waitForFunction(() => /\d/.test(document.querySelector('#ovR').textContent) && !document.querySelector('#ovR').getAnimations().length);
+  const sortear = async () => { await p.locator('[data-act="ovDraw"]').click(); await p.waitForTimeout(2600); await fim(); };
+  await sorte(0);
+  /* desligada: a Rotação só sorteia OVR */
+  await p.locator('[data-r="rot"]').click(); await sortear();
+  assert.equal(await p.locator('#ovSet [data-k="R"]').count(), 0);
+  assert.equal(await p.locator('#ovOut .card').count(), 0);
+  await p.locator('#simUpOn').check();
+  await naConta(c, k => k.sim.up === 1, 'opção na conta');
+  const nome = (await p.locator('#simUp option:checked').textContent()).split(' · ')[0];
+  await sortear();
+  await p.locator('#ovOut', { hasText: `Fique com ${nome}` }).waitFor();
+  assert.match(await p.locator('#ovOut').textContent(), /como reserva.*só para o elenco/);
+  /* o sorteio do elenco não promove mais ninguém e o aviso continua */
+  await p.locator('[data-act="ovEle"]').click(); await p.waitForTimeout(2600);
+  assert.equal(await p.locator('#ovSet [data-k="R"]').count(), 0);
+  assert.equal(await p.locator('#ovOut .card').count(), 1);
+  /* em cadeia: o reserva vira titular e o de elenco, reserva; nunca a mesma pessoa */
+  await p.locator('[data-r="tit"]').click(); await sortear();
+  await p.locator('[data-act="ovBench"]').click(); await p.waitForTimeout(2600);
+  const ls = await p.locator('#ovOut .card b').allTextContents();
+  assert.equal(ls.length, 2); assert.match(ls[0], /como titular/); assert.match(ls[1], /como reserva/);
+  assert.notEqual(ls[0].split(' (')[0], ls[1].split(' (')[0]);
+  if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO, fullPage: true });
+});
