@@ -1143,6 +1143,9 @@ function compBg(comp){let t=CBG[comp]||(/^Campeonato /.test(comp||'')?CBG.Estadu
  return `background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45)),radial-gradient(120% 90% at 50% 0%,${glow},transparent 60%),${bands},linear-gradient(135deg,${b0},${b1});border-color:rgba(255,255,255,.08)`}
 const RPH=['Regular','Fase de Liga','Fase de Grupos','Apuramento','Rebaixamento'];const phLab=m=>(m.phase||'')+(m.round?` · ${RPH.includes(m.phase)?'Rodada':'Jogo'} ${m.round}`:'');
 const lastOf=(sid,comp,skip)=>{for(let i=cur.matches.length-1;i>=0;i--){const x=cur.matches[i];if(x.season===sid&&x.comp===comp&&x.id!==skip)return x}return null};
+/* Primeiro jogo do time numa fase com rodadas: já vem na rodada 1. Copa do Brasil, Supercopa, amistosos e mata-mata ficam sem rodada */
+const rdPh=(c,ph)=>ph==='Regular'?isLeagueComp(c)||!!estBy(c):(RPH.includes(ph)||ph==='Quadrangular')&&!/^Copa do Brasil$|^Supercopa|Amistoso/.test(c);
+const rd1=(sid,c,ph,skip)=>rdPh(c,ph)&&!cur.matches.some(x=>x.season===sid&&x.comp===c&&x.phase===ph&&x.id!==skip)?'1':'';
 const PER={reg:'Regular',pro:'Prorrogação',pen:'Penalidades'};
 const ROLES=L('Crucial|Importante|Rotação|Esporádico|Promessa');
 const dateOf=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -2822,9 +2825,9 @@ function pickFromDB(onPick,title,extra,exT){let q='';
   $('#pkL').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{close();onPick({...exL[b.dataset.ex],fromEx:true})})};
  modal(title||'Adicionar da base',`<div class="f"><input id="pkQ" placeholder="Buscar por nome ou clube" autofocus></div><div class="list" id="pkL"></div>`,()=>{$('#pkQ').oninput=e=>{q=e.target.value;draw()};draw()})}
 function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!m;if(m&&m._new){m={...m};delete m._new}const sc=seasonComps(s);m=m||{id:uid(),season:s.id,date:gameDate(s.id),phase:'Regular',comp:sc[0]||'',opp:'',venue:'casa',gf:0,ga:0,period:'reg',pf:'',pa:'',goals:[]};
- const nextR=(comp,ph)=>{const l=lastOf(s.id,comp,m.id);return l&&l.phase===ph&&/^\d+$/.test(String(l.round||''))?String(+l.round+1):''};
+ const nextR=(comp,ph)=>{const l=lastOf(s.id,comp,m.id);return l&&l.phase===ph&&/^\d+$/.test(String(l.round||''))?String(+l.round+1):rd1(s.id,comp,ph,m.id)};
  const nx0=isNew&&nxGet();if(fresh&&nx0&&nx0.s===s.id){m.comp=nx0.comp;m.opp=nx0.opp;if(nx0.d)m.date=nx0.d}
- if(fresh&&m.comp){const l=lastOf(s.id,m.comp);if(l&&l.phase){m.phase=l.phase}if(m.comp===SC&&firstPh(SC,m)&&cur.matches.filter(x=>x.season===s.id&&x.comp===SC&&firstPh(SC,x)).length>=23)m.phase='Quadrangular';if(nx0&&nx0.s===s.id&&nx0.ph)m.phase=nx0.ph;m.round=nx0&&nx0.s===s.id&&nx0.r||nextR(m.comp,m.phase)}
+ if(fresh&&m.comp){const l=lastOf(s.id,m.comp);m.phase=l&&l.phase||nxFase(s,m.comp)[0];if(m.comp===SC&&firstPh(SC,m)&&cur.matches.filter(x=>x.season===s.id&&x.comp===SC&&firstPh(SC,x)).length>=23)m.phase='Quadrangular';if(nx0&&nx0.s===s.id&&nx0.ph)m.phase=nx0.ph;m.round=nx0&&nx0.s===s.id&&nx0.r||nextR(m.comp,m.phase)}
  const cl=[...new Set([...(sc.length?sc:compGroups().flatMap(([,l])=>l)),'Amistoso'])];if(m.comp&&!cl.includes(m.comp))cl.unshift(m.comp);
  m.goals=m.goals||[];const sq=[...cur.squad.filter(p=>p.loan!=='out'),...cur.squad.filter(p=>p.loan==='out'&&m.goals.some(g=>g.who===p.id||g.ast===p.id)),...cur.ex.filter(p=>m.motm===p.id||m.goals.some(g=>g.who===p.id||g.ast===p.id))];
  const so=sel=>`<option value="">Escolha</option><option value="og"${sel==='og'?' selected':''}>Gol contra (do adversário)</option>`+sq.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('');
@@ -2843,7 +2846,7 @@ function matchForm(m){const s=curSeason();const isNew=!m||!!m._new;const fresh=!
   b.querySelectorAll('#mfV button').forEach(x=>x.onclick=()=>{venue=x.dataset.v;b.querySelectorAll('#mfV button').forEach(y=>y.classList.toggle('on',y===x))});
   const fitG=()=>{const n=Math.max(0,Math.min(30,num($('#mfGF').value)));goals=[...goals.filter(g=>g.who),...goals.filter(g=>!g.who)].slice(0,n);while(goals.length<n)goals.push({who:'',ast:'',min:''})};
   oppPicker($('#mfO'),$('#mfOL'),$('#mfOC'),()=>$('#mfC').value,m.season||s.id);let rTouched=!fresh;$('#mfR').addEventListener('input',()=>rTouched=true);
-  const autoR=(byComp)=>{if(rTouched)return;const c=$('#mfC').value;if(byComp){const l=lastOf(s.id,c,m.id);let ph=l&&l.phase||(estBy(c)?nxFase(s,c)[0]:'Regular');if(c===SC&&firstPh(SC,{phase:ph})&&cur.matches.filter(x=>x.season===s.id&&x.comp===SC&&x.id!==m.id&&firstPh(SC,x)).length>=23)ph='Quadrangular';const F=$('#mfF');if(![...F.options].some(o=>o.value===ph))F.insertAdjacentHTML('afterbegin',`<option>${esc(ph)}</option>`);F.value=ph}$('#mfR').value=nextR(c,$('#mfF').value)};
+  const autoR=(byComp)=>{if(rTouched)return;const c=$('#mfC').value;if(byComp){const l=lastOf(s.id,c,m.id);let ph=l&&l.phase||nxFase(s,c)[0];if(c===SC&&firstPh(SC,{phase:ph})&&cur.matches.filter(x=>x.season===s.id&&x.comp===SC&&x.id!==m.id&&firstPh(SC,x)).length>=23)ph='Quadrangular';const F=$('#mfF');if(![...F.options].some(o=>o.value===ph))F.insertAdjacentHTML('afterbegin',`<option>${esc(ph)}</option>`);F.value=ph}$('#mfR').value=nextR(c,$('#mfF').value)};
   $('#mfF').addEventListener('change',()=>autoR(false));$('#mfC').addEventListener('change',()=>autoR(true));
   b.querySelector('#mfCE').onclick=()=>{fitG();const keep={...m,comp:$('#mfC').value,opp:$('#mfO').value,venue,gf:num($('#mfGF').value),ga:num($('#mfGA').value),goals};compsModal(s,()=>matchForm(isNew&&!cur.matches.some(x=>x.id===m.id)?{...keep,_new:1}:keep))};
   const GORD=['PD','ATA','SA','PE','MD','MEI','MC','ME','VOL','LD','ADD','ZAG','ADE','LE','GOL'];const gR=p=>{const i=GORD.indexOf(p);return i<0?99:i};
@@ -6856,17 +6859,17 @@ const nxSug=()=>{const d=new Date(gameDate()+'T12:00:00Z');d.setUTCDate(d.getUTC
 const nxPh=g=>/Amistoso/.test(g.comp)?'':igPh({phase:g.ph,round:g.r}),nxRd=ph=>RPH.includes(ph)||ph==='Quadrangular';
 /* fase sugerida: a do último jogo na competição; confronto resolvido ou grupo terminado passa para a seguinte (a que veio depois em outra temporada, ou a ordem normal) */
 function nxFase(s,comp){const l=lastOf(s.id,comp),M=cur.matches.filter(x=>x.comp===comp&&x.phase&&x.season!==s.id).sort(byDate);
- if(!l||!l.phase)return[(M.find((x,i)=>!i||M[i-1].season!==x.season)||{}).phase||(estBy(comp)?'Fase de Grupos':'Regular'),''];
+ if(!l||!l.phase){const p=(M.find((x,i)=>!i||M[i-1].season!==x.season)||{}).phase||(estBy(comp)||/^Copa (Verde|do Nordeste)$|^CONMEBOL (Lib|Sul)/.test(comp)?'Fase de Grupos':'Regular');return[p,rd1(s.id,comp,p)]}
  let ph=l.phase;const t=tieInfo(l),fim=KORD.includes(ph)?t?t.cl==='w':comp==='Copa do Brasil'&&IGF1.includes(ph)&&(outcome(l)==='V'||l.period==='pen'&&num(l.pf)>num(l.pa)):GPH.includes(ph)&&num(l.round)>=6;
  if(fim){const i=M.findIndex((x,i)=>x.phase===ph&&M[i+1]&&M[i+1].season===x.season&&M[i+1].phase!==ph),O=['Oitavas de Final','Quartas de Final','Semi-Final','Final'],k=O.indexOf(ph);ph=k>=0?O[k+1]||ph:i>=0?M[i+1].phase:GPH.includes(ph)||ph==='Playoffs'?O[estBy(comp)?1:0]:ph}
  if(comp===SC&&firstPh(SC,{phase:ph})&&cur.matches.filter(x=>x.season===s.id&&x.comp===SC&&firstPh(SC,x)).length>=23)ph='Quadrangular';
- return[ph,nxRd(ph)&&l.phase===ph&&/^\d+$/.test(String(l.round||''))?String(+l.round+1):'']}
+ return[ph,nxRd(ph)&&l.phase===ph&&/^\d+$/.test(String(l.round||''))?String(+l.round+1):rd1(s.id,comp,ph)]}
 function nextForm(){const n=nxGet(),s=cur.seasons[cur.seasons.length-1],sc=seasonComps(s),l=cur.matches.filter(m=>m.season===s.id).pop(),C=[...new Set([...(sc.length?sc:compGroups().flatMap(g=>g[1])),'Amistoso'])],c0=n?n.comp:l&&C.includes(l.comp)?l.comp:C[0];if(!C.includes(c0))C.unshift(c0);
  const fs=n&&n.ph?[n.ph,n.r||'']:nxFase(s,c0);
  modal('Próximo jogo',`<div class="f"><label for="nxC">Competição</label><select id="nxC">${opts(C,c0)}</select></div><div class="f" id="nxFW"><label for="nxF">Fase</label><div class="row" style="flex-wrap:nowrap"><select id="nxF">${opts(PHASES.includes(fs[0])?PHASES:[fs[0],...PHASES],fs[0])}</select><input id="nxR" data-nostep type="number" min="1" inputmode="numeric" placeholder="Rodada" aria-label="Rodada" value="${esc(fs[1])}" style="width:96px"></div></div><div class="f nxf"><label for="nxO">Adversário</label><div class="row" style="flex-wrap:nowrap;gap:8px"><span id="nxOC" style="display:inline-flex"></span><div class="cpk sp"><input id="nxO" type="search" autocomplete="off" value="${esc(n?n.opp:'')}" placeholder="Buscar adversário"><div class="cpl" id="nxOL" hidden></div></div></div></div><div class="f"><label for="nxD">Data do jogo</label><input id="nxD" type="date" value="${esc(n?n.d||'':nxSug())}"></div><p class="small mut" style="margin:-2px 4px 14px">A data só vale para a temporada depois que você lançar o resultado.</p>
 ${n&&!preBig(nxOf(n))?'<button class="btn s" id="nxP" style="width:100%;margin-bottom:12px">Pedir coletiva para este jogo</button>':''}<div class="row">${n?'<button class="btn d" id="nxX">Tirar</button>':''}<span class="sp"></span><button class="btn p" id="nxS">Salvar</button></div>`,()=>{oppPicker($('#nxO'),$('#nxOL'),$('#nxOC'),()=>$('#nxC').value,s.id);
   const fv=()=>{$('#nxFW').hidden=$('#nxC').value==='Amistoso';$('#nxR').hidden=!nxRd($('#nxF').value)};fv();
-  $('#nxF').onchange=()=>{const f=nxFase(s,$('#nxC').value);$('#nxR').value=f[0]===$('#nxF').value?f[1]:'';fv()};
+  $('#nxF').onchange=()=>{const f=nxFase(s,$('#nxC').value);$('#nxR').value=f[0]===$('#nxF').value?f[1]:rd1(s.id,$('#nxC').value,$('#nxF').value);fv()};
   $('#nxC').addEventListener('change',()=>{const f=nxFase(s,$('#nxC').value),F=$('#nxF');if(![...F.options].some(o=>o.value===f[0]))F.insertAdjacentHTML('afterbegin',`<option>${esc(f[0])}</option>`);F.value=f[0];$('#nxR').value=f[1];fv()});
   const drop=()=>{if(n&&cur.press)delete cur.press[n.id]};
   $('#nxS').onclick=()=>{const opp=$('#nxO').value.trim(),comp=$('#nxC').value,d=igOk($('#nxD').value)?$('#nxD').value:'',ph=comp==='Amistoso'?'':$('#nxF').value,rd=nxRd(ph)&&num($('#nxR').value)>0?String(num($('#nxR').value)):'';if(!opp)return toast('Escolha o adversário');if(nrm(opp)===nrm(cur.club))return toast('O adversário não pode ser o seu clube');
