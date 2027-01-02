@@ -511,6 +511,32 @@ test('próximo jogo: a data estimada cai no domingo ou na quarta', async () => {
   }
 });
 
+test('rodada 1: liga e estadual já começam nela, Copa do Brasil fica sem rodada e o segundo jogo vai para a 2', async () => {
+  const p = await novo();
+  await p.abrir(); await criar(p);
+  await p.locator('[data-act="nextMatch"]').click();
+  const nx = async c => { await p.locator('#nxC').selectOption(c); return [await p.locator('#nxF').inputValue(), await p.locator('#nxR').inputValue()]; };
+  assert.deepEqual(await nx('Brasileirão Série A'), ['Regular', '1']);
+  assert.equal((await nx('Copa do Brasil'))[1], '');
+  assert.deepEqual(await nx('Campeonato Paranaense'), ['Fase de Grupos', '1']);
+  await p.evaluate(() => document.querySelector('#nxC').insertAdjacentHTML('beforeend', '<option>CONMEBOL Libertadores</option>'));
+  assert.deepEqual(await nx('CONMEBOL Libertadores'), ['Fase de Grupos', '1']);
+  await p.locator('#nxF').selectOption('Playoffs'); assert.equal(await p.locator('#nxR').inputValue(), '', 'Pré-Libertadores não tem rodada');
+  await nx('Brasileirão Série A');
+  await p.locator('#nxF').selectOption('Final'); await p.locator('#nxF').selectOption('Regular');
+  assert.equal(await p.locator('#nxR').inputValue(), '1');
+  await p.locator('#nxO').fill('Santos'); await p.locator('#nxOL [data-cn]').first().click(); await p.locator('#nxS').click();
+  assert.match(await p.locator('.nxc').innerText(), /1ª rodada/);
+  await p.locator('[data-act="addMatch"]').click();
+  assert.equal(await p.locator('#mfR').inputValue(), '1');
+  await p.locator('#mfS').click();
+  await p.locator('[data-act="addMatch"]').click();
+  const mf = async c => { await p.locator('#mfC').selectOption(c); return p.locator('#mfR').inputValue(); };
+  assert.equal(await mf('Brasileirão Série A'), '2');
+  assert.equal(await mf('Copa do Brasil'), '');
+  assert.equal(await mf('Campeonato Paranaense'), '1');
+});
+
 test('próximo jogo: a fase aparece no cartão, na coletiva, no Dia de jogo e no resultado', async () => {
   const c = conta(), p = await novo(c);
   await p.abrir(); await criar(p);
@@ -1705,7 +1731,7 @@ test('transferências: saldo do jogador no histórico e ranking das maiores em R
 const comLeitura = async respostas => {
   const p = await novo();
   await p.addInitScript(R => {
-    const s = () => {}; s.limits = async () => ({ images: { maxCount: 4 } });
+    window.__respostas = R; const s = () => {}; s.limits = async () => ({ images: { maxCount: 4 } });
     s.json = async (t, o) => { window.__pedido = t; if (!o.images.length) throw { code: 'invalid_request' }; const r = R.shift(); if (r.code) throw r; return r; };
     window.claude = { use: async n => n === 'sample' ? s : null };
   }, respostas);
@@ -1733,6 +1759,39 @@ test('foto da tabela: aponta a conta que não fecha, grava depois de corrigir, n
   assert.equal((await p.local()).tables[(await p.local()).seasons[0].id]['Brasileirão Série A'].upd, 2);
   await p.locator('[data-act="scUndo"]').click();
   assert.match(await cel('Palmeiras'), /Palmeiras 0 0/);
+});
+
+/* times de uma divisão, na lista de "Marcar sem foto" */
+const timesDe = (p, k) => p.locator(`#scB optgroup[label="Série ${k}"]`).first().locator('option').evaluateAll(L => L.map(o => o.value));
+const divisao = async p => { const c = await p.local(); return c.divs[c.seasons[0].id]; };
+const salvarFoto = async p => { await p.locator('#scOk').click(); await p.locator('#modal').waitFor({ state: 'hidden' }); };
+const daTabela = L => L.map((t, i) => lin(i + 1, t, 38, 30 - i, 0, 8 + i, 40, 30, 90 - 3 * i));
+
+test('foto de outra divisão: na Série B sobem os dois primeiros e os dois vencedores do playoff; desfaz', async () => {
+  const p = await comLeitura([]); await temporada(p, 'table');
+  await p.locator('[data-odv="B"]').click(); await p.locator('[data-dvs="B|ko"]').click(); await p.locator('#scB button', { hasText: 'Marcar sem foto' }).click();
+  const T = await timesDe(p, 'B'); assert.equal(T.length, 20); await p.keyboard.press('Escape'); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const c = (a, b, x, y, pen) => ({ fase: 'Playoff', lido_a: a, time_a: a, lido_b: b, time_b: b, agregado: [x, y], penaltis: pen });
+  await p.evaluate(R => window.__respostas.push(...R), [{ titulo: 'SÉRIE B', linhas: daTabela(T) }, { confrontos: [c(T[2], T[5], 1, 3), c(T[3], T[4], 2, 2, [5, 4])] }]);
+  await p.locator('[data-dvs="B|tab"]').click(); await lerFoto(p); await p.locator('#scZ', { hasText: 'As contas fecham' }).waitFor(); await salvarFoto(p);
+  let d = (await divisao(p)).B; assert.deepEqual([d.champ, d.vice, d.up, d.down], [T[0], T[1], [T[0], T[1]], T.slice(-4)]);
+  await p.locator('[data-dvs="B|ko"]').click(); await lerFoto(p); await p.locator('#scB', { hasText: 'Tudo certo' }).waitFor(); await salvarFoto(p);
+  d = (await divisao(p)).B; assert.deepEqual(d.up, [T[0], T[1], T[5], T[3]]);
+  await p.locator('button', { hasText: 'Desfazer leitura' }).click(); assert.deepEqual((await divisao(p)).B.up, [T[0], T[1]]);
+  assert.deepEqual(p.erros, []);
+});
+
+test('foto de outra divisão: na Série D sobem os quatro semifinalistas, mesmo marcando sem foto', async () => {
+  const p = await comLeitura([]); await temporada(p, 'table');
+  await p.locator('[data-odv="D"]').click(); await p.locator('[data-dvs="D|ko"]').click(); await p.locator('#scB button', { hasText: 'Marcar sem foto' }).click();
+  const T = await timesDe(p, 'D');
+  for (const [i, a, b] of [[0, T[0], T[1]], [1, T[2], T[3]]]) {
+    await p.locator(`[data-dk2="${i}"][data-c="a"]`).selectOption(a); await p.locator(`[data-dk2="${i}"][data-c="b"]`).selectOption(b);
+    await p.locator('#scB .dko').nth(i).locator('button').first().click();
+  }
+  await p.locator('#scB .dko').nth(2).locator('button').last().click(); await p.locator('#scB', { hasText: 'Tudo certo' }).waitFor(); await salvarFoto(p);
+  const d = (await divisao(p)).D; assert.deepEqual([d.champ, d.vice, d.up.slice().sort()], [T[2], T[0], T.slice(0, 4).sort()]);
+  assert.deepEqual(p.erros, []);
 });
 
 test('foto das estatísticas: grava quem reconheceu, deixa de fora quem não reconheceu e mantém o que veio vazio', async () => {
@@ -1777,21 +1836,26 @@ test('simulador: jogador de elenco pode virar reserva, só quando a opção est�
   if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO, fullPage: true });
 });
 
-test('simulador: dá a idade para buscar e, no sorteio, quantas propostas mandar (1 a 5)', async () => {
+test('simulador: o sorteio do OVR também sorteia a idade (até 35 anos) e quantas propostas mandar (1 a 5)', async () => {
   const p = await novo(conta());
   await p.abrir(); await criar(p); await p.menu('sim');
   await p.locator('#simPos').selectOption('ATA');
-  for (const k of ['tit', 'rot', 'ele']) assert.match(await p.locator(`[data-r="${k}"]`).textContent(), /\d\d a \d\d anos/);
   await p.locator('[data-r="tit"]').click();
-  assert.match(await p.locator('#ovAge').textContent(), /\d\d a \d\d anos/);
-  assert.doesNotMatch(await p.locator('#ovAge').textContent(), /proposta/);
-  /* sorteio fixo: sai OVR, nunca o reserva */
-  await p.evaluate(() => { crypto.getRandomValues = u => { u[0] = 99; return u; }; });
-  await p.locator('[data-act="ovDraw"]').click();
-  await p.locator('#ovAge', { hasText: /Mandar proposta para\s*[1-5] jogador/ }).waitFor();
+  /* antes do sorteio não aparece idade */
+  assert.equal(await p.locator('#ovAge').textContent(), '');
+  /* 99 nunca sai o reserva; os outros valores mudam a faixa de idade */
+  const faixas = new Set(), props = new Set();
+  for (const v of [99, 198, 295]) {
+    await p.evaluate(v => { crypto.getRandomValues = u => { u[0] = v; return u; }; }, v);
+    await p.locator('[data-act="ovDraw"]').click(); await p.waitForTimeout(2600);
+    const m = (await p.locator('#ovAge').textContent()).match(/(\d\d) a (\d\d) anos.*proposta para\s*([1-5]) jogador/);
+    assert.ok(m, 'idade e propostas'); assert.ok(+m[1] >= 15 && +m[2] <= 35 && +m[2] - +m[1] === 4, m[0]);
+    faixas.add(m[1]); props.add(m[3]);
+  }
+  assert.ok(faixas.size > 1 && props.size > 1, 'idade e propostas mudam de um sorteio para outro');
   /* mudar a faixa à mão apaga o sorteio antigo */
   await p.locator('#ovMin').fill('60'); await p.locator('#ovMin').blur();
   await p.locator('#ovR', { hasText: '—' }).waitFor();
-  assert.doesNotMatch(await p.locator('#ovAge').textContent(), /proposta/);
+  assert.equal(await p.locator('#ovAge').textContent(), '');
   assert.deepEqual(p.erros, []);
 });
