@@ -6748,7 +6748,7 @@ const nxSug=()=>{const d=new Date(gameDate()+'T12:00:00Z');d.setUTCDate(d.getUTC
 const nxPh=g=>/Amistoso/.test(g.comp)?'':igPh({phase:g.ph,round:g.r}),nxRd=ph=>RPH.includes(ph)||ph==='Quadrangular';
 /* fase sugerida: a do último jogo na competição; confronto resolvido ou grupo terminado passa para a seguinte (a que veio depois em outra temporada, ou a ordem normal) */
 function nxFase(s,comp){const l=lastOf(s.id,comp),M=cur.matches.filter(x=>x.comp===comp&&x.phase&&x.season!==s.id).sort(byDate);
- if(!l||!l.phase){const p=(M.find((x,i)=>!i||M[i-1].season!==x.season)||{}).phase||(estBy(comp)||/^Copa (Verde|do Nordeste)$/.test(comp)?'Fase de Grupos':'Regular');return[p,rd1(s.id,comp,p)]}
+ if(!l||!l.phase){const p=(M.find((x,i)=>!i||M[i-1].season!==x.season)||{}).phase||(estBy(comp)||/^Copa (Verde|do Nordeste)$|^CONMEBOL (Lib|Sul)/.test(comp)?'Fase de Grupos':'Regular');return[p,rd1(s.id,comp,p)]}
  let ph=l.phase;const t=tieInfo(l),fim=KORD.includes(ph)?t?t.cl==='w':comp==='Copa do Brasil'&&IGF1.includes(ph)&&(outcome(l)==='V'||l.period==='pen'&&num(l.pf)>num(l.pa)):GPH.includes(ph)&&num(l.round)>=6;
  if(fim){const i=M.findIndex((x,i)=>x.phase===ph&&M[i+1]&&M[i+1].season===x.season&&M[i+1].phase!==ph),O=['Oitavas de Final','Quartas de Final','Semi-Final','Final'],k=O.indexOf(ph);ph=k>=0?O[k+1]||ph:i>=0?M[i+1].phase:GPH.includes(ph)||ph==='Playoffs'?O[estBy(comp)?1:0]:ph}
  if(comp===SC&&firstPh(SC,{phase:ph})&&cur.matches.filter(x=>x.season===s.id&&x.comp===SC&&firstPh(SC,x)).length>=23)ph='Quadrangular';

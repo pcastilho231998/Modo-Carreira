@@ -519,6 +519,9 @@ test('rodada 1: liga e estadual já começam nela, Copa do Brasil fica sem rodad
   assert.deepEqual(await nx('Brasileirão Série A'), ['Regular', '1']);
   assert.equal((await nx('Copa do Brasil'))[1], '');
   assert.deepEqual(await nx('Campeonato Paranaense'), ['Fase de Grupos', '1']);
+  await p.evaluate(() => document.querySelector('#nxC').insertAdjacentHTML('beforeend', '<option>CONMEBOL Libertadores</option>'));
+  assert.deepEqual(await nx('CONMEBOL Libertadores'), ['Fase de Grupos', '1']);
+  await p.locator('#nxF').selectOption('Playoffs'); assert.equal(await p.locator('#nxR').inputValue(), '', 'Pré-Libertadores não tem rodada');
   await nx('Brasileirão Série A');
   await p.locator('#nxF').selectOption('Final'); await p.locator('#nxF').selectOption('Regular');
   assert.equal(await p.locator('#nxR').inputValue(), '1');
