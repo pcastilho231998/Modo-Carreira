@@ -1705,7 +1705,7 @@ test('transferências: saldo do jogador no histórico e ranking das maiores em R
 const comLeitura = async respostas => {
   const p = await novo();
   await p.addInitScript(R => {
-    const s = () => {}; s.limits = async () => ({ images: { maxCount: 4 } });
+    window.__respostas = R; const s = () => {}; s.limits = async () => ({ images: { maxCount: 4 } });
     s.json = async (t, o) => { window.__pedido = t; if (!o.images.length) throw { code: 'invalid_request' }; const r = R.shift(); if (r.code) throw r; return r; };
     window.claude = { use: async n => n === 'sample' ? s : null };
   }, respostas);
@@ -1733,6 +1733,39 @@ test('foto da tabela: aponta a conta que não fecha, grava depois de corrigir, n
   assert.equal((await p.local()).tables[(await p.local()).seasons[0].id]['Brasileirão Série A'].upd, 2);
   await p.locator('[data-act="scUndo"]').click();
   assert.match(await cel('Palmeiras'), /Palmeiras 0 0/);
+});
+
+/* times de uma divisão, na lista de "Marcar sem foto" */
+const timesDe = (p, k) => p.locator(`#scB optgroup[label="Série ${k}"]`).first().locator('option').evaluateAll(L => L.map(o => o.value));
+const divisao = async p => { const c = await p.local(); return c.divs[c.seasons[0].id]; };
+const salvarFoto = async p => { await p.locator('#scOk').click(); await p.locator('#modal').waitFor({ state: 'hidden' }); };
+const daTabela = L => L.map((t, i) => lin(i + 1, t, 38, 30 - i, 0, 8 + i, 40, 30, 90 - 3 * i));
+
+test('foto de outra divisão: na Série B sobem os dois primeiros e os dois vencedores do playoff; desfaz', async () => {
+  const p = await comLeitura([]); await temporada(p, 'table');
+  await p.locator('[data-odv="B"]').click(); await p.locator('[data-dvs="B|ko"]').click(); await p.locator('#scB button', { hasText: 'Marcar sem foto' }).click();
+  const T = await timesDe(p, 'B'); assert.equal(T.length, 20); await p.keyboard.press('Escape'); await p.locator('#modal').waitFor({ state: 'hidden' });
+  const c = (a, b, x, y, pen) => ({ fase: 'Playoff', lido_a: a, time_a: a, lido_b: b, time_b: b, agregado: [x, y], penaltis: pen });
+  await p.evaluate(R => window.__respostas.push(...R), [{ titulo: 'SÉRIE B', linhas: daTabela(T) }, { confrontos: [c(T[2], T[5], 1, 3), c(T[3], T[4], 2, 2, [5, 4])] }]);
+  await p.locator('[data-dvs="B|tab"]').click(); await lerFoto(p); await p.locator('#scZ', { hasText: 'As contas fecham' }).waitFor(); await salvarFoto(p);
+  let d = (await divisao(p)).B; assert.deepEqual([d.champ, d.vice, d.up, d.down], [T[0], T[1], [T[0], T[1]], T.slice(-4)]);
+  await p.locator('[data-dvs="B|ko"]').click(); await lerFoto(p); await p.locator('#scB', { hasText: 'Tudo certo' }).waitFor(); await salvarFoto(p);
+  d = (await divisao(p)).B; assert.deepEqual(d.up, [T[0], T[1], T[5], T[3]]);
+  await p.locator('button', { hasText: 'Desfazer leitura' }).click(); assert.deepEqual((await divisao(p)).B.up, [T[0], T[1]]);
+  assert.deepEqual(p.erros, []);
+});
+
+test('foto de outra divisão: na Série D sobem os quatro semifinalistas, mesmo marcando sem foto', async () => {
+  const p = await comLeitura([]); await temporada(p, 'table');
+  await p.locator('[data-odv="D"]').click(); await p.locator('[data-dvs="D|ko"]').click(); await p.locator('#scB button', { hasText: 'Marcar sem foto' }).click();
+  const T = await timesDe(p, 'D');
+  for (const [i, a, b] of [[0, T[0], T[1]], [1, T[2], T[3]]]) {
+    await p.locator(`[data-dk2="${i}"][data-c="a"]`).selectOption(a); await p.locator(`[data-dk2="${i}"][data-c="b"]`).selectOption(b);
+    await p.locator('#scB .dko').nth(i).locator('button').first().click();
+  }
+  await p.locator('#scB .dko').nth(2).locator('button').last().click(); await p.locator('#scB', { hasText: 'Tudo certo' }).waitFor(); await salvarFoto(p);
+  const d = (await divisao(p)).D; assert.deepEqual([d.champ, d.vice, d.up.slice().sort()], [T[2], T[0], T.slice(0, 4).sort()]);
+  assert.deepEqual(p.erros, []);
 });
 
 test('foto das estatísticas: grava quem reconheceu, deixa de fora quem não reconheceu e mantém o que veio vazio', async () => {
